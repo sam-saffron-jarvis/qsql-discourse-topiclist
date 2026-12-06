@@ -1,0 +1,197 @@
+{
+  "boot": {
+    "before": {
+      "utc": "2026-12-06T02:49:28.401935Z",
+      "loadavg": "0.06 0.31 0.37 2/615 26147",
+      "cpu_max": "600000 100000",
+      "cpu_stat": {
+        "usage_usec": "2522026931",
+        "user_usec": "2381503812",
+        "system_usec": "140523118",
+        "nice_usec": "58781088",
+        "core_sched.force_idle_usec": "0",
+        "nr_periods": "55020",
+        "nr_throttled": "120",
+        "throttled_usec": "73865263",
+        "nr_bursts": "0",
+        "burst_usec": "0"
+      },
+      "memory_max": "12884901888"
+    },
+    "after": {
+      "utc": "2026-12-06T02:49:28.836537Z",
+      "loadavg": "0.06 0.31 0.37 1/618 26150",
+      "cpu_max": "600000 100000",
+      "cpu_stat": {
+        "usage_usec": "2522461035",
+        "user_usec": "2381898518",
+        "system_usec": "140562517",
+        "nice_usec": "58781088",
+        "core_sched.force_idle_usec": "0",
+        "nr_periods": "55025",
+        "nr_throttled": "120",
+        "throttled_usec": "73865263",
+        "nr_bursts": "0",
+        "burst_usec": "0"
+      },
+      "memory_max": "12884901888"
+    },
+    "completed": true
+  },
+  "login": {
+    "before": {
+      "utc": "2026-12-06T02:49:28.836624Z",
+      "loadavg": "0.06 0.31 0.37 1/618 26150",
+      "cpu_max": "600000 100000",
+      "cpu_stat": {
+        "usage_usec": "2522461035",
+        "user_usec": "2381898518",
+        "system_usec": "140562517",
+        "nice_usec": "58781088",
+        "core_sched.force_idle_usec": "0",
+        "nr_periods": "55025",
+        "nr_throttled": "120",
+        "throttled_usec": "73865263",
+        "nr_bursts": "0",
+        "burst_usec": "0"
+      },
+      "memory_max": "12884901888"
+    },
+    "after": {
+      "utc": "2026-12-06T02:49:29.908128Z",
+      "loadavg": "0.14 0.32 0.38 1/623 26166",
+      "cpu_max": "600000 100000",
+      "cpu_stat": {
+        "usage_usec": "2523539062",
+        "user_usec": "2382887110",
+        "system_usec": "140651952",
+        "nice_usec": "58782082",
+        "core_sched.force_idle_usec": "0",
+        "nr_periods": "55035",
+        "nr_throttled": "120",
+        "throttled_usec": "73865263",
+        "nr_bursts": "0",
+        "burst_usec": "0"
+      },
+      "memory_max": "12884901888"
+    },
+    "completed": true
+  },
+  "initial-parity": {
+    "before": {
+      "utc": "2026-12-06T02:49:29.908658Z",
+      "loadavg": "0.14 0.32 0.38 2/623 26166",
+      "cpu_max": "600000 100000",
+      "cpu_stat": {
+        "usage_usec": "2523539704",
+        "user_usec": "2382887716",
+        "system_usec": "140651987",
+        "nice_usec": "58782082",
+        "core_sched.force_idle_usec": "0",
+        "nr_periods": "55035",
+        "nr_throttled": "120",
+        "throttled_usec": "73865263",
+        "nr_bursts": "0",
+        "burst_usec": "0"
+      },
+      "memory_max": "12884901888"
+    },
+    "after": {
+      "utc": "2026-12-06T02:49:31.240085Z",
+      "loadavg": "0.14 0.32 0.38 1/623 26166",
+      "cpu_max": "600000 100000",
+      "cpu_stat": {
+        "usage_usec": "2524875645",
+        "user_usec": "2384123243",
+        "system_usec": "140752402",
+        "nice_usec": "58782082",
+        "core_sched.force_idle_usec": "0",
+        "nr_periods": "55049",
+        "nr_throttled": "120",
+        "throttled_usec": "73865263",
+        "nr_bursts": "0",
+        "burst_usec": "0"
+      },
+      "memory_max": "12884901888"
+    },
+    "completed": true
+  },
+  "hidden-work": {
+    "before": {
+      "utc": "2026-12-06T02:49:31.240206Z",
+      "loadavg": "0.14 0.32 0.38 2/623 26166",
+      "cpu_max": "600000 100000",
+      "cpu_stat": {
+        "usage_usec": "2524875645",
+        "user_usec": "2384123243",
+        "system_usec": "140752402",
+        "nice_usec": "58782082",
+        "core_sched.force_idle_usec": "0",
+        "nr_periods": "55049",
+        "nr_throttled": "120",
+        "throttled_usec": "73865263",
+        "nr_bursts": "0",
+        "burst_usec": "0"
+      },
+      "memory_max": "12884901888"
+    },
+    "after": {
+      "utc": "2026-12-06T02:49:31.923561Z",
+      "loadavg": "0.14 0.32 0.38 1/623 26166",
+      "cpu_max": "600000 100000",
+      "cpu_stat": {
+        "usage_usec": "2525557719",
+        "user_usec": "2384767016",
+        "system_usec": "140790702",
+        "nice_usec": "58782082",
+        "core_sched.force_idle_usec": "0",
+        "nr_periods": "55055",
+        "nr_throttled": "120",
+        "throttled_usec": "73865263",
+        "nr_bursts": "0",
+        "burst_usec": "0"
+      },
+      "memory_max": "12884901888"
+    },
+    "completed": true
+  },
+  "perturbations": {
+    "before": {
+      "utc": "2026-12-06T02:49:31.923687Z",
+      "loadavg": "0.14 0.32 0.38 3/623 26166",
+      "cpu_max": "600000 100000",
+      "cpu_stat": {
+        "usage_usec": "2525558272",
+        "user_usec": "2384767569",
+        "system_usec": "140790702",
+        "nice_usec": "58782082",
+        "core_sched.force_idle_usec": "0",
+        "nr_periods": "55055",
+        "nr_throttled": "120",
+        "throttled_usec": "73865263",
+        "nr_bursts": "0",
+        "burst_usec": "0"
+      },
+      "memory_max": "12884901888"
+    },
+    "after": {
+      "utc": "2026-12-06T02:49:33.075893Z",
+      "loadavg": "0.14 0.32 0.38 1/623 26166",
+      "cpu_max": "600000 100000",
+      "cpu_stat": {
+        "usage_usec": "2526710784",
+        "user_usec": "2385865088",
+        "system_usec": "140845695",
+        "nice_usec": "58782082",
+        "core_sched.force_idle_usec": "0",
+        "nr_periods": "55067",
+        "nr_throttled": "120",
+        "throttled_usec": "73865263",
+        "nr_bursts": "0",
+        "burst_usec": "0"
+      },
+      "memory_max": "12884901888"
+    },
+    "completed": true
+  }
+}

@@ -1,0 +1,9 @@
+Syntax OK
+Syntax OK
+Syntax OK
+verify3 artifacts: v3-smoke-24842
+verify3 boot
+verify3 login
+verify3 initial-parity
+verify3 hidden-work
+verify3 perturbations

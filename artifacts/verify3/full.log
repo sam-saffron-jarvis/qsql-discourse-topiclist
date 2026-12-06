@@ -1,0 +1,12 @@
+Syntax OK
+Syntax OK
+Syntax OK
+verify3 artifacts: v3-full-24905
+verify3 boot
+verify3 login
+verify3 initial-parity
+verify3 warmup
+verify3 timing
+verify3 after-timing-parity
+verify3 hidden-work
+verify3 perturbations

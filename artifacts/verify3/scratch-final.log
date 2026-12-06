@@ -1,0 +1,45 @@
+base=7eac4117acc644e5ab87259c508f6d95eebb65fb tree=a07044bbe88afb90411313a666f925ea919603df
+Syntax OK
+Syntax OK
+Syntax OK
+Syntax OK
+│  prettier (skip) no files for inspection
+│  stylelint (skip) no files for inspection
+│  eslint (skip) no files for inspection
+│  upcoming-changes-lint (skip) no files for inspection
+│  i18n-lint (skip) no files for inspection
+│  yaml-syntax (skip) no files for inspection
+│  developer-docs-prettier (skip) no files for inspection
+┃  syntax_tree ❯
+All files matched expected format.
+
+┃  rubocop ❯
+Inspecting 4 files
+....
+
+4 files inspected, no offenses detected
+
+  ────────────────────────────────────
+summary: (done in 0.66 seconds)
+✔️ syntax_tree (0.28 seconds)
+✔️ rubocop (0.66 seconds)
+[qsql-topic-list db29bf65a7] Scratch: exercise a native Post Voting topic-list field
+ 4 files changed, 35 insertions(+), 6 deletions(-)
+ create mode 100644 plugins/discourse-post-voting/lib/post_voting/latest_queries.rb
+scratch=db29bf65a7ef22a335f2950b3f3aa4fdcffff896
+{"ok" => 356}
+{"name" => "PostVoting::LatestQueries::TitleLengths", "status" => "ok", "columns" => [{"name" => "id", "type" => "int4", "nullable" => false}, {"name" => "title_length", "type" => "int4", "nullable" => true}]}
+[qsql-phase3] artifacts: plugins/discourse-qsql-bench/phase3/results/parity-20261206-25887-cohl85
+[qsql-phase3] boot
+[qsql-phase3] login
+[qsql-phase3] parity
+Documented scratch parity: removed 3 created auth tokens; remaining=0
+documented_parity_exit=0
+verify3 artifacts: v3-scratch-25951
+verify3 boot
+verify3 login
+verify3 initial-parity
+verify3 hidden-work
+independent_parity_and_work_exit=0
+HEAD is now at 7eac4117ac Keep normal Rails eager loading independent of optional qsql
+restored branch=qsql-topic-list HEAD=7eac4117acc644e5ab87259c508f6d95eebb65fb tree=a07044bbe88afb90411313a666f925ea919603df status=clean

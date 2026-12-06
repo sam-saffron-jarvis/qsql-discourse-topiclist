@@ -1,0 +1,70 @@
+base=7eac4117acc644e5ab87259c508f6d95eebb65fb tree=a07044bbe88afb90411313a666f925ea919603df
+Syntax OK
+Syntax OK
+Syntax OK
+Syntax OK
+│  developer-docs-prettier (skip) no files for inspection
+│  i18n-lint (skip) no files for inspection
+│  eslint (skip) no files for inspection
+│  yaml-syntax (skip) no files for inspection
+│  stylelint (skip) no files for inspection
+│  prettier (skip) no files for inspection
+│  upcoming-changes-lint (skip) no files for inspection
+┃  syntax_tree ❯
+All files matched expected format.
+
+┃  rubocop ❯
+Inspecting 4 files
+....
+
+4 files inspected, no offenses detected
+
+  ────────────────────────────────────
+summary: (done in 0.77 seconds)
+✔️ syntax_tree (0.28 seconds)
+✔️ rubocop (0.77 seconds)
+[qsql-topic-list 408c5aabeb] Scratch: exercise a native Post Voting topic-list field
+ 4 files changed, 35 insertions(+), 6 deletions(-)
+ create mode 100644 plugins/discourse-post-voting/lib/post_voting/latest_queries.rb
+scratch=408c5aabebb9092a979cab4d282cd32fb237317a
+{"ok" => 356}
+{"name" => "PostVoting::LatestQueries::TitleLengths", "status" => "ok", "columns" => [{"name" => "id", "type" => "int4", "nullable" => false}, {"name" => "title_length", "type" => "int4", "nullable" => true}]}
+[qsql-phase3] artifacts: plugins/discourse-qsql-bench/phase3/results/parity-20261206-25178-qe6qe
+[qsql-phase3] boot
+[qsql-phase3] login
+/var/www/discourse/plugins/discourse-qsql-bench/bench.rb:220:in 'QsqlTopicListBench::RackClient#rejection!': POST /session.json: HTTP 429, "application/json; charset=utf-8"; json_keys=["error_type", "errors", "extras"], reason=nil (RuntimeError)
+	from /var/www/discourse/plugins/discourse-qsql-bench/bench.rb:190:in 'QsqlTopicListBench::RackClient#json!'
+	from /var/www/discourse/plugins/discourse-qsql-bench/bench.rb:180:in 'QsqlTopicListBench::RackClient#login!'
+	from /var/www/discourse/plugins/discourse-qsql-bench/phase3/run.rb:86:in 'block in QsqlTopicListPhase3::Run#login'
+	from /var/www/discourse/plugins/discourse-qsql-bench/phase3/run.rb:84:in 'Array#to_h'
+	from /var/www/discourse/plugins/discourse-qsql-bench/phase3/run.rb:84:in 'QsqlTopicListPhase3::Run#login'
+	from /var/www/discourse/plugins/discourse-qsql-bench/phase3/run.rb:51:in 'block in QsqlTopicListPhase3::Run#run'
+	from /var/www/discourse/plugins/discourse-qsql-bench/phase3/run.rb:283:in 'QsqlTopicListPhase3::Run#stage'
+	from /var/www/discourse/plugins/discourse-qsql-bench/phase3/run.rb:51:in 'QsqlTopicListPhase3::Run#run'
+	from /var/www/discourse/plugins/discourse-qsql-bench/phase3/run.rb:293:in '<main>'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/railties-8.1.4.1/lib/rails/commands/runner/runner_command.rb:44:in 'Kernel.load'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/railties-8.1.4.1/lib/rails/commands/runner/runner_command.rb:44:in 'block in Rails::Command::RunnerCommand#perform'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/railties-8.1.4.1/lib/rails/commands/runner/runner_command.rb:72:in 'Rails::Command::RunnerCommand#conditional_executor'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/railties-8.1.4.1/lib/rails/commands/runner/runner_command.rb:43:in 'Rails::Command::RunnerCommand#perform'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/thor-1.5.0/lib/thor/command.rb:28:in 'Thor::Command#run'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/thor-1.5.0/lib/thor/invocation.rb:127:in 'Thor::Invocation#invoke_command'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/railties-8.1.4.1/lib/rails/command/base.rb:176:in 'Rails::Command::Base#invoke_command'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/thor-1.5.0/lib/thor.rb:538:in 'Thor.dispatch'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/railties-8.1.4.1/lib/rails/command/base.rb:71:in 'Rails::Command::Base.perform'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/railties-8.1.4.1/lib/rails/command.rb:65:in 'block in Rails::Command.invoke'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/railties-8.1.4.1/lib/rails/command.rb:143:in 'Rails::Command.with_argv'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/railties-8.1.4.1/lib/rails/command.rb:63:in 'Rails::Command.invoke'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/railties-8.1.4.1/lib/rails/commands.rb:18:in '<main>'
+	from /usr/local/lib/ruby/4.0.0/bundled_gems.rb:60:in 'Kernel.require'
+	from /usr/local/lib/ruby/4.0.0/bundled_gems.rb:60:in 'block (2 levels) in Kernel#replace_require'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+	from bin/rails:18:in '<main>'
+documented_parity_exit=1
+verify3 artifacts: v3-scratch-25211
+verify3 boot
+verify3 login
+verify3 initial-parity
+verify3 hidden-work
+independent_parity_and_work_exit=0
+HEAD is now at 7eac4117ac Keep normal Rails eager loading independent of optional qsql
+restored branch=qsql-topic-list HEAD=7eac4117acc644e5ab87259c508f6d95eebb65fb tree=a07044bbe88afb90411313a666f925ea919603df status=clean

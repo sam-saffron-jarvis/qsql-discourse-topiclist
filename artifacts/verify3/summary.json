@@ -1,0 +1,3113 @@
+{
+  "parity": {
+    "initial": {
+      "comparisons": {
+        "frozen/equal": 6,
+        "native/equal": 6,
+        "unprepared/equal": 6
+      },
+      "nonidentical": []
+    },
+    "after-timing": {
+      "comparisons": {
+        "frozen/equal": 6,
+        "native/equal": 6,
+        "unprepared/equal": 6
+      },
+      "nonidentical": []
+    },
+    "restored": {
+      "comparisons": {
+        "frozen/equal": 6,
+        "native/equal": 6,
+        "unprepared/equal": 6
+      },
+      "nonidentical": []
+    }
+  },
+  "perturbations": {
+    "mute-category": {
+      "details": {
+        "category_id": 9,
+        "notification_level": 0
+      },
+      "database_restored": true,
+      "variants": [
+        [
+          "TopicListData::TopicsQueries::Latest[category_mutes,first_page,no_definitions,restricted_categories,visible_only]",
+          true,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories",
+            "muted_categories"
+          ]
+        ],
+        [
+          "TopicListData::TopicsQueries::Latest[category_mutes,first_page,no_definitions,restricted_categories,visible_only]",
+          false,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories",
+            "muted_categories"
+          ]
+        ],
+        [
+          "TopicListData::TopicsQueries::Latest[category_mutes,no_definitions,restricted_categories,visible_only]",
+          true,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories",
+            "muted_categories"
+          ]
+        ],
+        [
+          "TopicListData::TopicsQueries::Latest[category_mutes,no_definitions,restricted_categories,visible_only]",
+          false,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories",
+            "muted_categories"
+          ]
+        ]
+      ],
+      "results": [
+        {
+          "page": "p1",
+          "arm": "ar",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [
+            73,
+            108,
+            103
+          ],
+          "added_ids": [
+            79,
+            76,
+            75
+          ]
+        },
+        {
+          "page": "p1",
+          "arm": "native",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [
+            73,
+            108,
+            103
+          ],
+          "added_ids": [
+            79,
+            76,
+            75
+          ]
+        },
+        {
+          "page": "p1",
+          "arm": "unprepared",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [
+            73,
+            108,
+            103
+          ],
+          "added_ids": [
+            79,
+            76,
+            75
+          ]
+        },
+        {
+          "page": "p2",
+          "arm": "ar",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [
+            79,
+            78,
+            76,
+            75,
+            48,
+            43
+          ],
+          "added_ids": [
+            42,
+            40,
+            39,
+            37,
+            36,
+            34
+          ]
+        },
+        {
+          "page": "p2",
+          "arm": "native",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [
+            79,
+            78,
+            76,
+            75,
+            48,
+            43
+          ],
+          "added_ids": [
+            42,
+            40,
+            39,
+            37,
+            36,
+            34
+          ]
+        },
+        {
+          "page": "p2",
+          "arm": "unprepared",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [
+            79,
+            78,
+            76,
+            75,
+            48,
+            43
+          ],
+          "added_ids": [
+            42,
+            40,
+            39,
+            37,
+            36,
+            34
+          ]
+        }
+      ],
+      "comparisons": {
+        "native/equal": 2,
+        "unprepared/equal": 2
+      },
+      "nonidentical": []
+    },
+    "mute-tag": {
+      "details": {
+        "tag_id": 7,
+        "notification_level": 0,
+        "policy": "always"
+      },
+      "database_restored": true,
+      "variants": [
+        [
+          "TopicListData::TopicsQueries::Latest[any_muted_tag,first_page,no_definitions,restricted_categories,visible_only]",
+          true,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories",
+            "muted_tags",
+            "watched_categories"
+          ]
+        ],
+        [
+          "TopicListData::TopicsQueries::Latest[any_muted_tag,first_page,no_definitions,restricted_categories,visible_only]",
+          false,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories",
+            "muted_tags",
+            "watched_categories"
+          ]
+        ],
+        [
+          "TopicListData::TopicsQueries::Latest[any_muted_tag,no_definitions,restricted_categories,visible_only]",
+          true,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories",
+            "muted_tags",
+            "watched_categories"
+          ]
+        ],
+        [
+          "TopicListData::TopicsQueries::Latest[any_muted_tag,no_definitions,restricted_categories,visible_only]",
+          false,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories",
+            "muted_tags",
+            "watched_categories"
+          ]
+        ]
+      ],
+      "results": [
+        {
+          "page": "p1",
+          "arm": "ar",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [
+            112,
+            109,
+            108,
+            105,
+            102,
+            99,
+            91,
+            88
+          ],
+          "added_ids": [
+            78,
+            75,
+            74,
+            72,
+            69,
+            68,
+            66,
+            64
+          ]
+        },
+        {
+          "page": "p1",
+          "arm": "native",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [
+            112,
+            109,
+            108,
+            105,
+            102,
+            99,
+            91,
+            88
+          ],
+          "added_ids": [
+            78,
+            75,
+            74,
+            72,
+            69,
+            68,
+            66,
+            64
+          ]
+        },
+        {
+          "page": "p1",
+          "arm": "unprepared",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [
+            112,
+            109,
+            108,
+            105,
+            102,
+            99,
+            91,
+            88
+          ],
+          "added_ids": [
+            78,
+            75,
+            74,
+            72,
+            69,
+            68,
+            66,
+            64
+          ]
+        },
+        {
+          "page": "p2",
+          "arm": "ar",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [
+            79,
+            78,
+            76,
+            75,
+            74,
+            72,
+            70,
+            69,
+            68,
+            67,
+            66,
+            64,
+            55,
+            54,
+            46,
+            43
+          ],
+          "added_ids": [
+            42,
+            40,
+            39,
+            38,
+            37,
+            36,
+            34,
+            33,
+            32,
+            31,
+            30,
+            28,
+            27,
+            26,
+            25,
+            24
+          ]
+        },
+        {
+          "page": "p2",
+          "arm": "native",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [
+            79,
+            78,
+            76,
+            75,
+            74,
+            72,
+            70,
+            69,
+            68,
+            67,
+            66,
+            64,
+            55,
+            54,
+            46,
+            43
+          ],
+          "added_ids": [
+            42,
+            40,
+            39,
+            38,
+            37,
+            36,
+            34,
+            33,
+            32,
+            31,
+            30,
+            28,
+            27,
+            26,
+            25,
+            24
+          ]
+        },
+        {
+          "page": "p2",
+          "arm": "unprepared",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [
+            79,
+            78,
+            76,
+            75,
+            74,
+            72,
+            70,
+            69,
+            68,
+            67,
+            66,
+            64,
+            55,
+            54,
+            46,
+            43
+          ],
+          "added_ids": [
+            42,
+            40,
+            39,
+            38,
+            37,
+            36,
+            34,
+            33,
+            32,
+            31,
+            30,
+            28,
+            27,
+            26,
+            25,
+            24
+          ]
+        }
+      ],
+      "comparisons": {
+        "native/equal": 2,
+        "unprepared/equal": 2
+      },
+      "nonidentical": []
+    },
+    "mute-tag-only-muted": {
+      "details": {
+        "tag_id": 7,
+        "mode": "only_muted"
+      },
+      "database_restored": true,
+      "variants": [
+        [
+          "TopicListData::TopicsQueries::Latest[all_muted_tags,first_page,no_definitions,restricted_categories,visible_only]",
+          true,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories",
+            "muted_tags",
+            "watched_categories"
+          ]
+        ],
+        [
+          "TopicListData::TopicsQueries::Latest[all_muted_tags,first_page,no_definitions,restricted_categories,visible_only]",
+          false,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories",
+            "muted_tags",
+            "watched_categories"
+          ]
+        ],
+        [
+          "TopicListData::TopicsQueries::Latest[all_muted_tags,no_definitions,restricted_categories,visible_only]",
+          true,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories",
+            "muted_tags",
+            "watched_categories"
+          ]
+        ],
+        [
+          "TopicListData::TopicsQueries::Latest[all_muted_tags,no_definitions,restricted_categories,visible_only]",
+          false,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories",
+            "muted_tags",
+            "watched_categories"
+          ]
+        ]
+      ],
+      "results": [
+        {
+          "page": "p1",
+          "arm": "ar",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": false,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p1",
+          "arm": "native",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": false,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p1",
+          "arm": "unprepared",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": false,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p2",
+          "arm": "ar",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": false,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p2",
+          "arm": "native",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": false,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p2",
+          "arm": "unprepared",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": false,
+          "removed_ids": [],
+          "added_ids": []
+        }
+      ],
+      "comparisons": {
+        "native/equal": 2,
+        "unprepared/equal": 2
+      },
+      "nonidentical": []
+    },
+    "clear-global-pin": {
+      "details": {
+        "topic_id": 5,
+        "old_pin": null
+      },
+      "database_restored": true,
+      "variants": [
+        [
+          "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+          true,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories"
+          ]
+        ],
+        [
+          "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+          false,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories"
+          ]
+        ],
+        [
+          "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+          true,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories"
+          ]
+        ],
+        [
+          "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+          false,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories"
+          ]
+        ]
+      ],
+      "results": [
+        {
+          "page": "p1",
+          "arm": "ar",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p1",
+          "arm": "native",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p1",
+          "arm": "unprepared",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p2",
+          "arm": "ar",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": false,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p2",
+          "arm": "native",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": false,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p2",
+          "arm": "unprepared",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": false,
+          "removed_ids": [],
+          "added_ids": []
+        }
+      ],
+      "comparisons": {
+        "native/equal": 2,
+        "unprepared/equal": 2
+      },
+      "nonidentical": []
+    },
+    "dismiss-unseen-topic": {
+      "details": {
+        "topic_id": 5
+      },
+      "database_restored": true,
+      "variants": [
+        [
+          "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+          true,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories"
+          ]
+        ],
+        [
+          "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+          false,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories"
+          ]
+        ],
+        [
+          "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+          true,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories"
+          ]
+        ],
+        [
+          "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+          false,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories"
+          ]
+        ]
+      ],
+      "results": [
+        {
+          "page": "p1",
+          "arm": "ar",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p1",
+          "arm": "native",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p1",
+          "arm": "unprepared",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p2",
+          "arm": "ar",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": false,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p2",
+          "arm": "native",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": false,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p2",
+          "arm": "unprepared",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": false,
+          "removed_ids": [],
+          "added_ids": []
+        }
+      ],
+      "comparisons": {
+        "native/equal": 2,
+        "unprepared/equal": 2
+      },
+      "nonidentical": []
+    },
+    "remove-restricted-group": {
+      "details": {
+        "category_id": 11
+      },
+      "database_restored": true,
+      "variants": [
+        [
+          "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+          true,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories"
+          ]
+        ],
+        [
+          "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+          false,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories"
+          ]
+        ],
+        [
+          "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+          true,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories"
+          ]
+        ],
+        [
+          "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+          false,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories"
+          ]
+        ]
+      ],
+      "results": [
+        {
+          "page": "p1",
+          "arm": "ar",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [
+            105,
+            94
+          ],
+          "added_ids": [
+            79,
+            78
+          ]
+        },
+        {
+          "page": "p1",
+          "arm": "native",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [
+            105,
+            94
+          ],
+          "added_ids": [
+            79,
+            78
+          ]
+        },
+        {
+          "page": "p1",
+          "arm": "unprepared",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [
+            105,
+            94
+          ],
+          "added_ids": [
+            79,
+            78
+          ]
+        },
+        {
+          "page": "p2",
+          "arm": "ar",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [
+            79,
+            78,
+            72,
+            61,
+            50
+          ],
+          "added_ids": [
+            42,
+            40,
+            38,
+            37,
+            36
+          ]
+        },
+        {
+          "page": "p2",
+          "arm": "native",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [
+            79,
+            78,
+            72,
+            61,
+            50
+          ],
+          "added_ids": [
+            42,
+            40,
+            38,
+            37,
+            36
+          ]
+        },
+        {
+          "page": "p2",
+          "arm": "unprepared",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [
+            79,
+            78,
+            72,
+            61,
+            50
+          ],
+          "added_ids": [
+            42,
+            40,
+            38,
+            37,
+            36
+          ]
+        }
+      ],
+      "comparisons": {
+        "native/equal": 2,
+        "unprepared/equal": 2
+      },
+      "nonidentical": []
+    },
+    "missing-thumbnails": {
+      "details": {
+        "topic_id": 45,
+        "upload_id": 7
+      },
+      "database_restored": true,
+      "variants": [
+        [
+          "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+          true,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories"
+          ]
+        ],
+        [
+          "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+          false,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories"
+          ]
+        ],
+        [
+          "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+          true,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories"
+          ]
+        ],
+        [
+          "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+          false,
+          [
+            "viewer",
+            "per_page",
+            "page_offset",
+            "allowed_categories"
+          ]
+        ]
+      ],
+      "results": [
+        {
+          "page": "p1",
+          "arm": "ar",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p1",
+          "arm": "native",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p1",
+          "arm": "unprepared",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p2",
+          "arm": "ar",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p2",
+          "arm": "native",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p2",
+          "arm": "unprepared",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [],
+          "added_ids": []
+        }
+      ],
+      "comparisons": {
+        "native/equal": 2,
+        "unprepared/equal": 2
+      },
+      "nonidentical": []
+    },
+    "op-likes-modifier": {
+      "results": [
+        {
+          "page": "p1",
+          "arm": "ar",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p1",
+          "arm": "native",
+          "status": 500,
+          "byte_equal": false,
+          "valid": false,
+          "changed_from_initial": true,
+          "removed_ids": [
+            5,
+            73,
+            112,
+            111,
+            110,
+            109,
+            108,
+            106,
+            105,
+            104,
+            103,
+            102,
+            100,
+            99,
+            98,
+            97,
+            96,
+            94,
+            93,
+            92,
+            91,
+            90,
+            88,
+            87,
+            86,
+            85,
+            84,
+            82,
+            81,
+            80
+          ],
+          "added_ids": []
+        },
+        {
+          "page": "p1",
+          "arm": "unprepared",
+          "status": 500,
+          "byte_equal": false,
+          "valid": false,
+          "changed_from_initial": true,
+          "removed_ids": [
+            5,
+            73,
+            112,
+            111,
+            110,
+            109,
+            108,
+            106,
+            105,
+            104,
+            103,
+            102,
+            100,
+            99,
+            98,
+            97,
+            96,
+            94,
+            93,
+            92,
+            91,
+            90,
+            88,
+            87,
+            86,
+            85,
+            84,
+            82,
+            81,
+            80
+          ],
+          "added_ids": []
+        },
+        {
+          "page": "p2",
+          "arm": "ar",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p2",
+          "arm": "native",
+          "status": 500,
+          "byte_equal": false,
+          "valid": false,
+          "changed_from_initial": true,
+          "removed_ids": [
+            79,
+            78,
+            76,
+            75,
+            74,
+            72,
+            70,
+            69,
+            68,
+            67,
+            66,
+            64,
+            63,
+            62,
+            61,
+            60,
+            58,
+            57,
+            56,
+            55,
+            54,
+            52,
+            51,
+            50,
+            49,
+            48,
+            46,
+            45,
+            44,
+            43
+          ],
+          "added_ids": []
+        },
+        {
+          "page": "p2",
+          "arm": "unprepared",
+          "status": 500,
+          "byte_equal": false,
+          "valid": false,
+          "changed_from_initial": true,
+          "removed_ids": [
+            79,
+            78,
+            76,
+            75,
+            74,
+            72,
+            70,
+            69,
+            68,
+            67,
+            66,
+            64,
+            63,
+            62,
+            61,
+            60,
+            58,
+            57,
+            56,
+            55,
+            54,
+            52,
+            51,
+            50,
+            49,
+            48,
+            46,
+            45,
+            44,
+            43
+          ],
+          "added_ids": []
+        }
+      ],
+      "comparisons": {
+        "native/refusal/error": 2,
+        "unprepared/refusal/error": 2
+      },
+      "nonidentical": [
+        {
+          "page": "p1",
+          "arm": "native",
+          "status": 500,
+          "outcome": "refusal/error"
+        },
+        {
+          "page": "p1",
+          "arm": "unprepared",
+          "status": 500,
+          "outcome": "refusal/error"
+        },
+        {
+          "page": "p2",
+          "arm": "native",
+          "status": 500,
+          "outcome": "refusal/error"
+        },
+        {
+          "page": "p2",
+          "arm": "unprepared",
+          "status": 500,
+          "outcome": "refusal/error"
+        }
+      ]
+    },
+    "legacy-list-modifier": {
+      "results": [
+        {
+          "page": "p1",
+          "arm": "ar",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [
+            5
+          ],
+          "added_ids": [
+            79
+          ]
+        },
+        {
+          "page": "p1",
+          "arm": "native",
+          "status": 200,
+          "byte_equal": false,
+          "valid": true,
+          "changed_from_initial": false,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p1",
+          "arm": "unprepared",
+          "status": 200,
+          "byte_equal": false,
+          "valid": true,
+          "changed_from_initial": false,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p2",
+          "arm": "ar",
+          "status": 200,
+          "byte_equal": true,
+          "valid": true,
+          "changed_from_initial": true,
+          "removed_ids": [
+            79
+          ],
+          "added_ids": [
+            42
+          ]
+        },
+        {
+          "page": "p2",
+          "arm": "native",
+          "status": 200,
+          "byte_equal": false,
+          "valid": true,
+          "changed_from_initial": false,
+          "removed_ids": [],
+          "added_ids": []
+        },
+        {
+          "page": "p2",
+          "arm": "unprepared",
+          "status": 200,
+          "byte_equal": false,
+          "valid": true,
+          "changed_from_initial": false,
+          "removed_ids": [],
+          "added_ids": []
+        }
+      ],
+      "comparisons": {
+        "native/wrong-json": 2,
+        "unprepared/wrong-json": 2
+      },
+      "nonidentical": [
+        {
+          "page": "p1",
+          "arm": "native",
+          "status": 200,
+          "outcome": "wrong-json",
+          "ar_only_topics": [
+            79
+          ],
+          "native_only_topics": [
+            5
+          ],
+          "changed_topic_fields": {},
+          "ar_ids": [
+            73,
+            112,
+            111,
+            110,
+            109,
+            108,
+            106,
+            105,
+            104,
+            103,
+            102,
+            100,
+            99,
+            98,
+            97,
+            96,
+            94,
+            93,
+            92,
+            91,
+            90,
+            88,
+            87,
+            86,
+            85,
+            84,
+            82,
+            81,
+            80,
+            79
+          ],
+          "native_ids": [
+            5,
+            73,
+            112,
+            111,
+            110,
+            109,
+            108,
+            106,
+            105,
+            104,
+            103,
+            102,
+            100,
+            99,
+            98,
+            97,
+            96,
+            94,
+            93,
+            92,
+            91,
+            90,
+            88,
+            87,
+            86,
+            85,
+            84,
+            82,
+            81,
+            80
+          ]
+        },
+        {
+          "page": "p1",
+          "arm": "unprepared",
+          "status": 200,
+          "outcome": "wrong-json",
+          "ar_only_topics": [
+            79
+          ],
+          "native_only_topics": [
+            5
+          ],
+          "changed_topic_fields": {},
+          "ar_ids": [
+            73,
+            112,
+            111,
+            110,
+            109,
+            108,
+            106,
+            105,
+            104,
+            103,
+            102,
+            100,
+            99,
+            98,
+            97,
+            96,
+            94,
+            93,
+            92,
+            91,
+            90,
+            88,
+            87,
+            86,
+            85,
+            84,
+            82,
+            81,
+            80,
+            79
+          ],
+          "native_ids": [
+            5,
+            73,
+            112,
+            111,
+            110,
+            109,
+            108,
+            106,
+            105,
+            104,
+            103,
+            102,
+            100,
+            99,
+            98,
+            97,
+            96,
+            94,
+            93,
+            92,
+            91,
+            90,
+            88,
+            87,
+            86,
+            85,
+            84,
+            82,
+            81,
+            80
+          ]
+        },
+        {
+          "page": "p2",
+          "arm": "native",
+          "status": 200,
+          "outcome": "wrong-json",
+          "ar_only_topics": [
+            42
+          ],
+          "native_only_topics": [
+            79
+          ],
+          "changed_topic_fields": {},
+          "ar_ids": [
+            78,
+            76,
+            75,
+            74,
+            72,
+            70,
+            69,
+            68,
+            67,
+            66,
+            64,
+            63,
+            62,
+            61,
+            60,
+            58,
+            57,
+            56,
+            55,
+            54,
+            52,
+            51,
+            50,
+            49,
+            48,
+            46,
+            45,
+            44,
+            43,
+            42
+          ],
+          "native_ids": [
+            79,
+            78,
+            76,
+            75,
+            74,
+            72,
+            70,
+            69,
+            68,
+            67,
+            66,
+            64,
+            63,
+            62,
+            61,
+            60,
+            58,
+            57,
+            56,
+            55,
+            54,
+            52,
+            51,
+            50,
+            49,
+            48,
+            46,
+            45,
+            44,
+            43
+          ]
+        },
+        {
+          "page": "p2",
+          "arm": "unprepared",
+          "status": 200,
+          "outcome": "wrong-json",
+          "ar_only_topics": [
+            42
+          ],
+          "native_only_topics": [
+            79
+          ],
+          "changed_topic_fields": {},
+          "ar_ids": [
+            78,
+            76,
+            75,
+            74,
+            72,
+            70,
+            69,
+            68,
+            67,
+            66,
+            64,
+            63,
+            62,
+            61,
+            60,
+            58,
+            57,
+            56,
+            55,
+            54,
+            52,
+            51,
+            50,
+            49,
+            48,
+            46,
+            45,
+            44,
+            43,
+            42
+          ],
+          "native_ids": [
+            79,
+            78,
+            76,
+            75,
+            74,
+            72,
+            70,
+            69,
+            68,
+            67,
+            66,
+            64,
+            63,
+            62,
+            61,
+            60,
+            58,
+            57,
+            56,
+            55,
+            54,
+            52,
+            51,
+            50,
+            49,
+            48,
+            46,
+            45,
+            44,
+            43
+          ]
+        }
+      ]
+    }
+  },
+  "presence": [
+    {
+      "arm": "native",
+      "status": 400,
+      "body": "Unsupported benchmark request"
+    },
+    {
+      "arm": "unprepared",
+      "status": 400,
+      "body": "Unsupported benchmark request"
+    }
+  ],
+  "thumbnail_probe": [
+    {
+      "kind": "would_set",
+      "key": "generate_topic_thumbnail_enqueue_45_[]",
+      "options": {
+        "nx": true,
+        "ex": "60"
+      }
+    },
+    {
+      "kind": "would_enqueue",
+      "job": "generate_topic_thumbnails",
+      "opts": {
+        "topic_id": 45
+      }
+    },
+    {
+      "kind": "would_set",
+      "key": "generate_topic_thumbnail_enqueue_45_[[320, 180], [640, 360]]",
+      "options": {
+        "nx": true,
+        "ex": "60"
+      }
+    },
+    {
+      "kind": "would_enqueue",
+      "job": "generate_topic_thumbnails",
+      "opts": {
+        "topic_id": 45,
+        "extra_sizes": [
+          [
+            320,
+            180
+          ],
+          [
+            640,
+            360
+          ]
+        ]
+      }
+    },
+    {
+      "kind": "would_set",
+      "key": "generate_topic_thumbnail_enqueue_45_[]",
+      "options": {
+        "nx": true,
+        "ex": "60"
+      }
+    },
+    {
+      "kind": "would_enqueue",
+      "job": "generate_topic_thumbnails",
+      "opts": {
+        "topic_id": 45
+      }
+    },
+    {
+      "kind": "would_set",
+      "key": "generate_topic_thumbnail_enqueue_45_[[320, 180], [640, 360]]",
+      "options": {
+        "nx": true,
+        "ex": "60"
+      }
+    },
+    {
+      "kind": "would_enqueue",
+      "job": "generate_topic_thumbnails",
+      "opts": {
+        "topic_id": 45,
+        "extra_sizes": [
+          [
+            320,
+            180
+          ],
+          [
+            640,
+            360
+          ]
+        ]
+      }
+    },
+    {
+      "kind": "would_set",
+      "key": "generate_topic_thumbnail_enqueue_45_[]",
+      "options": {
+        "nx": true,
+        "ex": "60"
+      }
+    },
+    {
+      "kind": "would_enqueue",
+      "job": "generate_topic_thumbnails",
+      "opts": {
+        "topic_id": 45
+      }
+    },
+    {
+      "kind": "would_set",
+      "key": "generate_topic_thumbnail_enqueue_45_[[320, 180], [640, 360]]",
+      "options": {
+        "nx": true,
+        "ex": "60"
+      }
+    },
+    {
+      "kind": "would_enqueue",
+      "job": "generate_topic_thumbnails",
+      "opts": {
+        "topic_id": 45,
+        "extra_sizes": [
+          [
+            320,
+            180
+          ],
+          [
+            640,
+            360
+          ]
+        ]
+      }
+    }
+  ],
+  "work": {
+    "qsql_viewer/p1/ar": {
+      "sql": 61,
+      "unlabeled": 61,
+      "pg_methods": {
+        "async_exec": 61
+      },
+      "notifications": {
+        "sql.active_record": 63,
+        "instantiation.active_record": 35,
+        "sql.mini_sql": 3
+      },
+      "effects": {
+        "rate_check": 1,
+        "modifier:topic_query_apply_ordering_result": 1,
+        "modifier:topic_query_create_list_topics": 1,
+        "modifier:custom_homepage_enabled": 2,
+        "modifier:include_discourse_reactions_data_on_topic_list": 31,
+        "modifier:serialize_topic_op_likes_data": 90,
+        "modifier:serialize_topic_is_hot": 30,
+        "refresh_session": 1,
+        "defer:Track view": 1
+      },
+      "redis": {
+        "EXISTS": 1,
+        "GET": 79,
+        "LLEN": 1
+      },
+      "redis_labels": {
+        "EXISTS:other": 1,
+        "GET:other": 2,
+        "LLEN:auth": 1,
+        "GET:denied-emoji": 1,
+        "GET:flag-definitions": 76
+      },
+      "cookie_headers": []
+    },
+    "qsql_viewer/p1/frozen": {
+      "sql": 46,
+      "unlabeled": 0,
+      "pg_methods": {
+        "exec_prepared": 46
+      },
+      "notifications": {},
+      "effects": {
+        "rate_check": 1,
+        "modifier:custom_homepage_enabled": 2,
+        "modifier:include_discourse_reactions_data_on_topic_list": 31,
+        "modifier:serialize_topic_op_likes_data": 90,
+        "modifier:serialize_topic_is_hot": 30,
+        "refresh_session": 1,
+        "defer:Track view": 1
+      },
+      "redis": {
+        "EXISTS": 1,
+        "GET": 79,
+        "LLEN": 1
+      },
+      "redis_labels": {
+        "EXISTS:other": 1,
+        "GET:other": 2,
+        "LLEN:auth": 1,
+        "GET:denied-emoji": 1,
+        "GET:flag-definitions": 76
+      },
+      "cookie_headers": []
+    },
+    "qsql_viewer/p1/native": {
+      "sql": 32,
+      "unlabeled": 0,
+      "pg_methods": {
+        "exec_prepared": 32
+      },
+      "notifications": {},
+      "effects": {
+        "rate_check": 1,
+        "modifier:include_discourse_reactions_data_on_topic_list": 1,
+        "modifier:serialize_topic_op_likes_data": 1,
+        "modifier:serialize_topic_is_hot": 1,
+        "refresh_session": 1,
+        "defer:Track view": 1
+      },
+      "redis": {
+        "EXISTS": 1,
+        "GET": 4,
+        "LLEN": 1
+      },
+      "redis_labels": {
+        "EXISTS:other": 1,
+        "GET:other": 2,
+        "LLEN:auth": 1,
+        "GET:flag-definitions": 1,
+        "GET:denied-emoji": 1
+      },
+      "cookie_headers": []
+    },
+    "qsql_viewer/p1/unprepared": {
+      "sql": 32,
+      "unlabeled": 0,
+      "pg_methods": {
+        "exec_params": 32
+      },
+      "notifications": {},
+      "effects": {
+        "rate_check": 1,
+        "modifier:include_discourse_reactions_data_on_topic_list": 1,
+        "modifier:serialize_topic_op_likes_data": 1,
+        "modifier:serialize_topic_is_hot": 1,
+        "refresh_session": 1,
+        "defer:Track view": 1
+      },
+      "redis": {
+        "EXISTS": 1,
+        "GET": 4,
+        "LLEN": 1
+      },
+      "redis_labels": {
+        "EXISTS:other": 1,
+        "GET:other": 2,
+        "LLEN:auth": 1,
+        "GET:flag-definitions": 1,
+        "GET:denied-emoji": 1
+      },
+      "cookie_headers": []
+    },
+    "qsql_viewer/p2/ar": {
+      "sql": 60,
+      "unlabeled": 60,
+      "pg_methods": {
+        "async_exec": 60
+      },
+      "notifications": {
+        "sql.active_record": 61,
+        "instantiation.active_record": 35,
+        "sql.mini_sql": 3
+      },
+      "effects": {
+        "rate_check": 1,
+        "modifier:topic_query_apply_ordering_result": 1,
+        "modifier:topic_query_create_list_topics": 1,
+        "modifier:custom_homepage_enabled": 2,
+        "modifier:include_discourse_reactions_data_on_topic_list": 31,
+        "modifier:serialize_topic_op_likes_data": 90,
+        "modifier:serialize_topic_is_hot": 30,
+        "refresh_session": 1,
+        "defer:Track view": 1
+      },
+      "redis": {
+        "EXISTS": 1,
+        "GET": 82,
+        "LLEN": 1
+      },
+      "redis_labels": {
+        "EXISTS:other": 1,
+        "GET:other": 2,
+        "LLEN:auth": 1,
+        "GET:flag-definitions": 80
+      },
+      "cookie_headers": []
+    },
+    "qsql_viewer/p2/frozen": {
+      "sql": 46,
+      "unlabeled": 0,
+      "pg_methods": {
+        "exec_prepared": 46
+      },
+      "notifications": {},
+      "effects": {
+        "rate_check": 1,
+        "modifier:custom_homepage_enabled": 2,
+        "modifier:include_discourse_reactions_data_on_topic_list": 31,
+        "modifier:serialize_topic_op_likes_data": 90,
+        "modifier:serialize_topic_is_hot": 30,
+        "refresh_session": 1,
+        "defer:Track view": 1
+      },
+      "redis": {
+        "EXISTS": 1,
+        "GET": 82,
+        "LLEN": 1
+      },
+      "redis_labels": {
+        "EXISTS:other": 1,
+        "GET:other": 2,
+        "LLEN:auth": 1,
+        "GET:flag-definitions": 80
+      },
+      "cookie_headers": []
+    },
+    "qsql_viewer/p2/native": {
+      "sql": 32,
+      "unlabeled": 0,
+      "pg_methods": {
+        "exec_prepared": 32
+      },
+      "notifications": {},
+      "effects": {
+        "rate_check": 1,
+        "modifier:include_discourse_reactions_data_on_topic_list": 1,
+        "modifier:serialize_topic_op_likes_data": 1,
+        "modifier:serialize_topic_is_hot": 1,
+        "refresh_session": 1,
+        "defer:Track view": 1
+      },
+      "redis": {
+        "EXISTS": 1,
+        "GET": 3,
+        "LLEN": 1
+      },
+      "redis_labels": {
+        "EXISTS:other": 1,
+        "GET:other": 2,
+        "LLEN:auth": 1,
+        "GET:flag-definitions": 1
+      },
+      "cookie_headers": []
+    },
+    "qsql_viewer/p2/unprepared": {
+      "sql": 32,
+      "unlabeled": 0,
+      "pg_methods": {
+        "exec_params": 32
+      },
+      "notifications": {},
+      "effects": {
+        "rate_check": 1,
+        "modifier:include_discourse_reactions_data_on_topic_list": 1,
+        "modifier:serialize_topic_op_likes_data": 1,
+        "modifier:serialize_topic_is_hot": 1,
+        "refresh_session": 1,
+        "defer:Track view": 1
+      },
+      "redis": {
+        "EXISTS": 1,
+        "GET": 3,
+        "LLEN": 1
+      },
+      "redis_labels": {
+        "EXISTS:other": 1,
+        "GET:other": 2,
+        "LLEN:auth": 1,
+        "GET:flag-definitions": 1
+      },
+      "cookie_headers": []
+    },
+    "qsql_steward/p1/ar": {
+      "sql": 59,
+      "unlabeled": 59,
+      "pg_methods": {
+        "async_exec": 59
+      },
+      "notifications": {
+        "sql.active_record": 58,
+        "instantiation.active_record": 34,
+        "sql.mini_sql": 3
+      },
+      "effects": {
+        "rate_check": 1,
+        "modifier:topic_query_apply_ordering_result": 1,
+        "modifier:topic_query_create_list_topics": 1,
+        "modifier:custom_homepage_enabled": 2,
+        "modifier:include_discourse_reactions_data_on_topic_list": 31,
+        "modifier:serialize_topic_op_likes_data": 90,
+        "modifier:serialize_topic_is_hot": 30,
+        "refresh_session": 1,
+        "defer:Track view": 1
+      },
+      "redis": {
+        "EXISTS": 1,
+        "GET": 67,
+        "LLEN": 1
+      },
+      "redis_labels": {
+        "EXISTS:other": 1,
+        "GET:other": 2,
+        "LLEN:auth": 1,
+        "GET:denied-emoji": 1,
+        "GET:flag-definitions": 64
+      },
+      "cookie_headers": []
+    },
+    "qsql_steward/p1/frozen": {
+      "sql": 41,
+      "unlabeled": 0,
+      "pg_methods": {
+        "exec_prepared": 41
+      },
+      "notifications": {},
+      "effects": {
+        "rate_check": 1,
+        "modifier:custom_homepage_enabled": 2,
+        "modifier:include_discourse_reactions_data_on_topic_list": 31,
+        "modifier:serialize_topic_op_likes_data": 90,
+        "modifier:serialize_topic_is_hot": 30,
+        "refresh_session": 1,
+        "defer:Track view": 1
+      },
+      "redis": {
+        "EXISTS": 1,
+        "GET": 67,
+        "LLEN": 1
+      },
+      "redis_labels": {
+        "EXISTS:other": 1,
+        "GET:other": 2,
+        "LLEN:auth": 1,
+        "GET:denied-emoji": 1,
+        "GET:flag-definitions": 64
+      },
+      "cookie_headers": []
+    },
+    "qsql_steward/p1/native": {
+      "sql": 30,
+      "unlabeled": 0,
+      "pg_methods": {
+        "exec_prepared": 30
+      },
+      "notifications": {},
+      "effects": {
+        "rate_check": 1,
+        "modifier:include_discourse_reactions_data_on_topic_list": 1,
+        "modifier:serialize_topic_op_likes_data": 1,
+        "modifier:serialize_topic_is_hot": 1,
+        "refresh_session": 1,
+        "defer:Track view": 1
+      },
+      "redis": {
+        "EXISTS": 1,
+        "GET": 4,
+        "LLEN": 1
+      },
+      "redis_labels": {
+        "EXISTS:other": 1,
+        "GET:other": 2,
+        "LLEN:auth": 1,
+        "GET:flag-definitions": 1,
+        "GET:denied-emoji": 1
+      },
+      "cookie_headers": []
+    },
+    "qsql_steward/p1/unprepared": {
+      "sql": 30,
+      "unlabeled": 0,
+      "pg_methods": {
+        "exec_params": 30
+      },
+      "notifications": {},
+      "effects": {
+        "rate_check": 1,
+        "modifier:include_discourse_reactions_data_on_topic_list": 1,
+        "modifier:serialize_topic_op_likes_data": 1,
+        "modifier:serialize_topic_is_hot": 1,
+        "refresh_session": 1,
+        "defer:Track view": 1
+      },
+      "redis": {
+        "EXISTS": 1,
+        "GET": 4,
+        "LLEN": 1
+      },
+      "redis_labels": {
+        "EXISTS:other": 1,
+        "GET:other": 2,
+        "LLEN:auth": 1,
+        "GET:flag-definitions": 1,
+        "GET:denied-emoji": 1
+      },
+      "cookie_headers": []
+    },
+    "qsql_steward/p2/ar": {
+      "sql": 57,
+      "unlabeled": 57,
+      "pg_methods": {
+        "async_exec": 57
+      },
+      "notifications": {
+        "sql.active_record": 54,
+        "instantiation.active_record": 34,
+        "sql.mini_sql": 3
+      },
+      "effects": {
+        "rate_check": 1,
+        "modifier:topic_query_apply_ordering_result": 1,
+        "modifier:topic_query_create_list_topics": 1,
+        "modifier:custom_homepage_enabled": 2,
+        "modifier:include_discourse_reactions_data_on_topic_list": 31,
+        "modifier:serialize_topic_op_likes_data": 90,
+        "modifier:serialize_topic_is_hot": 30,
+        "refresh_session": 1,
+        "defer:Track view": 1
+      },
+      "redis": {
+        "EXISTS": 1,
+        "GET": 70,
+        "LLEN": 1
+      },
+      "redis_labels": {
+        "EXISTS:other": 1,
+        "GET:other": 2,
+        "LLEN:auth": 1,
+        "GET:flag-definitions": 68
+      },
+      "cookie_headers": []
+    },
+    "qsql_steward/p2/frozen": {
+      "sql": 41,
+      "unlabeled": 0,
+      "pg_methods": {
+        "exec_prepared": 41
+      },
+      "notifications": {},
+      "effects": {
+        "rate_check": 1,
+        "modifier:custom_homepage_enabled": 2,
+        "modifier:include_discourse_reactions_data_on_topic_list": 31,
+        "modifier:serialize_topic_op_likes_data": 90,
+        "modifier:serialize_topic_is_hot": 30,
+        "refresh_session": 1,
+        "defer:Track view": 1
+      },
+      "redis": {
+        "EXISTS": 1,
+        "GET": 70,
+        "LLEN": 1
+      },
+      "redis_labels": {
+        "EXISTS:other": 1,
+        "GET:other": 2,
+        "LLEN:auth": 1,
+        "GET:flag-definitions": 68
+      },
+      "cookie_headers": []
+    },
+    "qsql_steward/p2/native": {
+      "sql": 30,
+      "unlabeled": 0,
+      "pg_methods": {
+        "exec_prepared": 30
+      },
+      "notifications": {},
+      "effects": {
+        "rate_check": 1,
+        "modifier:include_discourse_reactions_data_on_topic_list": 1,
+        "modifier:serialize_topic_op_likes_data": 1,
+        "modifier:serialize_topic_is_hot": 1,
+        "refresh_session": 1,
+        "defer:Track view": 1
+      },
+      "redis": {
+        "EXISTS": 1,
+        "GET": 3,
+        "LLEN": 1
+      },
+      "redis_labels": {
+        "EXISTS:other": 1,
+        "GET:other": 2,
+        "LLEN:auth": 1,
+        "GET:flag-definitions": 1
+      },
+      "cookie_headers": []
+    },
+    "qsql_steward/p2/unprepared": {
+      "sql": 30,
+      "unlabeled": 0,
+      "pg_methods": {
+        "exec_params": 30
+      },
+      "notifications": {},
+      "effects": {
+        "rate_check": 1,
+        "modifier:include_discourse_reactions_data_on_topic_list": 1,
+        "modifier:serialize_topic_op_likes_data": 1,
+        "modifier:serialize_topic_is_hot": 1,
+        "refresh_session": 1,
+        "defer:Track view": 1
+      },
+      "redis": {
+        "EXISTS": 1,
+        "GET": 3,
+        "LLEN": 1
+      },
+      "redis_labels": {
+        "EXISTS:other": 1,
+        "GET:other": 2,
+        "LLEN:auth": 1,
+        "GET:flag-definitions": 1
+      },
+      "cookie_headers": []
+    },
+    "qsql_newcomer/p1/ar": {
+      "sql": 68,
+      "unlabeled": 68,
+      "pg_methods": {
+        "async_exec": 68
+      },
+      "notifications": {
+        "sql.active_record": 70,
+        "instantiation.active_record": 30,
+        "sql.mini_sql": 4
+      },
+      "effects": {
+        "rate_check": 1,
+        "modifier:topic_query_apply_ordering_result": 1,
+        "modifier:topic_query_create_list_topics": 1,
+        "modifier:custom_homepage_enabled": 2,
+        "modifier:include_discourse_reactions_data_on_topic_list": 31,
+        "modifier:serialize_topic_op_likes_data": 90,
+        "modifier:serialize_topic_is_hot": 30,
+        "refresh_session": 1,
+        "defer:Track view": 1
+      },
+      "redis": {
+        "EXISTS": 1,
+        "GET": 72,
+        "LLEN": 1
+      },
+      "redis_labels": {
+        "EXISTS:other": 1,
+        "GET:other": 2,
+        "LLEN:auth": 1,
+        "GET:flag-definitions": 69,
+        "GET:denied-emoji": 1
+      },
+      "cookie_headers": []
+    },
+    "qsql_newcomer/p1/frozen": {
+      "sql": 54,
+      "unlabeled": 0,
+      "pg_methods": {
+        "exec_prepared": 54
+      },
+      "notifications": {},
+      "effects": {
+        "rate_check": 1,
+        "modifier:custom_homepage_enabled": 2,
+        "modifier:include_discourse_reactions_data_on_topic_list": 31,
+        "modifier:serialize_topic_op_likes_data": 90,
+        "modifier:serialize_topic_is_hot": 30,
+        "refresh_session": 1,
+        "defer:Track view": 1
+      },
+      "redis": {
+        "EXISTS": 1,
+        "GET": 72,
+        "LLEN": 1
+      },
+      "redis_labels": {
+        "EXISTS:other": 1,
+        "GET:other": 2,
+        "LLEN:auth": 1,
+        "GET:flag-definitions": 69,
+        "GET:denied-emoji": 1
+      },
+      "cookie_headers": []
+    },
+    "qsql_newcomer/p1/native": {
+      "sql": 36,
+      "unlabeled": 0,
+      "pg_methods": {
+        "exec_prepared": 36
+      },
+      "notifications": {},
+      "effects": {
+        "rate_check": 1,
+        "modifier:include_discourse_reactions_data_on_topic_list": 1,
+        "modifier:serialize_topic_op_likes_data": 1,
+        "modifier:serialize_topic_is_hot": 1,
+        "refresh_session": 1,
+        "defer:Track view": 1
+      },
+      "redis": {
+        "EXISTS": 1,
+        "GET": 5,
+        "LLEN": 1
+      },
+      "redis_labels": {
+        "EXISTS:other": 1,
+        "GET:other": 2,
+        "LLEN:auth": 1,
+        "GET:flag-definitions": 2,
+        "GET:denied-emoji": 1
+      },
+      "cookie_headers": []
+    },
+    "qsql_newcomer/p1/unprepared": {
+      "sql": 36,
+      "unlabeled": 0,
+      "pg_methods": {
+        "exec_params": 36
+      },
+      "notifications": {},
+      "effects": {
+        "rate_check": 1,
+        "modifier:include_discourse_reactions_data_on_topic_list": 1,
+        "modifier:serialize_topic_op_likes_data": 1,
+        "modifier:serialize_topic_is_hot": 1,
+        "refresh_session": 1,
+        "defer:Track view": 1
+      },
+      "redis": {
+        "EXISTS": 1,
+        "GET": 5,
+        "LLEN": 1
+      },
+      "redis_labels": {
+        "EXISTS:other": 1,
+        "GET:other": 2,
+        "LLEN:auth": 1,
+        "GET:flag-definitions": 2,
+        "GET:denied-emoji": 1
+      },
+      "cookie_headers": []
+    },
+    "qsql_newcomer/p2/ar": {
+      "sql": 66,
+      "unlabeled": 66,
+      "pg_methods": {
+        "async_exec": 66
+      },
+      "notifications": {
+        "sql.active_record": 66,
+        "instantiation.active_record": 30,
+        "sql.mini_sql": 4
+      },
+      "effects": {
+        "rate_check": 1,
+        "modifier:topic_query_apply_ordering_result": 1,
+        "modifier:topic_query_create_list_topics": 1,
+        "modifier:custom_homepage_enabled": 2,
+        "modifier:include_discourse_reactions_data_on_topic_list": 31,
+        "modifier:serialize_topic_op_likes_data": 90,
+        "modifier:serialize_topic_is_hot": 30,
+        "refresh_session": 1,
+        "defer:Track view": 1
+      },
+      "redis": {
+        "EXISTS": 1,
+        "GET": 73,
+        "LLEN": 1
+      },
+      "redis_labels": {
+        "EXISTS:other": 1,
+        "GET:other": 2,
+        "LLEN:auth": 1,
+        "GET:flag-definitions": 71
+      },
+      "cookie_headers": []
+    },
+    "qsql_newcomer/p2/frozen": {
+      "sql": 53,
+      "unlabeled": 0,
+      "pg_methods": {
+        "exec_prepared": 53
+      },
+      "notifications": {},
+      "effects": {
+        "rate_check": 1,
+        "modifier:custom_homepage_enabled": 2,
+        "modifier:include_discourse_reactions_data_on_topic_list": 31,
+        "modifier:serialize_topic_op_likes_data": 90,
+        "modifier:serialize_topic_is_hot": 30,
+        "refresh_session": 1,
+        "defer:Track view": 1
+      },
+      "redis": {
+        "EXISTS": 1,
+        "GET": 73,
+        "LLEN": 1
+      },
+      "redis_labels": {
+        "EXISTS:other": 1,
+        "GET:other": 2,
+        "LLEN:auth": 1,
+        "GET:flag-definitions": 71
+      },
+      "cookie_headers": []
+    },
+    "qsql_newcomer/p2/native": {
+      "sql": 36,
+      "unlabeled": 0,
+      "pg_methods": {
+        "exec_prepared": 36
+      },
+      "notifications": {},
+      "effects": {
+        "rate_check": 1,
+        "modifier:include_discourse_reactions_data_on_topic_list": 1,
+        "modifier:serialize_topic_op_likes_data": 1,
+        "modifier:serialize_topic_is_hot": 1,
+        "refresh_session": 1,
+        "defer:Track view": 1
+      },
+      "redis": {
+        "EXISTS": 1,
+        "GET": 4,
+        "LLEN": 1
+      },
+      "redis_labels": {
+        "EXISTS:other": 1,
+        "GET:other": 2,
+        "LLEN:auth": 1,
+        "GET:flag-definitions": 2
+      },
+      "cookie_headers": []
+    },
+    "qsql_newcomer/p2/unprepared": {
+      "sql": 36,
+      "unlabeled": 0,
+      "pg_methods": {
+        "exec_params": 36
+      },
+      "notifications": {},
+      "effects": {
+        "rate_check": 1,
+        "modifier:include_discourse_reactions_data_on_topic_list": 1,
+        "modifier:serialize_topic_op_likes_data": 1,
+        "modifier:serialize_topic_is_hot": 1,
+        "refresh_session": 1,
+        "defer:Track view": 1
+      },
+      "redis": {
+        "EXISTS": 1,
+        "GET": 4,
+        "LLEN": 1
+      },
+      "redis_labels": {
+        "EXISTS:other": 1,
+        "GET:other": 2,
+        "LLEN:auth": 1,
+        "GET:flag-definitions": 2
+      },
+      "cookie_headers": []
+    }
+  },
+  "off_thread_pg": {
+    "query": 183
+  },
+  "table": [
+    {
+      "page": "p1",
+      "arm": "ar",
+      "median_ms": 34.614896,
+      "p90_ms": 40.518335,
+      "round_min_ms": 33.146193,
+      "round_max_ms": 37.6896385,
+      "round_spread_ms": 4.5434455,
+      "objects_per_request": 63068.12,
+      "gc_per_1000": 135.0,
+      "sql": 61,
+      "split_ms": {
+        "data": 11.8142435,
+        "pg": 9.186895,
+        "serialization": 11.942637,
+        "other": 1.2833085,
+        "total": 34.937331
+      }
+    },
+    {
+      "page": "p1",
+      "arm": "frozen",
+      "median_ms": 18.3688205,
+      "p90_ms": 22.3589,
+      "round_min_ms": 18.0148115,
+      "round_max_ms": 18.949732,
+      "round_spread_ms": 0.9349205,
+      "objects_per_request": 45681.256875,
+      "gc_per_1000": 108.75,
+      "sql": 46,
+      "split_ms": {
+        "data": 4.4138135,
+        "pg": 3.0292405,
+        "serialization": 10.299717,
+        "other": 1.2677215,
+        "total": 19.427564
+      }
+    },
+    {
+      "page": "p1",
+      "arm": "native",
+      "median_ms": 4.0469745,
+      "p90_ms": 4.913314,
+      "round_min_ms": 3.824026,
+      "round_max_ms": 4.429802,
+      "round_spread_ms": 0.605776,
+      "objects_per_request": 9564.404375,
+      "gc_per_1000": 29.375,
+      "sql": 32,
+      "split_ms": {
+        "data": 0.4851495,
+        "pg": 1.733724,
+        "serialization": 1.3519645,
+        "other": 1.235892,
+        "total": 4.8159905
+      }
+    },
+    {
+      "page": "p1",
+      "arm": "unprepared",
+      "median_ms": 8.2546795,
+      "p90_ms": 9.470289,
+      "round_min_ms": 7.9496025,
+      "round_max_ms": 9.112903,
+      "round_spread_ms": 1.1633005,
+      "objects_per_request": 9567.508125,
+      "gc_per_1000": 27.5,
+      "sql": 32,
+      "split_ms": {
+        "data": 0.517737,
+        "pg": 6.072623,
+        "serialization": 1.359609,
+        "other": 1.174797,
+        "total": 9.205742
+      }
+    },
+    {
+      "page": "p2",
+      "arm": "ar",
+      "median_ms": 34.118252,
+      "p90_ms": 39.76625,
+      "round_min_ms": 33.2030175,
+      "round_max_ms": 37.1780315,
+      "round_spread_ms": 3.975014,
+      "objects_per_request": 64045.93625,
+      "gc_per_1000": 138.125,
+      "sql": 60,
+      "split_ms": {
+        "data": 11.984439,
+        "pg": 9.037722,
+        "serialization": 12.3586345,
+        "other": 1.2767505,
+        "total": 35.29104
+      }
+    },
+    {
+      "page": "p2",
+      "arm": "frozen",
+      "median_ms": 18.4883445,
+      "p90_ms": 22.48545,
+      "round_min_ms": 18.1798365,
+      "round_max_ms": 19.038287,
+      "round_spread_ms": 0.8584505,
+      "objects_per_request": 47079.565,
+      "gc_per_1000": 115.625,
+      "sql": 46,
+      "split_ms": {
+        "data": 4.5404425,
+        "pg": 2.8812425,
+        "serialization": 10.627793,
+        "other": 1.306825,
+        "total": 20.006084
+      }
+    },
+    {
+      "page": "p2",
+      "arm": "native",
+      "median_ms": 4.053291,
+      "p90_ms": 5.068215,
+      "round_min_ms": 3.79986,
+      "round_max_ms": 4.2948845,
+      "round_spread_ms": 0.4950245,
+      "objects_per_request": 10073.16,
+      "gc_per_1000": 30.625,
+      "sql": 32,
+      "split_ms": {
+        "data": 0.4518575,
+        "pg": 1.633147,
+        "serialization": 1.2846485,
+        "other": 1.292063,
+        "total": 4.783094
+      }
+    },
+    {
+      "page": "p2",
+      "arm": "unprepared",
+      "median_ms": 8.2364605,
+      "p90_ms": 9.412831,
+      "round_min_ms": 7.912078,
+      "round_max_ms": 9.127653,
+      "round_spread_ms": 1.215575,
+      "objects_per_request": 10073.678125,
+      "gc_per_1000": 30.0,
+      "sql": 32,
+      "split_ms": {
+        "data": 0.421315,
+        "pg": 5.668158,
+        "serialization": 1.3080775,
+        "other": 1.128762,
+        "total": 8.519635
+      }
+    }
+  ],
+  "boot": {
+    "latest_variants": 288,
+    "latest_describes": 288,
+    "all_describes_native_and_frozen": 415,
+    "latest_describe_wall_ms": 41.006989,
+    "all_describe_wall_ms": 47.767978,
+    "whole_switch_boot_ms": 651.977153,
+    "whole_switch_boot_allocations": 334081,
+    "prepared_after_boot": 0,
+    "prepared_after_baseline": {
+      "total": 40,
+      "latest": [
+        "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+        "TopicListData::TopicsQueries::Latest[no_definitions]",
+        "TopicListData::TopicsQueries::Latest[first_page,no_definitions]",
+        "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]"
+      ]
+    },
+    "prepared_after_perturbations": {
+      "total": 45,
+      "latest": [
+        "TopicListData::TopicsQueries::Latest[all_muted_tags,first_page,no_definitions,restricted_categories,visible_only]",
+        "TopicListData::TopicsQueries::Latest[any_muted_tag,first_page,no_definitions,restricted_categories,visible_only]",
+        "TopicListData::TopicsQueries::Latest[category_mutes,first_page,no_definitions,restricted_categories,visible_only]",
+        "TopicListData::TopicsQueries::Latest[any_muted_tag,no_definitions,restricted_categories,visible_only]",
+        "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+        "TopicListData::TopicsQueries::Latest[category_mutes,no_definitions,restricted_categories,visible_only]",
+        "TopicListData::TopicsQueries::Latest[first_page,no_definitions]",
+        "TopicListData::TopicsQueries::Latest[all_muted_tags,no_definitions,restricted_categories,visible_only]",
+        "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]"
+      ]
+    }
+  },
+  "environment": {
+    "boot": {
+      "before": {
+        "utc": "2026-12-06T02:40:19.147232Z",
+        "loadavg": "0.21 0.07 0.28 2/608 24930",
+        "cpu_max": "600000 100000",
+        "cpu_stat": {
+          "usage_usec": "2216612715",
+          "user_usec": "2093009429",
+          "system_usec": "123603285",
+          "nice_usec": "58769248",
+          "core_sched.force_idle_usec": "0",
+          "nr_periods": "50284",
+          "nr_throttled": "120",
+          "throttled_usec": "73865263",
+          "nr_bursts": "0",
+          "burst_usec": "0"
+        },
+        "memory_max": "12884901888"
+      },
+      "after": {
+        "utc": "2026-12-06T02:40:19.801496Z",
+        "loadavg": "0.21 0.07 0.28 1/611 24933",
+        "cpu_max": "600000 100000",
+        "cpu_stat": {
+          "usage_usec": "2217266843",
+          "user_usec": "2093631105",
+          "system_usec": "123635737",
+          "nice_usec": "58769248",
+          "core_sched.force_idle_usec": "0",
+          "nr_periods": "50290",
+          "nr_throttled": "120",
+          "throttled_usec": "73865263",
+          "nr_bursts": "0",
+          "burst_usec": "0"
+        },
+        "memory_max": "12884901888"
+      },
+      "completed": true
+    },
+    "login": {
+      "before": {
+        "utc": "2026-12-06T02:40:19.801595Z",
+        "loadavg": "0.21 0.07 0.28 1/611 24933",
+        "cpu_max": "600000 100000",
+        "cpu_stat": {
+          "usage_usec": "2217266843",
+          "user_usec": "2093631105",
+          "system_usec": "123635737",
+          "nice_usec": "58769248",
+          "core_sched.force_idle_usec": "0",
+          "nr_periods": "50290",
+          "nr_throttled": "120",
+          "throttled_usec": "73865263",
+          "nr_bursts": "0",
+          "burst_usec": "0"
+        },
+        "memory_max": "12884901888"
+      },
+      "after": {
+        "utc": "2026-12-06T02:40:20.787980Z",
+        "loadavg": "0.21 0.07 0.28 1/616 24949",
+        "cpu_max": "600000 100000",
+        "cpu_stat": {
+          "usage_usec": "2218268688",
+          "user_usec": "2094530054",
+          "system_usec": "123738634",
+          "nice_usec": "58769248",
+          "core_sched.force_idle_usec": "0",
+          "nr_periods": "50300",
+          "nr_throttled": "120",
+          "throttled_usec": "73865263",
+          "nr_bursts": "0",
+          "burst_usec": "0"
+        },
+        "memory_max": "12884901888"
+      },
+      "completed": true
+    },
+    "initial-parity": {
+      "before": {
+        "utc": "2026-12-06T02:40:20.789806Z",
+        "loadavg": "0.21 0.07 0.28 4/616 24949",
+        "cpu_max": "600000 100000",
+        "cpu_stat": {
+          "usage_usec": "2218268758",
+          "user_usec": "2094530119",
+          "system_usec": "123738638",
+          "nice_usec": "58769248",
+          "core_sched.force_idle_usec": "0",
+          "nr_periods": "50300",
+          "nr_throttled": "120",
+          "throttled_usec": "73865263",
+          "nr_bursts": "0",
+          "burst_usec": "0"
+        },
+        "memory_max": "12884901888"
+      },
+      "after": {
+        "utc": "2026-12-06T02:40:21.950862Z",
+        "loadavg": "0.21 0.07 0.28 1/616 24949",
+        "cpu_max": "600000 100000",
+        "cpu_stat": {
+          "usage_usec": "2219432220",
+          "user_usec": "2095591262",
+          "system_usec": "123840958",
+          "nice_usec": "58769248",
+          "core_sched.force_idle_usec": "0",
+          "nr_periods": "50312",
+          "nr_throttled": "120",
+          "throttled_usec": "73865263",
+          "nr_bursts": "0",
+          "burst_usec": "0"
+        },
+        "memory_max": "12884901888"
+      },
+      "completed": true
+    },
+    "warmup": {
+      "before": {
+        "utc": "2026-12-06T02:40:21.950986Z",
+        "loadavg": "0.21 0.07 0.28 2/616 24949",
+        "cpu_max": "600000 100000",
+        "cpu_stat": {
+          "usage_usec": "2219432220",
+          "user_usec": "2095591262",
+          "system_usec": "123840958",
+          "nice_usec": "58769248",
+          "core_sched.force_idle_usec": "0",
+          "nr_periods": "50312",
+          "nr_throttled": "120",
+          "throttled_usec": "73865263",
+          "nr_bursts": "0",
+          "burst_usec": "0"
+        },
+        "memory_max": "12884901888"
+      },
+      "after": {
+        "utc": "2026-12-06T02:40:50.363252Z",
+        "loadavg": "0.53 0.16 0.31 3/616 24952",
+        "cpu_max": "600000 100000",
+        "cpu_stat": {
+          "usage_usec": "2247816437",
+          "user_usec": "2122882654",
+          "system_usec": "124933783",
+          "nice_usec": "58771241",
+          "core_sched.force_idle_usec": "0",
+          "nr_periods": "50596",
+          "nr_throttled": "120",
+          "throttled_usec": "73865263",
+          "nr_bursts": "0",
+          "burst_usec": "0"
+        },
+        "memory_max": "12884901888"
+      },
+      "completed": true
+    },
+    "timing": {
+      "before": {
+        "utc": "2026-12-06T02:40:50.363525Z",
+        "loadavg": "0.53 0.16 0.31 2/616 24952",
+        "cpu_max": "600000 100000",
+        "cpu_stat": {
+          "usage_usec": "2247816437",
+          "user_usec": "2122882654",
+          "system_usec": "124933783",
+          "nice_usec": "58771241",
+          "core_sched.force_idle_usec": "0",
+          "nr_periods": "50596",
+          "nr_throttled": "120",
+          "throttled_usec": "73865263",
+          "nr_bursts": "0",
+          "burst_usec": "0"
+        },
+        "memory_max": "12884901888"
+      },
+      "after": {
+        "utc": "2026-12-06T02:44:31.503218Z",
+        "loadavg": "0.97 0.60 0.46 1/617 24975",
+        "cpu_max": "600000 100000",
+        "cpu_stat": {
+          "usage_usec": "2468964638",
+          "user_usec": "2335899765",
+          "system_usec": "133064872",
+          "nice_usec": "58773233",
+          "core_sched.force_idle_usec": "0",
+          "nr_periods": "52807",
+          "nr_throttled": "120",
+          "throttled_usec": "73865263",
+          "nr_bursts": "0",
+          "burst_usec": "0"
+        },
+        "memory_max": "12884901888"
+      },
+      "completed": true
+    },
+    "after-timing-parity": {
+      "before": {
+        "utc": "2026-12-06T02:44:31.503350Z",
+        "loadavg": "0.97 0.60 0.46 1/617 24975",
+        "cpu_max": "600000 100000",
+        "cpu_stat": {
+          "usage_usec": "2468964638",
+          "user_usec": "2335899765",
+          "system_usec": "133064872",
+          "nice_usec": "58773233",
+          "core_sched.force_idle_usec": "0",
+          "nr_periods": "52807",
+          "nr_throttled": "120",
+          "throttled_usec": "73865263",
+          "nr_bursts": "0",
+          "burst_usec": "0"
+        },
+        "memory_max": "12884901888"
+      },
+      "after": {
+        "utc": "2026-12-06T02:44:32.156987Z",
+        "loadavg": "0.97 0.60 0.46 1/617 24975",
+        "cpu_max": "600000 100000",
+        "cpu_stat": {
+          "usage_usec": "2469617920",
+          "user_usec": "2336529026",
+          "system_usec": "133088894",
+          "nice_usec": "58773233",
+          "core_sched.force_idle_usec": "0",
+          "nr_periods": "52814",
+          "nr_throttled": "120",
+          "throttled_usec": "73865263",
+          "nr_bursts": "0",
+          "burst_usec": "0"
+        },
+        "memory_max": "12884901888"
+      },
+      "completed": true
+    },
+    "hidden-work": {
+      "before": {
+        "utc": "2026-12-06T02:44:32.157126Z",
+        "loadavg": "0.97 0.60 0.46 2/617 24975",
+        "cpu_max": "600000 100000",
+        "cpu_stat": {
+          "usage_usec": "2469617920",
+          "user_usec": "2336529026",
+          "system_usec": "133088894",
+          "nice_usec": "58773233",
+          "core_sched.force_idle_usec": "0",
+          "nr_periods": "52814",
+          "nr_throttled": "120",
+          "throttled_usec": "73865263",
+          "nr_bursts": "0",
+          "burst_usec": "0"
+        },
+        "memory_max": "12884901888"
+      },
+      "after": {
+        "utc": "2026-12-06T02:44:35.762995Z",
+        "loadavg": "0.98 0.61 0.46 1/614 24976",
+        "cpu_max": "600000 100000",
+        "cpu_stat": {
+          "usage_usec": "2473232290",
+          "user_usec": "2340004765",
+          "system_usec": "133227524",
+          "nice_usec": "58774227",
+          "core_sched.force_idle_usec": "0",
+          "nr_periods": "52850",
+          "nr_throttled": "120",
+          "throttled_usec": "73865263",
+          "nr_bursts": "0",
+          "burst_usec": "0"
+        },
+        "memory_max": "12884901888"
+      },
+      "completed": true
+    },
+    "perturbations": {
+      "before": {
+        "utc": "2026-12-06T02:44:35.763148Z",
+        "loadavg": "0.98 0.61 0.46 2/614 24976",
+        "cpu_max": "600000 100000",
+        "cpu_stat": {
+          "usage_usec": "2473232290",
+          "user_usec": "2340004765",
+          "system_usec": "133227524",
+          "nice_usec": "58774227",
+          "core_sched.force_idle_usec": "0",
+          "nr_periods": "52850",
+          "nr_throttled": "120",
+          "throttled_usec": "73865263",
+          "nr_bursts": "0",
+          "burst_usec": "0"
+        },
+        "memory_max": "12884901888"
+      },
+      "after": {
+        "utc": "2026-12-06T02:44:37.183016Z",
+        "loadavg": "0.98 0.61 0.46 1/614 24976",
+        "cpu_max": "600000 100000",
+        "cpu_stat": {
+          "usage_usec": "2474649104",
+          "user_usec": "2341339338",
+          "system_usec": "133309765",
+          "nice_usec": "58774227",
+          "core_sched.force_idle_usec": "0",
+          "nr_periods": "52864",
+          "nr_throttled": "120",
+          "throttled_usec": "73865263",
+          "nr_bursts": "0",
+          "burst_usec": "0"
+        },
+        "memory_max": "12884901888"
+      },
+      "completed": true
+    }
+  }
+}

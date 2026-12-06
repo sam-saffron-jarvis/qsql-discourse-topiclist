@@ -1,0 +1,1484 @@
+[
+  {
+    "case": "mute-category",
+    "details": {
+      "category_id": 9,
+      "notification_level": 0
+    },
+    "rows_before": [],
+    "rows_during": [
+      {
+        "id": -30,
+        "category_id": 9,
+        "user_id": 1,
+        "notification_level": 0,
+        "last_seen_at": null
+      }
+    ],
+    "rows_after": [],
+    "database_restored": true,
+    "variants": [
+      [
+        "TopicListData::TopicsQueries::Latest[category_mutes,first_page,no_definitions,restricted_categories,visible_only]",
+        true,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories",
+          "muted_categories"
+        ]
+      ],
+      [
+        "TopicListData::TopicsQueries::Latest[category_mutes,first_page,no_definitions,restricted_categories,visible_only]",
+        false,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories",
+          "muted_categories"
+        ]
+      ],
+      [
+        "TopicListData::TopicsQueries::Latest[category_mutes,no_definitions,restricted_categories,visible_only]",
+        true,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories",
+          "muted_categories"
+        ]
+      ],
+      [
+        "TopicListData::TopicsQueries::Latest[category_mutes,no_definitions,restricted_categories,visible_only]",
+        false,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories",
+          "muted_categories"
+        ]
+      ]
+    ],
+    "results": [
+      {
+        "page": "p1",
+        "arm": "ar",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [
+          73,
+          108,
+          103
+        ],
+        "added_ids": [
+          79,
+          76,
+          75
+        ]
+      },
+      {
+        "page": "p1",
+        "arm": "native",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [
+          73,
+          108,
+          103
+        ],
+        "added_ids": [
+          79,
+          76,
+          75
+        ]
+      },
+      {
+        "page": "p1",
+        "arm": "unprepared",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [
+          73,
+          108,
+          103
+        ],
+        "added_ids": [
+          79,
+          76,
+          75
+        ]
+      },
+      {
+        "page": "p2",
+        "arm": "ar",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [
+          79,
+          78,
+          76,
+          75,
+          48,
+          43
+        ],
+        "added_ids": [
+          42,
+          40,
+          39,
+          37,
+          36,
+          34
+        ]
+      },
+      {
+        "page": "p2",
+        "arm": "native",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [
+          79,
+          78,
+          76,
+          75,
+          48,
+          43
+        ],
+        "added_ids": [
+          42,
+          40,
+          39,
+          37,
+          36,
+          34
+        ]
+      },
+      {
+        "page": "p2",
+        "arm": "unprepared",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [
+          79,
+          78,
+          76,
+          75,
+          48,
+          43
+        ],
+        "added_ids": [
+          42,
+          40,
+          39,
+          37,
+          36,
+          34
+        ]
+      }
+    ]
+  },
+  {
+    "case": "mute-tag",
+    "details": {
+      "tag_id": 7,
+      "notification_level": 0,
+      "policy": "always"
+    },
+    "rows_before": [],
+    "rows_during": [
+      {
+        "id": -30,
+        "tag_id": 7,
+        "user_id": 1,
+        "notification_level": 0,
+        "created_at": "2026-12-06 02:44:35 UTC",
+        "updated_at": "2026-12-06 02:44:35 UTC"
+      }
+    ],
+    "rows_after": [],
+    "database_restored": true,
+    "variants": [
+      [
+        "TopicListData::TopicsQueries::Latest[any_muted_tag,first_page,no_definitions,restricted_categories,visible_only]",
+        true,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories",
+          "muted_tags",
+          "watched_categories"
+        ]
+      ],
+      [
+        "TopicListData::TopicsQueries::Latest[any_muted_tag,first_page,no_definitions,restricted_categories,visible_only]",
+        false,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories",
+          "muted_tags",
+          "watched_categories"
+        ]
+      ],
+      [
+        "TopicListData::TopicsQueries::Latest[any_muted_tag,no_definitions,restricted_categories,visible_only]",
+        true,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories",
+          "muted_tags",
+          "watched_categories"
+        ]
+      ],
+      [
+        "TopicListData::TopicsQueries::Latest[any_muted_tag,no_definitions,restricted_categories,visible_only]",
+        false,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories",
+          "muted_tags",
+          "watched_categories"
+        ]
+      ]
+    ],
+    "results": [
+      {
+        "page": "p1",
+        "arm": "ar",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [
+          112,
+          109,
+          108,
+          105,
+          102,
+          99,
+          91,
+          88
+        ],
+        "added_ids": [
+          78,
+          75,
+          74,
+          72,
+          69,
+          68,
+          66,
+          64
+        ]
+      },
+      {
+        "page": "p1",
+        "arm": "native",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [
+          112,
+          109,
+          108,
+          105,
+          102,
+          99,
+          91,
+          88
+        ],
+        "added_ids": [
+          78,
+          75,
+          74,
+          72,
+          69,
+          68,
+          66,
+          64
+        ]
+      },
+      {
+        "page": "p1",
+        "arm": "unprepared",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [
+          112,
+          109,
+          108,
+          105,
+          102,
+          99,
+          91,
+          88
+        ],
+        "added_ids": [
+          78,
+          75,
+          74,
+          72,
+          69,
+          68,
+          66,
+          64
+        ]
+      },
+      {
+        "page": "p2",
+        "arm": "ar",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [
+          79,
+          78,
+          76,
+          75,
+          74,
+          72,
+          70,
+          69,
+          68,
+          67,
+          66,
+          64,
+          55,
+          54,
+          46,
+          43
+        ],
+        "added_ids": [
+          42,
+          40,
+          39,
+          38,
+          37,
+          36,
+          34,
+          33,
+          32,
+          31,
+          30,
+          28,
+          27,
+          26,
+          25,
+          24
+        ]
+      },
+      {
+        "page": "p2",
+        "arm": "native",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [
+          79,
+          78,
+          76,
+          75,
+          74,
+          72,
+          70,
+          69,
+          68,
+          67,
+          66,
+          64,
+          55,
+          54,
+          46,
+          43
+        ],
+        "added_ids": [
+          42,
+          40,
+          39,
+          38,
+          37,
+          36,
+          34,
+          33,
+          32,
+          31,
+          30,
+          28,
+          27,
+          26,
+          25,
+          24
+        ]
+      },
+      {
+        "page": "p2",
+        "arm": "unprepared",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [
+          79,
+          78,
+          76,
+          75,
+          74,
+          72,
+          70,
+          69,
+          68,
+          67,
+          66,
+          64,
+          55,
+          54,
+          46,
+          43
+        ],
+        "added_ids": [
+          42,
+          40,
+          39,
+          38,
+          37,
+          36,
+          34,
+          33,
+          32,
+          31,
+          30,
+          28,
+          27,
+          26,
+          25,
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "case": "mute-tag-only-muted",
+    "details": {
+      "tag_id": 7,
+      "mode": "only_muted"
+    },
+    "rows_before": [],
+    "rows_during": [
+      {
+        "id": -30,
+        "tag_id": 7,
+        "user_id": 1,
+        "notification_level": 0,
+        "created_at": "2026-12-06 02:44:35 UTC",
+        "updated_at": "2026-12-06 02:44:35 UTC"
+      }
+    ],
+    "rows_after": [],
+    "database_restored": true,
+    "variants": [
+      [
+        "TopicListData::TopicsQueries::Latest[all_muted_tags,first_page,no_definitions,restricted_categories,visible_only]",
+        true,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories",
+          "muted_tags",
+          "watched_categories"
+        ]
+      ],
+      [
+        "TopicListData::TopicsQueries::Latest[all_muted_tags,first_page,no_definitions,restricted_categories,visible_only]",
+        false,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories",
+          "muted_tags",
+          "watched_categories"
+        ]
+      ],
+      [
+        "TopicListData::TopicsQueries::Latest[all_muted_tags,no_definitions,restricted_categories,visible_only]",
+        true,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories",
+          "muted_tags",
+          "watched_categories"
+        ]
+      ],
+      [
+        "TopicListData::TopicsQueries::Latest[all_muted_tags,no_definitions,restricted_categories,visible_only]",
+        false,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories",
+          "muted_tags",
+          "watched_categories"
+        ]
+      ]
+    ],
+    "results": [
+      {
+        "page": "p1",
+        "arm": "ar",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": false,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p1",
+        "arm": "native",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": false,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p1",
+        "arm": "unprepared",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": false,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p2",
+        "arm": "ar",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": false,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p2",
+        "arm": "native",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": false,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p2",
+        "arm": "unprepared",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": false,
+        "removed_ids": [],
+        "added_ids": []
+      }
+    ]
+  },
+  {
+    "case": "clear-global-pin",
+    "details": {
+      "topic_id": 5,
+      "old_pin": null
+    },
+    "rows_before": [],
+    "rows_during": [
+      {
+        "user_id": 1,
+        "topic_id": 5,
+        "posted": false,
+        "last_read_post_number": null,
+        "last_visited_at": null,
+        "first_visited_at": null,
+        "notification_level": 1,
+        "notifications_changed_at": null,
+        "notifications_reason_id": null,
+        "total_msecs_viewed": 0,
+        "cleared_pinned_at": "2026-12-06 00:44:43 UTC",
+        "id": -30,
+        "last_emailed_post_number": null,
+        "liked": false,
+        "bookmarked": false,
+        "last_posted_at": null
+      }
+    ],
+    "rows_after": [],
+    "database_restored": true,
+    "variants": [
+      [
+        "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+        true,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories"
+        ]
+      ],
+      [
+        "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+        false,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories"
+        ]
+      ],
+      [
+        "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+        true,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories"
+        ]
+      ],
+      [
+        "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+        false,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories"
+        ]
+      ]
+    ],
+    "results": [
+      {
+        "page": "p1",
+        "arm": "ar",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p1",
+        "arm": "native",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p1",
+        "arm": "unprepared",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p2",
+        "arm": "ar",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": false,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p2",
+        "arm": "native",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": false,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p2",
+        "arm": "unprepared",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": false,
+        "removed_ids": [],
+        "added_ids": []
+      }
+    ]
+  },
+  {
+    "case": "dismiss-unseen-topic",
+    "details": {
+      "topic_id": 5
+    },
+    "rows_before": [],
+    "rows_during": [
+      {
+        "id": -30,
+        "user_id": 1,
+        "topic_id": 5,
+        "created_at": "2026-12-06 02:44:36 UTC"
+      }
+    ],
+    "rows_after": [],
+    "database_restored": true,
+    "variants": [
+      [
+        "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+        true,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories"
+        ]
+      ],
+      [
+        "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+        false,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories"
+        ]
+      ],
+      [
+        "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+        true,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories"
+        ]
+      ],
+      [
+        "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+        false,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories"
+        ]
+      ]
+    ],
+    "results": [
+      {
+        "page": "p1",
+        "arm": "ar",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p1",
+        "arm": "native",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p1",
+        "arm": "unprepared",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p2",
+        "arm": "ar",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": false,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p2",
+        "arm": "native",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": false,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p2",
+        "arm": "unprepared",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": false,
+        "removed_ids": [],
+        "added_ids": []
+      }
+    ]
+  },
+  {
+    "case": "remove-restricted-group",
+    "details": {
+      "category_id": 11
+    },
+    "rows_before": [
+      {
+        "id": 92,
+        "group_id": 40,
+        "user_id": 1,
+        "created_at": "2026-12-06 00:44:52 UTC",
+        "updated_at": "2026-12-06 00:44:52 UTC",
+        "owner": false,
+        "notification_level": 3,
+        "first_unread_pm_at": "2026-12-06 00:44:52 UTC"
+      }
+    ],
+    "rows_during": [],
+    "rows_after": [
+      {
+        "id": 92,
+        "group_id": 40,
+        "user_id": 1,
+        "created_at": "2026-12-06 00:44:52 UTC",
+        "updated_at": "2026-12-06 00:44:52 UTC",
+        "owner": false,
+        "notification_level": 3,
+        "first_unread_pm_at": "2026-12-06 00:44:52 UTC"
+      }
+    ],
+    "database_restored": true,
+    "variants": [
+      [
+        "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+        true,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories"
+        ]
+      ],
+      [
+        "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+        false,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories"
+        ]
+      ],
+      [
+        "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+        true,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories"
+        ]
+      ],
+      [
+        "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+        false,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories"
+        ]
+      ]
+    ],
+    "results": [
+      {
+        "page": "p1",
+        "arm": "ar",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [
+          105,
+          94
+        ],
+        "added_ids": [
+          79,
+          78
+        ]
+      },
+      {
+        "page": "p1",
+        "arm": "native",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [
+          105,
+          94
+        ],
+        "added_ids": [
+          79,
+          78
+        ]
+      },
+      {
+        "page": "p1",
+        "arm": "unprepared",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [
+          105,
+          94
+        ],
+        "added_ids": [
+          79,
+          78
+        ]
+      },
+      {
+        "page": "p2",
+        "arm": "ar",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [
+          79,
+          78,
+          72,
+          61,
+          50
+        ],
+        "added_ids": [
+          42,
+          40,
+          38,
+          37,
+          36
+        ]
+      },
+      {
+        "page": "p2",
+        "arm": "native",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [
+          79,
+          78,
+          72,
+          61,
+          50
+        ],
+        "added_ids": [
+          42,
+          40,
+          38,
+          37,
+          36
+        ]
+      },
+      {
+        "page": "p2",
+        "arm": "unprepared",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [
+          79,
+          78,
+          72,
+          61,
+          50
+        ],
+        "added_ids": [
+          42,
+          40,
+          38,
+          37,
+          36
+        ]
+      }
+    ]
+  },
+  {
+    "case": "missing-thumbnails",
+    "details": {
+      "topic_id": 45,
+      "upload_id": 7
+    },
+    "rows_before": [
+      {
+        "id": 7,
+        "upload_id": 7,
+        "optimized_image_id": null,
+        "max_width": 1024,
+        "max_height": 1024
+      },
+      {
+        "id": 8,
+        "upload_id": 7,
+        "optimized_image_id": 8,
+        "max_width": 320,
+        "max_height": 180
+      },
+      {
+        "id": 9,
+        "upload_id": 7,
+        "optimized_image_id": 9,
+        "max_width": 640,
+        "max_height": 360
+      }
+    ],
+    "rows_during": [],
+    "rows_after": [
+      {
+        "id": 7,
+        "upload_id": 7,
+        "optimized_image_id": null,
+        "max_width": 1024,
+        "max_height": 1024
+      },
+      {
+        "id": 8,
+        "upload_id": 7,
+        "optimized_image_id": 8,
+        "max_width": 320,
+        "max_height": 180
+      },
+      {
+        "id": 9,
+        "upload_id": 7,
+        "optimized_image_id": 9,
+        "max_width": 640,
+        "max_height": 360
+      }
+    ],
+    "database_restored": true,
+    "variants": [
+      [
+        "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+        true,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories"
+        ]
+      ],
+      [
+        "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+        false,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories"
+        ]
+      ],
+      [
+        "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+        true,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories"
+        ]
+      ],
+      [
+        "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+        false,
+        [
+          "viewer",
+          "per_page",
+          "page_offset",
+          "allowed_categories"
+        ]
+      ]
+    ],
+    "results": [
+      {
+        "page": "p1",
+        "arm": "ar",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p1",
+        "arm": "native",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p1",
+        "arm": "unprepared",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p2",
+        "arm": "ar",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p2",
+        "arm": "native",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p2",
+        "arm": "unprepared",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [],
+        "added_ids": []
+      }
+    ]
+  },
+  {
+    "case": "op-likes-modifier",
+    "process_local": true,
+    "results": [
+      {
+        "page": "p1",
+        "arm": "ar",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p1",
+        "arm": "native",
+        "status": 500,
+        "byte_equal": false,
+        "valid": false,
+        "changed_from_initial": true,
+        "removed_ids": [
+          5,
+          73,
+          112,
+          111,
+          110,
+          109,
+          108,
+          106,
+          105,
+          104,
+          103,
+          102,
+          100,
+          99,
+          98,
+          97,
+          96,
+          94,
+          93,
+          92,
+          91,
+          90,
+          88,
+          87,
+          86,
+          85,
+          84,
+          82,
+          81,
+          80
+        ],
+        "added_ids": []
+      },
+      {
+        "page": "p1",
+        "arm": "unprepared",
+        "status": 500,
+        "byte_equal": false,
+        "valid": false,
+        "changed_from_initial": true,
+        "removed_ids": [
+          5,
+          73,
+          112,
+          111,
+          110,
+          109,
+          108,
+          106,
+          105,
+          104,
+          103,
+          102,
+          100,
+          99,
+          98,
+          97,
+          96,
+          94,
+          93,
+          92,
+          91,
+          90,
+          88,
+          87,
+          86,
+          85,
+          84,
+          82,
+          81,
+          80
+        ],
+        "added_ids": []
+      },
+      {
+        "page": "p2",
+        "arm": "ar",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p2",
+        "arm": "native",
+        "status": 500,
+        "byte_equal": false,
+        "valid": false,
+        "changed_from_initial": true,
+        "removed_ids": [
+          79,
+          78,
+          76,
+          75,
+          74,
+          72,
+          70,
+          69,
+          68,
+          67,
+          66,
+          64,
+          63,
+          62,
+          61,
+          60,
+          58,
+          57,
+          56,
+          55,
+          54,
+          52,
+          51,
+          50,
+          49,
+          48,
+          46,
+          45,
+          44,
+          43
+        ],
+        "added_ids": []
+      },
+      {
+        "page": "p2",
+        "arm": "unprepared",
+        "status": 500,
+        "byte_equal": false,
+        "valid": false,
+        "changed_from_initial": true,
+        "removed_ids": [
+          79,
+          78,
+          76,
+          75,
+          74,
+          72,
+          70,
+          69,
+          68,
+          67,
+          66,
+          64,
+          63,
+          62,
+          61,
+          60,
+          58,
+          57,
+          56,
+          55,
+          54,
+          52,
+          51,
+          50,
+          49,
+          48,
+          46,
+          45,
+          44,
+          43
+        ],
+        "added_ids": []
+      }
+    ]
+  },
+  {
+    "case": "legacy-list-modifier",
+    "process_local": true,
+    "results": [
+      {
+        "page": "p1",
+        "arm": "ar",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [
+          5
+        ],
+        "added_ids": [
+          79
+        ]
+      },
+      {
+        "page": "p1",
+        "arm": "native",
+        "status": 200,
+        "byte_equal": false,
+        "valid": true,
+        "changed_from_initial": false,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p1",
+        "arm": "unprepared",
+        "status": 200,
+        "byte_equal": false,
+        "valid": true,
+        "changed_from_initial": false,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p2",
+        "arm": "ar",
+        "status": 200,
+        "byte_equal": true,
+        "valid": true,
+        "changed_from_initial": true,
+        "removed_ids": [
+          79
+        ],
+        "added_ids": [
+          42
+        ]
+      },
+      {
+        "page": "p2",
+        "arm": "native",
+        "status": 200,
+        "byte_equal": false,
+        "valid": true,
+        "changed_from_initial": false,
+        "removed_ids": [],
+        "added_ids": []
+      },
+      {
+        "page": "p2",
+        "arm": "unprepared",
+        "status": 200,
+        "byte_equal": false,
+        "valid": true,
+        "changed_from_initial": false,
+        "removed_ids": [],
+        "added_ids": []
+      }
+    ]
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "arm": "native",
+    "status": 400,
+    "body": "Unsupported benchmark request"
+  },
+  {
+    "arm": "unprepared",
+    "status": 400,
+    "body": "Unsupported benchmark request"
+  }
+]

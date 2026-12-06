@@ -1,0 +1,122 @@
+[
+  {
+    "kind": "would_set",
+    "key": "generate_topic_thumbnail_enqueue_45_[]",
+    "options": {
+      "nx": true,
+      "ex": "60"
+    }
+  },
+  {
+    "kind": "would_enqueue",
+    "job": "generate_topic_thumbnails",
+    "opts": {
+      "topic_id": 45
+    }
+  },
+  {
+    "kind": "would_set",
+    "key": "generate_topic_thumbnail_enqueue_45_[[320, 180], [640, 360]]",
+    "options": {
+      "nx": true,
+      "ex": "60"
+    }
+  },
+  {
+    "kind": "would_enqueue",
+    "job": "generate_topic_thumbnails",
+    "opts": {
+      "topic_id": 45,
+      "extra_sizes": [
+        [
+          320,
+          180
+        ],
+        [
+          640,
+          360
+        ]
+      ]
+    }
+  },
+  {
+    "kind": "would_set",
+    "key": "generate_topic_thumbnail_enqueue_45_[]",
+    "options": {
+      "nx": true,
+      "ex": "60"
+    }
+  },
+  {
+    "kind": "would_enqueue",
+    "job": "generate_topic_thumbnails",
+    "opts": {
+      "topic_id": 45
+    }
+  },
+  {
+    "kind": "would_set",
+    "key": "generate_topic_thumbnail_enqueue_45_[[320, 180], [640, 360]]",
+    "options": {
+      "nx": true,
+      "ex": "60"
+    }
+  },
+  {
+    "kind": "would_enqueue",
+    "job": "generate_topic_thumbnails",
+    "opts": {
+      "topic_id": 45,
+      "extra_sizes": [
+        [
+          320,
+          180
+        ],
+        [
+          640,
+          360
+        ]
+      ]
+    }
+  },
+  {
+    "kind": "would_set",
+    "key": "generate_topic_thumbnail_enqueue_45_[]",
+    "options": {
+      "nx": true,
+      "ex": "60"
+    }
+  },
+  {
+    "kind": "would_enqueue",
+    "job": "generate_topic_thumbnails",
+    "opts": {
+      "topic_id": 45
+    }
+  },
+  {
+    "kind": "would_set",
+    "key": "generate_topic_thumbnail_enqueue_45_[[320, 180], [640, 360]]",
+    "options": {
+      "nx": true,
+      "ex": "60"
+    }
+  },
+  {
+    "kind": "would_enqueue",
+    "job": "generate_topic_thumbnails",
+    "opts": {
+      "topic_id": 45,
+      "extra_sizes": [
+        [
+          320,
+          180
+        ],
+        [
+          640,
+          360
+        ]
+      ]
+    }
+  }
+]

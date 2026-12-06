@@ -1,0 +1,87 @@
+diff --git a/plugins/discourse-post-voting/extensions/topic_list_item_serializer_extension.rb b/plugins/discourse-post-voting/extensions/topic_list_item_serializer_extension.rb
+--- a/plugins/discourse-post-voting/extensions/topic_list_item_serializer_extension.rb
++++ b/plugins/discourse-post-voting/extensions/topic_list_item_serializer_extension.rb
+@@ -3,7 +3,7 @@
+ module PostVoting
+   module TopicListItemSerializerExtension
+     def self.included(base)
+-      base.attributes :is_post_voting
++      base.attributes :is_post_voting, :verify3_vote_topic_title_length
+     end
+
+     def is_post_voting
+@@ -13,5 +13,13 @@
+     def include_is_post_voting?
+       object.is_post_voting?
+     end
++
++    def verify3_vote_topic_title_length
++      object.title.length
++    end
++
++    def include_verify3_vote_topic_title_length?
++      object.is_post_voting?
++    end
+   end
+ end
+diff --git a/plugins/discourse-post-voting/lib/post_voting/latest.rb b/plugins/discourse-post-voting/lib/post_voting/latest.rb
+--- a/plugins/discourse-post-voting/lib/post_voting/latest.rb
++++ b/plugins/discourse-post-voting/lib/post_voting/latest.rb
+@@ -1,15 +1,19 @@
+ # frozen_string_literal: true
+
++require_relative "latest_queries"
++
+ module PostVoting
+   module Latest
+-    def self.load(_page)
+-      {}
++    def self.load(page)
++      return unless SiteSetting.post_voting_enabled
++
++      LatestQueries::TitleLengths.call(page.db, ids: page.ids).index_by(&:id)
+     end
+
+-    def self.fields(page, topic, _attachment)
++    def self.fields(page, topic, attachment)
+       if SiteSetting.post_voting_enabled && topic.subtype == Topic::POST_VOTING_SUBTYPE &&
+            (!SiteSetting.nested_replies_enabled || !page.nested_topic?(topic))
+-        { is_post_voting: true }
++        { is_post_voting: true, verify3_vote_topic_title_length: attachment.title_length }
+       else
+         {}
+       end
+diff --git a/plugins/discourse-post-voting/lib/post_voting/latest_queries.rb b/plugins/discourse-post-voting/lib/post_voting/latest_queries.rb
+new file mode 100644
+--- /dev/null
++++ b/plugins/discourse-post-voting/lib/post_voting/latest_queries.rb
+@@ -0,0 +1,13 @@
++# frozen_string_literal: true
++
++module PostVoting
++  module LatestQueries
++    if defined?(Qsql)
++      extend Qsql::Queries
++
++      TitleLengths = many <<~SQL
++        SELECT id, char_length(title) AS title_length FROM topics WHERE id = ANY(:ids)
++      SQL
++    end
++  end
++end
+diff --git a/plugins/discourse-post-voting/plugin.rb b/plugins/discourse-post-voting/plugin.rb
+--- a/plugins/discourse-post-voting/plugin.rb
++++ b/plugins/discourse-post-voting/plugin.rb
+@@ -23,7 +23,11 @@
+
+   if defined?(Qsql)
+     require_relative "lib/post_voting/latest"
+-    TopicListData.register(:post_voting, loader: PostVoting::Latest, fields: %i[is_post_voting])
++    TopicListData.register(
++      :post_voting,
++      loader: PostVoting::Latest,
++      fields: %i[is_post_voting verify3_vote_topic_title_length],
++    )
+   end
+
+   require_relative "lib/post_voting/vote_manager"

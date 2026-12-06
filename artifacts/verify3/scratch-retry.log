@@ -1,0 +1,41 @@
+base=7eac4117acc644e5ab87259c508f6d95eebb65fb tree=a07044bbe88afb90411313a666f925ea919603df
+Syntax OK
+Syntax OK
+Syntax OK
+Syntax OK
+│  yaml-syntax (skip) no files for inspection
+│  developer-docs-prettier (skip) no files for inspection
+│  i18n-lint (skip) no files for inspection
+│  eslint (skip) no files for inspection
+│  upcoming-changes-lint (skip) no files for inspection
+│  prettier (skip) no files for inspection
+│  stylelint (skip) no files for inspection
+┃  syntax_tree ❯
+All files matched expected format.
+
+┃  rubocop ❯
+Inspecting 4 files
+....
+
+4 files inspected, no offenses detected
+
+  ────────────────────────────────────
+summary: (done in 0.66 seconds)
+✔️ syntax_tree (0.28 seconds)
+✔️ rubocop (0.66 seconds)
+[qsql-topic-list a84907c861] Scratch: exercise a native Post Voting topic-list field
+ 4 files changed, 35 insertions(+), 6 deletions(-)
+ create mode 100644 plugins/discourse-post-voting/lib/post_voting/latest_queries.rb
+scratch=a84907c86108c85b25722e372581e478b7dcb111
+{"ok" => 356}
+{"name" => "PostVoting::LatestQueries::TitleLengths", "status" => "ok", "columns" => [{"name" => "id", "type" => "int4", "nullable" => false}, {"name" => "title_length", "type" => "int4", "nullable" => true}]}
+Usage: bin/rails runner plugins/discourse-qsql-bench/bench.rb [smoke|timed|inventory|all]
+documented_parity_exit=1
+verify3 artifacts: v3-scratch-25570
+verify3 boot
+verify3 login
+verify3 initial-parity
+verify3 hidden-work
+independent_parity_and_work_exit=0
+HEAD is now at 7eac4117ac Keep normal Rails eager loading independent of optional qsql
+restored branch=qsql-topic-list HEAD=7eac4117acc644e5ab87259c508f6d95eebb65fb tree=a07044bbe88afb90411313a666f925ea919603df status=clean

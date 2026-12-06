@@ -1,0 +1,242 @@
+[
+  {
+    "name": "q_04629f25abac6a3e",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "TopicListData::MediaQueries::OptimizedImages"
+  },
+  {
+    "name": "q_0875fc0549905ea7",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "TopicListData::AccessQueries::GroupIds"
+  },
+  {
+    "name": "q_14be8579ee9fc069",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "DiscourseTopicVoting::LatestQueries::VotableTopics"
+  },
+  {
+    "name": "q_1a7cb01ba49d7bc0",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "DiscourseAssign::TopicListQueries::Assignments"
+  },
+  {
+    "name": "q_1ed75454ec096847",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "TopicListData::AuthQueries::Options"
+  },
+  {
+    "name": "q_2961f20e01107d72",
+    "generic_plans": 0,
+    "custom_plans": 2,
+    "label": "TopicListData::AccessQueries::SpamStats"
+  },
+  {
+    "name": "q_2c4e44dd28ef1506",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "DiscourseSolved::LatestQueries::CategoryFields"
+  },
+  {
+    "name": "q_355c2346bf5b216e",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "TopicListData::TopicsQueries::TagNotifications"
+  },
+  {
+    "name": "q_45984f4c388f44a2",
+    "generic_plans": 0,
+    "custom_plans": 6,
+    "label": "DiscourseReactions::TopicListQueries::PostReactions"
+  },
+  {
+    "name": "q_4c6aed1fd615e402",
+    "generic_plans": 0,
+    "custom_plans": 3,
+    "label": "TopicListData::AccessQueries::SecureCategoryIds"
+  },
+  {
+    "name": "q_54389133a4196b2c",
+    "generic_plans": 0,
+    "custom_plans": 2,
+    "label": "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]"
+  },
+  {
+    "name": "q_5876e424def804e9",
+    "generic_plans": 0,
+    "custom_plans": 1,
+    "label": "TopicListData::TopicsQueries::Latest[no_definitions]"
+  },
+  {
+    "name": "q_5bc3a7acbaba486e",
+    "generic_plans": 0,
+    "custom_plans": 2,
+    "label": "TopicListData::TopicsQueries::Latest[first_page,no_definitions]"
+  },
+  {
+    "name": "q_5cb2aa02407f7486",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "DiscourseReactions::TopicListQueries::IgnoredUserIds"
+  },
+  {
+    "name": "q_6053f6029c78a726",
+    "generic_plans": 3,
+    "custom_plans": 0,
+    "label": "TopicListData::AccessQueries::AdminSecureCategoryIds"
+  },
+  {
+    "name": "q_623d70b5f1c942a7",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "Boards::LatestQueries::TopicCards"
+  },
+  {
+    "name": "q_62a8beb78c0bfb30",
+    "generic_plans": 0,
+    "custom_plans": 3,
+    "label": "TopicListData::TagsQueries::VisibleTagIds"
+  },
+  {
+    "name": "q_62b487afa5f06e78",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "TopicListData::CategoriesQueries::PageCategories"
+  },
+  {
+    "name": "q_7030af6478e8ab71",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "DiscourseEvents::LatestQueries::TopicFields"
+  },
+  {
+    "name": "q_74ffd42e50cf4a8b",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "TopicListData::CategoriesQueries::CategoryUsers"
+  },
+  {
+    "name": "q_7577900a3ff8d67d",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "TopicListData::CategoriesQueries::Notifications"
+  },
+  {
+    "name": "q_88b15e116e1f539f",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "TopicListData::TopicsQueries::FirstPosts"
+  },
+  {
+    "name": "q_907a286cf83f8baa",
+    "generic_plans": 0,
+    "custom_plans": 1,
+    "label": "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]"
+  },
+  {
+    "name": "q_90abece2a524ab09",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "TopicListData::MediaQueries::Thumbnails"
+  },
+  {
+    "name": "q_9298442f4bb74e00",
+    "generic_plans": 0,
+    "custom_plans": 4,
+    "label": "TopicListData::AccessQueries::PluginValue"
+  },
+  {
+    "name": "q_a581ba4ad1eb5e3f",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "DiscourseReactions::TopicListQueries::PostReactionSummary"
+  },
+  {
+    "name": "q_a72ce6ac17c51bd6",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "TopicListData::AuthQueries::Token"
+  },
+  {
+    "name": "q_aae4d48e98a2bd5b",
+    "generic_plans": 0,
+    "custom_plans": 3,
+    "label": "TopicListData::TagsQueries::TopTags"
+  },
+  {
+    "name": "q_abb36a1a61069607",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "TopicListData::AuthQueries::Viewer"
+  },
+  {
+    "name": "q_ade9f8bc2d40ce89",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "TopicListData::TopicsQueries::TopicUsers"
+  },
+  {
+    "name": "q_aeeb8d4ef4a032db",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "TopicListData::TopicsQueries::TopicTags"
+  },
+  {
+    "name": "q_b0981e8dbe83f013",
+    "generic_plans": 0,
+    "custom_plans": 2,
+    "label": "DiscourseAssign::TopicListQueries::CategoryAssignGroups"
+  },
+  {
+    "name": "q_b1f23df9a392acde",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "DiscourseSolved::LatestQueries::AnswerAuthors"
+  },
+  {
+    "name": "q_bb20c5d6a5d21123",
+    "generic_plans": 0,
+    "custom_plans": 3,
+    "label": "TopicListData::TagsQueries::TopTags[visibility_filter]"
+  },
+  {
+    "name": "q_bec0958d954a332a",
+    "generic_plans": 0,
+    "custom_plans": 3,
+    "label": "TopicListData::AccessQueries::CanCreateTopic[uncategorized]"
+  },
+  {
+    "name": "q_d00d6e160a47be79",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "TopicListData::MediaQueries::Uploads"
+  },
+  {
+    "name": "q_e28398cd2cac5f0b",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "TopicListData::UsersQueries::Posters"
+  },
+  {
+    "name": "q_e37739ea7de0b025",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "TopicListData::TopicsQueries::Dismissed"
+  },
+  {
+    "name": "q_e5ac64d2f8029f5e",
+    "generic_plans": 1,
+    "custom_plans": 5,
+    "label": "DiscourseAi::Summarization::LatestQueries::Gists"
+  },
+  {
+    "name": "q_f6ddc663cb28b16f",
+    "generic_plans": 6,
+    "custom_plans": 0,
+    "label": "TopicListData::AccessQueries::PublicCategoryIds"
+  }
+]
