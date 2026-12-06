@@ -1,0 +1,341 @@
+
+--- app/models/user_auth_token.rb ---
+    50	      user.impersonation_expires_at = impersonation_expires_at
+    51	    end
+    52	  end
+    53	
+    54	  def self.log(info)
+    55	    UserAuthTokenLog.create!(info)
+    56	  end
+    57	
+    58	  def self.log_verbose(info)
+    59	    log(info) if SiteSetting.verbose_auth_token_logging
+    60	  end
+    61	
+    62	  RAD_PER_DEG = Math::PI / 180
+    63	  EARTH_RADIUS_KM = 6371 # kilometers
+    64	
+    65	  def self.login_location(ip)
+    66	    ipinfo = DiscourseIpInfo.get(ip)
+    67	
+    68	    ipinfo[:latitude] && ipinfo[:longitude] ? [ipinfo[:latitude], ipinfo[:longitude]] : nil
+    69	  end
+    70	
+    71	  def self.distance(loc1, loc2)
+    72	    lat1_rad, lon1_rad = loc1[0] * RAD_PER_DEG, loc1[1] * RAD_PER_DEG
+    73	    lat2_rad, lon2_rad = loc2[0] * RAD_PER_DEG, loc2[1] * RAD_PER_DEG
+    74	
+    75	    a =
+    76	      Math.sin((lat2_rad - lat1_rad) / 2)**2 +
+    77	        Math.cos(lat1_rad) * Math.cos(lat2_rad) * Math.sin((lon2_rad - lon1_rad) / 2)**2
+    78	    c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+    79	
+    80	    c * EARTH_RADIUS_KM
+    81	  end
+    82	
+    83	  def self.is_suspicious(user_id, user_ip)
+    84	    return false unless User.find_by(id: user_id)&.staff?
+    85	
+    86	    ips = UserAuthTokenLog.where(user_id: user_id).pluck(:client_ip)
+    87	    ips.delete_at(ips.index(user_ip) || ips.length) # delete one occurrence (current)
+    88	    ips.uniq!
+    89	    return false if ips.empty? # first login is never suspicious
+    90	
+    91	    if user_location = login_location(user_ip)
+    92	      ips.none? do |ip|
+    93	        if location = login_location(ip)
+    94	          distance(user_location, location) < SiteSetting.max_suspicious_distance_km
+    95	        end
+    96	      end
+    97	    end
+    98	  end
+    99	
+   100	  def self.generate!(
+   101	    user_id:,
+   102	    user_agent: nil,
+   103	    client_ip: nil,
+   104	    path: nil,
+   105	    staff: nil,
+   106	    impersonate: false,
+   107	    authenticated_with_oauth: false
+   108	  )
+   109	    token = SecureRandom.hex(16)
+   110	    hashed_token = hash_token(token)
+   111	    user_auth_token =
+   112	      UserAuthToken.create!(
+   113	        user_id: user_id,
+   114	        user_agent: user_agent,
+   115	        client_ip: client_ip,
+   116	        auth_token: hashed_token,
+   117	        prev_auth_token: hashed_token,
+   118	        rotated_at: Time.zone.now,
+   119	        authenticated_with_oauth: !!authenticated_with_oauth,
+   120	      )
+   192	    if mark_seen && user_token && !user_token.auth_token_seen && user_token.auth_token == token
+   193	      # we must protect against concurrency issues here
+   194	      changed_rows =
+   195	        UserAuthToken.where(id: user_token.id, auth_token: token).update_all(
+   196	          auth_token_seen: true,
+   197	          seen_at: Time.zone.now,
+   198	        )
+   199	
+   200	      if changed_rows == 1
+   201	        # not doing a reload so we don't risk loading a rotated token
+   202	        user_token.auth_token_seen = true
+   203	        user_token.seen_at = Time.zone.now
+   204	      end
+   205	
+   206	      log_verbose(
+   207	        action: changed_rows == 0 ? "seen wrong token" : "seen token",
+   208	        user_auth_token_id: user_token.id,
+   209	        user_id: user_token.user_id,
+   210	        auth_token: user_token.auth_token,
+   211	        user_agent: opts && opts[:user_agent],
+   212	        path: opts && opts[:path],
+   213	        client_ip: opts && opts[:client_ip],
+   214	      )
+   215	    end
+   216	
+   217	    user_token
+   218	  end
+   219	
+   220	  def self.hash_token(token)
+     1	# frozen_string_literal: true
+     2	
+     3	class UserAuthTokenLog < ActiveRecord::Base
+     4	  belongs_to :user
+     5	end
+     6	
+     7	# == Schema Information
+     8	#
+     9	# Table name: user_auth_token_logs
+    10	#
+    11	#  id                 :integer          not null, primary key
+    12	#  action             :string           not null
+    13	#  auth_token         :string
+    14	#  client_ip          :inet
+    15	#  path               :string
+    16	#  user_agent         :string
+    17	#  created_at         :datetime
+    18	#  user_auth_token_id :integer
+    19	#  user_id            :integer
+    20	#
+    21	# Indexes
+    22	#
+    23	#  index_user_auth_token_logs_on_user_id  (user_id)
+    24	#
+app/models/user.rb:94:  has_many :user_visits, dependent: :delete_all
+app/models/user.rb:1129:      user_visits.create!(
+app/models/user.rb:1139:    user_visits.find_by(visited_at: date)
+app/models/user.rb:1930:      user_visits.where("visited_at >= ?", RECENT_TIME_READ_THRESHOLD.ago).sum(:time_read)
+app/models/user.rb:2440:  def update_previous_visit(timestamp)
+app/models/user_visit.rb:3:class UserVisit < ActiveRecord::Base
+app/models/user_visit.rb:10:      result = result.joins("INNER JOIN users ON users.id = user_visits.user_id")
+app/models/user_visit.rb:31:          FROM user_visits
+app/models/user_visit.rb:68:        FROM user_visits
+app/models/user_visit.rb:98:      FROM user_visits
+app/models/user_visit.rb:99:      #{"INNER JOIN group_users ON group_users.user_id = user_visits.user_id" if group_id}
+app/models/user_visit.rb:116:        SELECT COUNT(*) FROM user_visits v WHERE v.user_id = u.user_id
+app/models/user_visit.rb:120:        SELECT COUNT(*) FROM user_visits v WHERE v.user_id = u.user_id
+app/models/user_visit.rb:128:# Table name: user_visits
+app/models/user_visit.rb:139:#  index_user_visits_on_user_id_and_visited_at                (user_id,visited_at) UNIQUE
+app/models/user_visit.rb:140:#  index_user_visits_on_user_id_and_visited_at_and_time_read  (user_id,visited_at,time_read)
+app/models/user_visit.rb:141:#  index_user_visits_on_visited_at_and_mobile                 (visited_at,mobile)
+
+--- app/services/spam_rule/auto_silence.rb ---
+     1	# frozen_string_literal: true
+     2	
+     3	class SpamRule::AutoSilence
+     4	  attr_reader :group_message
+     5	
+     6	  def initialize(user, post = nil)
+     7	    @user = user
+     8	    @post = post
+     9	  end
+    10	
+    11	  def perform
+    12	    I18n.with_locale(SiteSetting.default_locale) { silence_user if should_autosilence? }
+    13	  end
+    14	
+    15	  def self.prevent_posting?(user)
+    16	    user.blank? || user.silenced? || new(user).should_autosilence?
+    17	  end
+    18	
+    19	  def should_autosilence?
+    20	    return false if @user.blank?
+    21	    return false if @user.staged?
+    22	    return false if @user.has_trust_level?(TrustLevel[1])
+    23	
+    24	    SiteSetting.num_users_to_silence_new_user > 0 &&
+    25	      user_spam_stats.total_spam_score >= Reviewable.spam_score_to_silence_new_user &&
+    26	      user_spam_stats.spam_user_count >= SiteSetting.num_users_to_silence_new_user
+    27	  end
+    28	
+    29	  def user_spam_stats
+    30	    return @user_spam_stats if @user_spam_stats
+    31	
+    32	    params = {
+    33	      user_id: @user.id,
+    34	      spam_type: PostActionType.types[:spam],
+    35	      pending: ReviewableScore.statuses[:pending],
+    36	      agreed: ReviewableScore.statuses[:agreed],
+    37	    }
+    38	
+    39	    result = DB.query(<<~SQL, params)
+    40	      SELECT COALESCE(SUM(rs.score), 0) AS total_spam_score,
+    41	        COUNT(DISTINCT rs.user_id) AS spam_user_count
+    42	      FROM reviewables AS r
+    43	      INNER JOIN reviewable_scores AS rs ON rs.reviewable_id = r.id
+    44	      WHERE r.target_created_by_id = :user_id
+    45	        AND rs.reviewable_score_type = :spam_type
+    46	        AND rs.status IN (:pending, :agreed)
+    47	    SQL
+    48	
+    49	    @user_spam_stats = result[0]
+    50	  end
+    51	
+    52	  def flagged_post_ids
+    53	    Post
+    54	      .where(user_id: @user.id)
+    55	      .where("spam_count > 0 OR off_topic_count > 0 OR inappropriate_count > 0")
+    56	      .pluck(:id)
+    57	  end
+    58	
+    59	  def silence_user
+    60	    UserSilencer.auto_silence(
+    61	      @user,
+    62	      Discourse.system_user,
+    63	      message: :too_many_spam_flags,
+    64	      post_id: @post&.id,
+    65	    )
+
+--- lib/post_action_type_view.rb ---
+     1	# frozen_string_literal: true
+     2	
+     3	class PostActionTypeView
+     4	  ATTRIBUTE_NAMES = %i[
+     5	    id
+     6	    name
+     7	    name_key
+     8	    description
+     9	    notify_type
+    10	    auto_action_type
+    11	    require_message
+    12	    applies_to
+    13	    position
+    14	    enabled
+    15	    score_type
+    16	  ]
+    17	
+    18	  def all_flags
+    19	    @all_flags ||=
+    20	      Discourse
+    21	        .cache
+    22	        .fetch(PostActionType::POST_ACTION_TYPE_ALL_FLAGS_KEY) do
+    23	          Flag
+    24	            .unscoped
+    25	            .order(:position)
+    26	            .pluck(ATTRIBUTE_NAMES)
+    27	            .map { |attributes| ATTRIBUTE_NAMES.zip(attributes).to_h }
+    28	        end
+    29	  end
+    30	
+    31	  def flag_settings
+    32	    @flag_settings ||= PostActionType.flag_settings
+    33	  end
+    34	
+    35	  def types
+    36	    if overridden_by_plugin_or_skipped_db?
+    37	      return Enum.new(like: PostActionType::LIKE_POST_ACTION_ID).merge!(flag_settings.flag_types)
+    38	    end
+    39	    Enum.new(like: PostActionType::LIKE_POST_ACTION_ID).merge(flag_types)
+    40	  end
+    41	
+    42	  def overridden_by_plugin_or_skipped_db?
+    43	    flag_settings.flag_types.present? || GlobalSetting.skip_db?
+    44	  end
+    45	
+
+--- plugins/discourse-assign/lib/discourse_assign/assignment_permissions.rb ---
+     1	# frozen_string_literal: true
+     2	
+     3	module DiscourseAssign
+     4	  module AssignmentPermissions
+     5	    CATEGORY_ADDITIONAL_ASSIGN_ALLOWED_GROUPS = "additional_assign_allowed_on_groups"
+     6	
+     7	    class << self
+     8	      # Without a target, these are the users the assigner may assign anywhere.
+     9	      def assignable_user_ids(target, assigner: nil)
+    10	        group_ids =
+    11	          if target
+    12	            global_group_ids | scoped_group_ids_for_category(category_id_for(target))
+    13	          elsif assigner&.guardian&.can_assign_globally?
+    14	            all_assign_allowed_group_ids
+    15	          else
+    16	            global_group_ids | scoped_group_ids_for_user(assigner)
+    17	          end
+    18	
+    19	        admin_ids = User.human_users.admins.select(:id)
+    20	        member_ids = GroupUser.where(group_id: group_ids).select(:user_id)
+    21	        User.from("(#{admin_ids.to_sql} UNION #{member_ids.to_sql}) AS users").select(:id)
+    22	      end
+    23	
+    24	      def assignable_groups(target, assigner:)
+    25	        groups = Group.assignable(assigner)
+    26	        return groups if !target
+    27	
+    28	        groups.or(Group.where(id: scoped_group_ids_for_category(category_id_for(target))))
+    29	      end
+    30	
+    31	      def all_assign_allowed_group_ids
+    32	        global_group_ids | all_scoped_group_ids
+    33	      end
+    34	
+    35	      def category_id_for(target)
+    36	        case target
+    37	        when Topic
+    38	          target.category_id
+    39	        when Post
+    40	          target.topic&.category_id
+    41	        else
+    42	          nil
+    43	        end
+    44	      end
+    45	
+    46	      def global_group_ids
+    47	        SiteSetting.assign_allowed_on_groups_map
+    48	      end
+    49	
+    50	      def all_scoped_group_ids
+    51	        CategoryCustomField
+    52	          .where(name: CATEGORY_ADDITIONAL_ASSIGN_ALLOWED_GROUPS)
+    53	          .pluck(:value)
+    54	          .flat_map { |value| group_ids_from_value(value) }
+    55	          .uniq
+    56	      end
+    57	
+    58	      def scoped_group_ids_for_user(user)
+    59	        return [] if user.blank?
+    60	
+    61	        all_scoped_group_ids & user.group_ids
+    62	      end
+    63	
+    64	      def scoped_group_ids_for_category(category_id)
+    65	        return [] if category_id.blank?
+    66	
+    67	        group_ids_from_value(
+    68	          CategoryCustomField.where(
+    69	            category_id:,
+    70	            name: CATEGORY_ADDITIONAL_ASSIGN_ALLOWED_GROUPS,
+    71	          ).pick(:value),
+    72	        )
+    73	      end
+    74	
+    75	      private
+    76	
+    77	      def group_ids_from_value(value)
+    78	        value.to_s.split("|").map(&:to_i).reject(&:zero?)
+    79	      end
+    80	    end
+    81	  end
+    82	end

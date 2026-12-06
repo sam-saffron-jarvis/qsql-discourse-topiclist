@@ -1,0 +1,14 @@
+{
+  "pid": 22113,
+  "ruby": "ruby 4.0.10 (2026-11-19 revision a704b7cd95) +YJIT +PRISM [x86_64-linux]",
+  "yjit": true,
+  "rails": "8.1.4.1",
+  "pg_gem": "1.7.0",
+  "rails_env": "production",
+  "page_size": 30,
+  "warmup_per_arm_page": 200,
+  "rounds": 16,
+  "requests_per_block": 100,
+  "split_repeats": 20,
+  "inventory_repeats": 3
+}

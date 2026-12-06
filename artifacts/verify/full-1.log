@@ -1,0 +1,26 @@
+verify full: plugins/discourse-qsql-bench/verify/results/full-1
+setup start load=3.28 3.08 3.15 4/1989 22138
+parity initial: 24 captures, 18 comparisons identical
+warmup start load=3.50 3.13 3.16 7/1968 22157
+timed start load=3.28 3.14 3.16 1/1522 22162
+round 1/16 load=3.06 3.10 3.15 1/1517 22166
+round 2/16 load=2.50 2.96 3.10 6/1671 22168
+round 3/16 load=2.61 2.95 3.09 5/1646 22170
+round 4/16 load=2.57 2.92 3.08 1/1511 22173
+round 5/16 load=2.28 2.83 3.04 5/1537 22175
+round 6/16 load=2.47 2.82 3.04 3/1523 22177
+round 7/16 load=2.37 2.77 3.01 4/1804 22180
+round 8/16 load=2.31 2.74 3.00 1/1662 22182
+round 9/16 load=2.46 2.73 2.99 4/1656 22184
+round 10/16 load=2.64 2.75 2.99 2/1782 22188
+round 11/16 load=2.45 2.70 2.97 4/1505 22190
+round 12/16 load=2.81 2.77 2.98 3/1502 22192
+round 13/16 load=2.82 2.77 2.98 4/1589 22199
+round 14/16 load=3.19 2.87 3.01 3/1477 22201
+round 15/16 load=2.76 2.80 2.98 1/1473 22204
+round 16/16 load=2.38 2.70 2.94 3/1461 22206
+after_timing_parity start load=2.38 2.70 2.94 2/1461 22206
+parity after-timing: 24 captures, 18 comparisons identical
+pg_split start load=2.38 2.70 2.94 18/1461 22206
+inventory start load=2.43 2.71 2.94 6/1465 22206
+inventory: 72 requests, matching rewritten SQL/protocol and zero qsql AR/MiniSql events

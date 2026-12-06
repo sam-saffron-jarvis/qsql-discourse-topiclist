@@ -1,0 +1,4 @@
+artifacts/phase2/inventory-20261206-21351-2n5dzf/redis-requests.jsonl cc60661b095bd64ed024604add3113de3576aef25ac6026d3aa0e650f7eefd03
+{'comparisons': 88, 'matching_multiset': 88, 'matching_order': 88}
+example member counts [(('qsql_viewer', 'P1', 1), Counter({'GET': 79, 'EXISTS': 1, 'LLEN': 1})), (('qsql_viewer', 'P2', 1), Counter({'GET': 82, 'EXISTS': 1, 'LLEN': 1}))]
+mismatches []

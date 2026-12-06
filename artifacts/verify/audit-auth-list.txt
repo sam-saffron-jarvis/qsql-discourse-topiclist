@@ -1,0 +1,323 @@
+   172	    elsif @env["HTTP_DISCOURSE_LOGGED_IN"]
+   173	      @env[BAD_TOKEN] = true
+   174	    end
+   175	
+   176	    # possible we have an api call, impersonate
+   177	    if api_key
+   178	      current_user = lookup_api_user(api_key, request)
+   179	      if !current_user
+   180	        raise Discourse::InvalidAccess.new(
+   181	                I18n.t("invalid_api_credentials"),
+   182	                nil,
+   183	                custom_message: "invalid_api_credentials",
+   184	              )
+   185	      end
+   186	      raise Discourse::InvalidAccess if current_user.suspended? || !current_user.active
+   187	
+   188	      if !Rails.env.profile?
+   189	        admin_api_key_limiter.performed!
+   190	
+   191	        # Don't enforce the default per ip limits for authenticated admin api
+   192	        # requests
+   193	        (@env["DISCOURSE_RATE_LIMITERS"] || []).each(&:rollback!)
+   194	      end
+   195	
+   196	      @env[API_KEY_ENV] = true
+   197	    end
+   198	
+   199	    # user api key handling
+   200	    if user_api_key
+   201	      @hashed_user_api_key = ApiKey.hash_key(user_api_key)
+   202	
+   203	      user_api_key_obj =
+   204	        UserApiKey
+   205	          .active
+   206	          .joins(:user)
+   207	          .where(key_hash: @hashed_user_api_key)
+   208	          .includes(:user, :scopes, :client)
+   209	          .first
+   210	
+   211	      raise Discourse::InvalidAccess unless user_api_key_obj
+   212	
+   213	      user_api_key_limiter_60_secs.performed!
+   214	      user_api_key_limiter_1_day.performed!
+   215	
+   216	      if user_api_key_obj.scopes.none? { |scope| USER_API_KEY_HTML_SCOPES.include?(scope.name) }
+   217	        @env[HTML_LAYOUT_DISALLOWED_ENV] = true
+   218	      end
+   219	
+   220	      user_api_key_obj.ensure_allowed!(@env)
+   221	
+   222	      current_user = user_api_key_obj.user
+   223	      raise Discourse::InvalidAccess if current_user.suspended? || !current_user.active
+   224	
+   225	      user_api_key_obj.update_last_used(@env[USER_API_CLIENT_ID]) if can_write?
+   226	
+   227	      @env[USER_API_KEY_ENV] = true
+   228	    end
+   229	
+   230	    # keep this rule here as a safeguard
+   231	    # under no conditions to suspended or inactive accounts get current_user
+   232	    current_user = nil if current_user && (current_user.suspended? || !current_user.active)
+   233	
+   234	    if current_user && !current_user.is_impersonating && should_update_last_seen?
+   235	      ip = request.ip
+   236	      user_id = current_user.id
+   237	      old_ip = current_user.ip_address
+   238	
+   239	      Scheduler::Defer.later "Updating Last Seen" do
+   240	        if User.should_update_last_seen?(user_id)
+   241	          if u = User.find_by(id: user_id)
+   242	            u.update_last_seen!(Time.zone.now, force: true)
+   243	          end
+   244	        end
+   245	        User.update_ip_address!(user_id, new_ip: ip, old_ip: old_ip)
+   246	      end
+   247	    end
+   248	
+   249	    @env[CURRENT_USER_KEY] = current_user
+   250	  end
+   251	
+   252	  def refresh_session(user, session, cookie_jar)
+   253	    # if user was not loaded, no point refreshing session
+   254	    # it could be an anonymous path, this would add cost
+   255	    return if is_api? || !@env.key?(CURRENT_USER_KEY)
+   256	
+   257	    if !is_user_api? && @user_token && @user_token.user == user
+   258	      rotated_at = @user_token.rotated_at
+   259	
+   260	      needs_rotation =
+   261	        (
+   262	          if @user_token.auth_token_seen
+   263	            rotated_at < UserAuthToken::ROTATE_TIME.ago
+   264	          else
+   265	            rotated_at < UserAuthToken::URGENT_ROTATE_TIME.ago
+   266	          end
+   267	        )
+   268	
+   269	      if needs_rotation
+   270	        if @user_token.rotate!(
+   271	             user_agent: @env["HTTP_USER_AGENT"],
+   272	             client_ip: @request.ip,
+   273	             path: @env["REQUEST_PATH"],
+   274	           )
+   275	          set_auth_cookie!(@user_token.unhashed_auth_token, user, cookie_jar)
+   276	          DiscourseEvent.trigger(:user_session_refreshed, user)
+   277	        end
+   278	      end
+   279	    end
+   280	
+   281	    cookie_jar.delete(TOKEN_COOKIE) if !user && cookie_jar.key?(TOKEN_COOKIE)
+   282	  end
+   283	
+   284	  def log_on_user(user, session, cookie_jar, opts = {})
+   285	    user.unstage!
+   286	
+   287	    @env[USER_TOKEN_KEY] = @user_token =
+   288	      UserAuthToken.generate!(
+   289	        user_id: user.id,
+   290	        user_agent: @env["HTTP_USER_AGENT"],
+   398	
+   399	  def is_user_api?
+   400	    current_user
+   401	    !!@env[USER_API_KEY_ENV]
+   402	  end
+   403	
+   404	  def has_auth_cookie?
+   405	    find_auth_token.present?
+   406	  end
+   407	
+   408	  def should_update_last_seen?
+   409	    return false unless can_write?
+   410	
+   411	    api = !!@env[API_KEY_ENV] || !!@env[USER_API_KEY_ENV]
+   412	
+   413	    if @request.xhr? || api
+   414	      @env["HTTP_DISCOURSE_PRESENT"] == "true"
+   415	    else
+   416	      true
+   417	    end
+   418	  end
+   419	
+   420	  protected
+   421	
+   422	  def lookup_api_user(api_key_value, request)
+   423	    if api_key = ApiKey.active.with_key(api_key_value).includes(:user, :api_key_scopes).first
+   424	      api_username = header_api_key? ? @env[HEADER_API_USERNAME] : request[API_USERNAME]
+   425	
+   426	      scopes = api_key.api_key_scopes
+app/models/user_auth_token.rb:39:  def impersonated_user
+app/models/user_auth_token.rb:145:  def self.lookup(unhashed_token, opts = nil)
+app/models/user_auth_token.rb:237:  def rotate!(info = nil)
+lib/guardian/tag_guardian.rb:43:  def visible_tag_ids
+app/models/user.rb:622:  def belonging_to_group_ids
+app/models/user.rb:1230:  def self.should_update_last_seen?(user_id, now = Time.zone.now)
+app/models/user.rb:1241:  def update_last_seen!(now = Time.zone.now, force: false)
+app/models/user.rb:1638:  def secure_category_ids
+lib/guardian/category_guardian.rb:56:  def secure_category_ids
+lib/guardian/category_guardian.rb:61:  def allowed_category_ids
+lib/guardian/category_guardian.rb:84:  def secure_category_ids_set
+lib/guardian/topic_guardian.rb:47:  def can_create_topic?(parent)
+   305	  def list_latest
+   306	    create_list(:latest, {}, latest_results)
+   307	  end
+   308	
+   309	  def list_filter
+   310	    query = @options[:q]
+   311	    if @user&.unified_new_enabled? && %w[new new-topics new-replies].include?(@options[:subset])
+   312	      query = "#{query} in:#{@options[:subset]}"
+   313	    end
+   314	    results, topics_filter = filter_results(query)
+   315	    @invalid_filters = topics_filter.invalid_filters
+   316	    results = apply_ordering(results) if results.order_values.empty?
+   317	
+   318	    list =
+   319	      create_list(
+   320	        :filter,
+   321	        {
+   322	          include_filter_option_info: @options[:include_filter_option_info].to_s != "false",
+   323	          unordered: topics_filter.topic_ids.present?,
+   324	        },
+   325	        results,
+   326	      )
+   327	
+   328	    if @user&.unified_new_enabled?
+   329	      candidate_ids = TopicTrackingState.report(@user).map(&:topic_id)
+   330	      list.filter_new_topic_ids =
+   331	        if candidate_ids.empty?
+   332	          []
+   333	        else
+   334	          matches, = filter_results
+   335	          matches.where(id: candidate_ids).except(:limit, :offset, :order).distinct.pluck(:id)
+   336	        end
+   337	    end
+   547	    pinned_clause =
+   548	      if options[:category_id]
+   549	        +"topics.category_id = #{options[:category_id].to_i} AND"
+   550	      else
+   551	        +"pinned_globally AND "
+   552	      end
+   553	
+   554	    pinned_clause << " pinned_at IS NOT NULL "
+   555	
+   556	    if @user
+   557	      pinned_clause << " AND (topics.pinned_at > tu.cleared_pinned_at OR tu.cleared_pinned_at IS NULL)"
+   558	    end
+   559	
+   560	    unpinned_topics = topics.where("NOT ( #{pinned_clause} )")
+   561	    pinned_topics = topics.dup.offset(nil).where(pinned_clause).reorder(pinned_at: :desc)
+   562	
+   563	    per_page = options[:per_page]&.to_i || per_page_setting
+   564	    limit = per_page unless options[:limit] == false
+   565	    page = options[:page].to_i
+   566	
+   567	    if page == 0
+   568	      (pinned_topics + unpinned_topics)[0...limit] if limit
+   569	    else
+   570	      offset = (page * per_page) - pinned_topics.length
+   571	      offset = 0 if offset <= 0
+   572	      unpinned_topics.offset(offset).to_a
+   573	    end
+   574	  end
+   575	
+   576	  def create_list(filter, options = {}, topics = nil)
+   577	    options[:filter] ||= filter
+   578	    topics ||= default_results(options)
+   579	    topics = yield(topics) if block_given?
+   580	    topics =
+   581	      DiscoursePluginRegistry.apply_modifier(:topic_query_create_list_topics, topics, options, self)
+   582	
+   583	    options = options.merge(@options)
+   584	
+   585	    apply_pinning = filter != :private_messages
+   586	    apply_pinning &&= %w[activity default].include?(options[:order] || "activity")
+   587	    apply_pinning &&= !options[:unordered] || options[:prioritize_pinned]
+   588	
+   589	    topics = prioritize_pinned_topics(topics, options) if apply_pinning
+   590	
+   591	    topics = topics.to_a
+   592	
+   593	    if options[:preload_posters]
+   594	      user_ids = []
+   595	      topics.each do |ft|
+   596	        user_ids << ft.user_id << ft.last_post_user_id << ft.featured_user_ids <<
+   597	          ft.allowed_user_ids
+   598	      end
+   599	
+   600	      user_lookup = UserLookup.new(user_ids)
+   601	
+   602	      # memoize for loop so we don't keep looking these up
+   603	      translations = TopicPostersSummary.translations
+   604	
+   605	      topics.each do |t|
+   606	        t.posters = t.posters_summary(user_lookup: user_lookup, translations: translations)
+   607	      end
+   608	    end
+   609	
+   610	    topics.each do |t|
+   611	      if filter == :private_messages
+   612	        t.allowed_user_ids = t.allowed_users.map { |u| u.id }
+   613	        t.allowed_group_ids = t.allowed_groups.map { |g| g.id }
+   614	      else
+   615	        t.allowed_user_ids = []
+   616	        t.allowed_group_ids = []
+   617	      end
+   618	    end
+   619	
+   620	    list = TopicList.new(filter, @user, topics, options.merge(@options))
+   621	    list.per_page = options[:per_page]&.to_i || per_page_setting
+   622	
+   623	    if filter == :filter && options[:include_filter_option_info]
+   624	      list.filter_option_info = TopicsFilter.option_info(@guardian)
+   625	    end
+   626	    list
+   627	  end
+   628	
+   629	  def latest_results(options = {})
+   719	
+   720	  protected
+   721	
+   722	  def per_page_setting
+   723	    DEFAULT_PER_PAGE_COUNT
+   724	  end
+   725	
+   726	  def apply_shared_drafts(result, category_id, options)
+   727	    # PERF: avoid any penalty if there are no shared drafts enabled
+   728	    # on some sites the cost can be high eg: gearbox
+   729	    return result if SiteSetting.shared_drafts_category == ""
+   730	
+   731	    drafts_category_id = SiteSetting.shared_drafts_category.to_i
+   747	        )
+   748	      )
+   749	    end
+   750	
+   751	    result.where.not(topics: { category_id: drafts_category_id })
+   752	  end
+   753	
+   754	  def apply_ordering(result, options = {})
+   755	    order_option = options[:order]
+   756	    sort_dir = (options[:ascending] == "true") ? "ASC" : "DESC"
+   757	
+   758	    new_result =
+   759	      DiscoursePluginRegistry.apply_modifier(
+   760	        :topic_query_apply_ordering_result,
+   761	        result,
+   762	        order_option,
+   763	        sort_dir,
+   764	        options,
+   765	        self,
+   766	      )
+   767	    return new_result if !new_result.nil? && new_result != result
+   768	    sort_column = SORTABLE_MAPPING[order_option] || "default"
+   769	
+   770	    # If we are sorting in the default order desc, we should consider including pinned
+   771	    # topics. Otherwise, just use bumped_at.
+   772	    if sort_column == "default"
+   773	      if sort_dir == "DESC"
+   774	        # If something requires a custom order, for example "unread" which sorts the least read
+   775	        # to the top, do nothing
+   776	        return result if options[:unordered]
+   777	      end
+   778	      sort_column = "bumped_at"
+   779	    end
+app/models/user.rb:1252:    DiscourseEvent.trigger(:user_seen, self, previous_seen_at)

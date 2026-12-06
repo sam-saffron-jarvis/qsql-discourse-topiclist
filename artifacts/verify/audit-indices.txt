@@ -1,0 +1,104 @@
+lib/topic_query.rb:305:  def list_latest
+lib/topic_query.rb:563:    per_page = options[:per_page]&.to_i || per_page_setting
+lib/topic_query.rb:621:    list.per_page = options[:per_page]&.to_i || per_page_setting
+lib/topic_query.rb:722:  def per_page_setting
+lib/topic_query.rb:823:    options.reverse_merge!(per_page: per_page_setting) unless options[:limit] == false
+lib/auth/default_current_user_provider.rb:234:    if current_user && !current_user.is_impersonating && should_update_last_seen?
+lib/auth/default_current_user_provider.rb:240:        if User.should_update_last_seen?(user_id)
+lib/auth/default_current_user_provider.rb:242:            u.update_last_seen!(Time.zone.now, force: true)
+lib/auth/default_current_user_provider.rb:252:  def refresh_session(user, session, cookie_jar)
+lib/auth/default_current_user_provider.rb:362:    return if !user.admin || user.moderator || !user.last_seen_at.nil? || !user.is_singular_admin?
+lib/auth/default_current_user_provider.rb:408:  def should_update_last_seen?
+lib/current_user.rb:54:  def refresh_session(user)
+lib/current_user.rb:55:    current_user_provider.refresh_session(user, session, cookies)
+app/controllers/application_controller.rb:55:  after_action :perform_refresh_session
+app/controllers/application_controller.rb:102:  def perform_refresh_session
+app/controllers/application_controller.rb:103:    refresh_session(current_user) unless @readonly_mode
+     1	# frozen_string_literal: true
+     2	
+     3	# This is meant to be used by plugins to trigger and listen to events
+     4	# So we can execute code when things happen.
+     5	class DiscourseEvent
+     6	  # Defaults to a hash where default values are empty sets.
+     7	  def self.events
+     8	    @events ||= Hash.new { |hash, key| hash[key] = Set.new }
+     9	  end
+    10	
+    11	  def self.trigger(event_name, *args, continue_on_error: false, **kwargs)
+    12	    events[event_name].each do |event|
+    13	      event.call(*args, **kwargs)
+    14	    rescue => e
+    15	      raise unless continue_on_error
+    16	      Discourse.warn_exception(e, message: "on(:#{event_name}) handler error")
+    17	    end
+    18	  end
+    19	
+    20	  def self.on(event_name, &block)
+    21	    case event_name
+    22	    when :user_badge_removed
+    23	      Discourse.deprecate(
+    24	        "The :user_badge_removed event is deprecated. Please use :user_badge_revoked instead",
+    25	        since: "3.1.0.beta5",
+    26	        drop_from: "3.2.0.beta1",
+    27	        output_in_test: true,
+    28	      )
+    29	    when :post_notification_alert
+    30	      Discourse.deprecate(
+    31	        "The :post_notification_alert event is deprecated. Please use :push_notification instead",
+    32	        since: "3.2.0.beta1",
+    33	        drop_from: "3.3.0.beta1",
+    34	        output_in_test: true,
+    35	      )
+    36	    else
+    37	      # ignore
+    38	    end
+    39	
+    40	    events[event_name] << block
+    41	  end
+    42	
+    43	  def self.off(event_name, &block)
+    44	    raise ArgumentError.new "DiscourseEvent.off must reference a block" if block.nil?
+    45	    events[event_name].delete(block)
+    46	  end
+    47	
+    48	  def self.all_off(event_name)
+    49	    events.delete(event_name)
+    50	  end
+    51	end
+app/models/topic_list.rb:6:  cattr_accessor :preloaded_custom_fields
+app/models/topic_list.rb:7:  self.preloaded_custom_fields = Set.new
+app/models/topic_list.rb:9:  def self.on_preload(&blk)
+app/models/topic_list.rb:10:    (@preload ||= Set.new) << blk
+app/models/topic_list.rb:13:  def self.cancel_preload(&blk)
+app/models/topic_list.rb:14:    if @preload
+app/models/topic_list.rb:15:      @preload.delete blk
+app/models/topic_list.rb:16:      @preload = nil if @preload.length == 0
+app/models/topic_list.rb:20:  def self.preload(topics, object)
+app/models/topic_list.rb:21:    @preload.each { |preload| preload.call(topics, object) } if @preload
+app/models/topic_list.rb:24:  def self.on_preload_user_ids(enabled: -> { true }, &block)
+app/models/topic_list.rb:25:    (@preload_user_ids ||= Set.new) << { block:, enabled: }
+app/models/topic_list.rb:28:  def self.preload_user_ids(topics, user_ids, object)
+app/models/topic_list.rb:29:    if @preload_user_ids
+app/models/topic_list.rb:30:      @preload_user_ids.each do |preload_user_ids|
+app/models/topic_list.rb:31:        next unless preload_user_ids[:enabled].call
+app/models/topic_list.rb:32:        user_ids = preload_user_ids[:block].call(topics, user_ids, object)
+app/models/topic_list.rb:72:  def preload_key
+app/models/topic_list.rb:113:    user_ids = TopicList.preload_user_ids(@topics, user_ids, self)
+app/models/topic_list.rb:141:    topic_preloader_associations = [
+app/models/topic_list.rb:147:    topic_preloader_associations << :localizations if SiteSetting.content_localization_enabled
+app/models/topic_list.rb:149:    topic_preloader_associations << :first_post
+app/models/topic_list.rb:151:    DiscoursePluginRegistry.topic_preloader_associations.each do |a|
+app/models/topic_list.rb:155:        topic_preloader_associations << fields if condition.present? && condition.call
+app/models/topic_list.rb:157:        topic_preloader_associations << fields
+app/models/topic_list.rb:163:      associations: topic_preloader_associations,
+app/models/topic_list.rb:166:    if preloaded_custom_fields.present?
+app/models/topic_list.rb:167:      Topic.preload_custom_fields(@topics, preloaded_custom_fields)
+app/models/topic_list.rb:170:    TopicList.preload(@topics, self)
+lib/topic_query.rb:228:    params[:preload_posters] = true
+lib/topic_query.rb:300:    params[:preload_posters] = true if topic.private_message?
+lib/topic_query.rb:581:      DiscoursePluginRegistry.apply_modifier(:topic_query_create_list_topics, topics, options, self)
+lib/topic_query.rb:593:    if options[:preload_posters]
+lib/topic_query.rb:759:      DiscoursePluginRegistry.apply_modifier(
+lib/topic_query.rb:877:      # Use `preload` here instead since `includes` can end up calling `eager_load` which can unnecessarily lead to
+lib/topic_query.rb:881:          result.preload(tags: :localizations)
+lib/topic_query.rb:883:          result.preload(:tags)

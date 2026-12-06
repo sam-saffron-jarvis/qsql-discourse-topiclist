@@ -1,0 +1,1123 @@
+diff --git a/app/models/plugin_store.rb b/app/models/plugin_store.rb
+index 15504cc857b..a43a54a513d 100644
+--- a/app/models/plugin_store.rb
++++ b/app/models/plugin_store.rb
+@@ -25,9 +25,13 @@ class PluginStore
+   end
+ 
+   def self.get(plugin_name, key)
+-    if row = PluginStoreRow.find_by(plugin_name: plugin_name, key: key)
+-      cast_value(row.type_name, row.value)
+-    end
++    row =
++      if TopicListData.active?
++        TopicListData::AccessQueries::PluginValue.call(TopicListData.db, plugin_name:, key:)
++      else
++        PluginStoreRow.find_by(plugin_name:, key:)
++      end
++    cast_value(row.type_name, row.value) if row
+   end
+ 
+   def self.get_all(plugin_name, keys)
+diff --git a/app/models/tag.rb b/app/models/tag.rb
+index 3f6fdb0f31a..7e906dcafd7 100644
+--- a/app/models/tag.rb
++++ b/app/models/tag.rb
+@@ -155,6 +155,10 @@ class Tag < ActiveRecord::Base
+ 
+     return [] if scope_category_ids.empty?
+ 
++    if guardian.topic_list_data?
++      return TopicListData::Tags.top_tags(guardian, scope_category_ids:, limit:)
++    end
++
+     filter_sql = +" AND tags.target_tag_id IS NULL"
+     if !guardian.is_admin?
+       filter_sql << " AND tags.id IN (#{DiscourseTagging.visible_tags(guardian).select(:id).to_sql})"
+diff --git a/app/models/user.rb b/app/models/user.rb
+index 0df6c012840..4bd86af6391 100644
+--- a/app/models/user.rb
++++ b/app/models/user.rb
+@@ -592,6 +592,10 @@ class User < ActiveRecord::Base
+   end
+ 
+   def in_any_groups?(group_ids)
++    User.in_any_groups?(self, group_ids)
++  end
++
++  def self.in_any_groups?(user, group_ids)
+     # The :everyone short-circuit means any logged-in user matches a group_list
+     # containing group id 0. This conflates "all logged-in users" with "everyone
+     # including anon" and is gated behind the granular pseudogroups upcoming
+@@ -606,7 +610,7 @@ class User < ActiveRecord::Base
+ 
+     # Sometimes the system user doesn't have their auto groups
+     # from some strange edge case, this handles it.
+-    if is_system_user? &&
++    if user.is_system_user? &&
+          (
+            (
+              Group.auto_groups_between(:admins, :trust_level_4) -
+@@ -616,7 +620,7 @@ class User < ActiveRecord::Base
+       return true
+     end
+ 
+-    (group_ids & belonging_to_group_ids).any?
++    (group_ids & user.belonging_to_group_ids).any?
+   end
+ 
+   def belonging_to_group_ids
+diff --git a/app/models/user_auth_token.rb b/app/models/user_auth_token.rb
+index 672d64d1c6f..a32eb2d4903 100644
+--- a/app/models/user_auth_token.rb
++++ b/app/models/user_auth_token.rb
+@@ -217,6 +217,10 @@ class UserAuthToken < ActiveRecord::Base
+     user_token
+   end
+ 
++  def self.lookup_for_topic_list(unhashed_token, opts)
++    TopicListData::Auth::CookieToken.lookup(unhashed_token, opts)
++  end
++
+   def self.hash_token(token)
+     Digest::SHA1.base64digest("#{token}#{GlobalSetting.safe_secret_key_base}")
+   end
+diff --git a/app/services/spam_rule/auto_silence.rb b/app/services/spam_rule/auto_silence.rb
+index 3a4c7dc66bd..eaf455ed6a6 100644
+--- a/app/services/spam_rule/auto_silence.rb
++++ b/app/services/spam_rule/auto_silence.rb
+@@ -36,6 +36,10 @@ class SpamRule::AutoSilence
+       agreed: ReviewableScore.statuses[:agreed],
+     }
+ 
++    if TopicListData.active?
++      return @user_spam_stats = TopicListData::AccessQueries::SpamStats.call(TopicListData.db, **params)
++    end
++
+     result = DB.query(<<~SQL, params)
+       SELECT COALESCE(SUM(rs.score), 0) AS total_spam_score,
+         COUNT(DISTINCT rs.user_id) AS spam_user_count
+diff --git a/lib/auth/default_current_user_provider.rb b/lib/auth/default_current_user_provider.rb
+index fa1e16ab2f2..d67786e53c9 100644
+--- a/lib/auth/default_current_user_provider.rb
++++ b/lib/auth/default_current_user_provider.rb
+@@ -146,7 +146,7 @@ class Auth::DefaultCurrentUserProvider
+       if limiter.can_perform?
+         @env[USER_TOKEN_KEY] = @user_token =
+           begin
+-            UserAuthToken.lookup(
++            lookup_cookie_token(
+               auth_token,
+               seen: true,
+               user_agent: @env["HTTP_USER_AGENT"],
+@@ -455,6 +455,14 @@ class Auth::DefaultCurrentUserProvider
+ 
+   private
+ 
++  def lookup_cookie_token(auth_token, **info)
++    if TopicListData.active?
++      UserAuthToken.lookup_for_topic_list(auth_token, info)
++    else
++      UserAuthToken.lookup(auth_token, info)
++    end
++  end
++
+   def parameter_api_patterns
+     PARAMETER_API_PATTERNS + DiscoursePluginRegistry.api_parameter_routes
+   end
+diff --git a/lib/guardian.rb b/lib/guardian.rb
+index d3c9436d17b..54fb74e83d7 100644
+--- a/lib/guardian.rb
++++ b/lib/guardian.rb
+@@ -129,6 +129,14 @@ class Guardian
+   end
+   alias current_user user
+ 
++  def topic_list_data?
++    TopicListData.active? && (anonymous? || @user.is_a?(TopicListData::Auth::Viewer))
++  end
++
++  def topic_list_theme_modifiers
++    @topic_list_theme_modifiers ||= TopicListData::AuthTheme.new(request:)
++  end
++
+   def anonymous?
+     !authenticated?
+   end
+@@ -161,7 +169,12 @@ class Guardian
+   def moderated_category_ids
+     return Set.new if !category_group_moderation_allowed?
+ 
+-    @moderated_category_ids ||= category_group_moderator_scope.pluck(:id).to_set
++    @moderated_category_ids ||=
++      if topic_list_data?
++        TopicListData::Access.moderated_category_ids(user.id)
++      else
++        category_group_moderator_scope.pluck(:id).to_set
++      end
+   end
+ 
+   def is_silenced?
+@@ -171,7 +184,7 @@ class Guardian
+   def is_developer?
+     @user &&
+       (
+-        Rails.env.development? || (is_admin? && Developer.user_ids.include?(@user.id)) ||
++        Rails.env.development? || (is_admin? && developer_ids.include?(@user.id)) ||
+           Developer.configured_email?(@user.email)
+       )
+   end
+@@ -637,16 +650,18 @@ class Guardian
+   def allow_themes?(theme_ids, include_preview: false)
+     return true if theme_ids.blank?
+ 
+-    if allowed_theme_ids = Theme.allowed_remote_theme_ids
++    themes = topic_list_data? ? TopicListData::AuthTheme : Theme
++
++    if allowed_theme_ids = themes.allowed_remote_theme_ids
+       return false if (theme_ids - allowed_theme_ids).present?
+     end
+ 
+-    return true if include_preview && is_staff? && (theme_ids - Theme.theme_ids).blank?
++    return true if include_preview && is_staff? && (theme_ids - themes.theme_ids).blank?
+ 
+     parent = theme_ids.first
+     components = theme_ids[1..-1] || []
+ 
+-    Theme.user_theme_ids.include?(parent) && (components - Theme.components_for(parent)).empty?
++    themes.user_theme_ids.include?(parent) && (components - themes.components_for(parent)).empty?
+   end
+ 
+   def can_publish_page?(topic)
+@@ -706,6 +721,10 @@ class Guardian
+ 
+   private
+ 
++  def developer_ids
++    topic_list_data? ? TopicListData::Auth.developer_ids : Developer.user_ids
++  end
++
+   def is_my_own?(obj)
+     return false if anonymous?
+     return obj.user_id == @user.id if obj.respond_to?(:user_id) && obj.user_id && @user.id
+diff --git a/lib/guardian/category_guardian.rb b/lib/guardian/category_guardian.rb
+index 0790495b54f..a0646ce641c 100644
+--- a/lib/guardian/category_guardian.rb
++++ b/lib/guardian/category_guardian.rb
+@@ -61,7 +61,12 @@ module CategoryGuardian
+   def allowed_category_ids
+     @allowed_category_ids ||=
+       begin
+-        unrestricted = Category.where(read_restricted: false).pluck(:id)
++        unrestricted =
++          if topic_list_data?
++            TopicListData::Access.public_category_ids
++          else
++            Category.where(read_restricted: false).pluck(:id)
++          end
+         unrestricted.concat(secure_category_ids)
+       end
+   end
+diff --git a/lib/guardian/tag_guardian.rb b/lib/guardian/tag_guardian.rb
+index 05df9558a17..e9e91800498 100644
+--- a/lib/guardian/tag_guardian.rb
++++ b/lib/guardian/tag_guardian.rb
+@@ -41,13 +41,22 @@ module TagGuardian
+   end
+ 
+   def visible_tag_ids
+-    @visible_tag_ids ||= DiscourseTagging.visible_tags(self).pluck(:id).to_set
++    @visible_tag_ids ||=
++      if topic_list_data?
++        TopicListData::Tags.visible_tag_ids(self)
++      else
++        DiscourseTagging.visible_tags(self).pluck(:id).to_set
++      end
+   end
+ 
+   def hidden_tag_names
+     @hidden_tag_names ||=
+       if SiteSetting.tagging_enabled && !is_admin?
+-        DiscourseTagging.hidden_tag_names(self)
++        if topic_list_data?
++          TopicListData::Tags.hidden_tag_names(self)
++        else
++          DiscourseTagging.hidden_tag_names(self)
++        end
+       else
+         []
+       end
+diff --git a/lib/guardian/topic_guardian.rb b/lib/guardian/topic_guardian.rb
+index f4fef43866d..a1bb4d915db 100644
+--- a/lib/guardian/topic_guardian.rb
++++ b/lib/guardian/topic_guardian.rb
+@@ -48,7 +48,7 @@ module TopicGuardian
+     is_staff? ||
+       (
+         user && user.in_any_groups?(SiteSetting.create_topic_allowed_groups_map) &&
+-          can_create_post?(parent) && Category.topic_create_allowed(self).any?
++          can_create_post?(parent) && can_create_topic_in_any_category?
+       )
+   end
+ 
+@@ -405,4 +405,12 @@ module TopicGuardian
+ 
+     scope.listable_topics.merge(secured_scope)
+   end
++
++  def can_create_topic_in_any_category?
++    if topic_list_data?
++      TopicListData::Access.can_create_topic_in_any_category?(self)
++    else
++      Category.topic_create_allowed(self).any?
++    end
++  end
+ end
+diff --git a/lib/topic_list_data/access.rb b/lib/topic_list_data/access.rb
+new file mode 100644
+index 00000000000..24a5c87d9f3
+--- /dev/null
++++ b/lib/topic_list_data/access.rb
+@@ -0,0 +1,55 @@
++# frozen_string_literal: true
++
++module TopicListData
++  module Access
++    # If false, callers must still filter by the actual set of allowed category IDs.
++    def self.all_categories_allowed?(guardian)
++      guardian.is_admin? && !SiteSetting.suppress_secured_categories_from_admin
++    end
++
++    def self.group_ids(user_id)
++      AccessQueries::GroupIds.call(TopicListData.db, user_id:)
++    end
++
++    def self.public_category_ids
++      AccessQueries::PublicCategoryIds.call(TopicListData.db)
++    end
++
++    def self.secure_category_ids(viewer)
++      if all_categories_allowed?(viewer.guardian)
++        AccessQueries::AdminSecureCategoryIds.call(TopicListData.db)
++      else
++        AccessQueries::SecureCategoryIds.call(
++          TopicListData.db,
++          user_id: viewer.id,
++          logged_in: Group::AUTO_GROUPS[:logged_in_users],
++        )
++      end
++    end
++
++    def self.can_create_topic_in_any_category?(guardian)
++      binds = {
++        user_id: guardian.user.id,
++        full: CategoryGroup.permission_types[:full],
++        everyone: Group::AUTO_GROUPS[:everyone],
++        logged_in: Group::AUTO_GROUPS[:logged_in_users],
++      }
++      statement =
++        if SiteSetting.allow_uncategorized_topics
++          guardian.is_staged? ? AccessQueries::CanCreateTopicStaged : AccessQueries::CanCreateTopic
++        else
++          binds[:uncategorized] = SiteSetting.uncategorized_category_id
++          if guardian.is_staged?
++            AccessQueries::CanCreateTopicStagedUncategorizedRestricted
++          else
++            AccessQueries::CanCreateTopicUncategorizedRestricted
++          end
++        end
++      statement.call(TopicListData.db, **binds)
++    end
++
++    def self.moderated_category_ids(user_id)
++      AccessQueries::ModeratedCategoryIds.call(TopicListData.db, user_id:).to_set
++    end
++  end
++end
+diff --git a/lib/topic_list_data/access_queries.rb b/lib/topic_list_data/access_queries.rb
+new file mode 100644
+index 00000000000..e7c2ca48f67
+--- /dev/null
++++ b/lib/topic_list_data/access_queries.rb
+@@ -0,0 +1,77 @@
++# frozen_string_literal: true
++
++module TopicListData
++  module AccessQueries
++    if defined?(Qsql)
++      extend Qsql::Queries
++
++      GroupIds = column "SELECT group_id FROM group_users WHERE user_id = :user_id"
++      PublicCategoryIds = column "SELECT id FROM categories WHERE NOT read_restricted"
++      AdminSecureCategoryIds = column "SELECT id FROM categories WHERE read_restricted ORDER BY id"
++
++      SecureCategoryIds = column <<~SQL
++        SELECT c.id
++        FROM categories c
++        WHERE c.id IN (
++          SELECT cg.category_id FROM category_groups cg
++          WHERE cg.group_id = :logged_in
++          UNION
++          SELECT cg.category_id FROM category_groups cg
++          JOIN groups g ON g.id = cg.group_id
++          JOIN group_users gu ON gu.group_id = g.id AND gu.user_id = :user_id
++        )
++        ORDER BY c.id
++      SQL
++
++      CanCreateTopic = value <<~SQL
++        SELECT EXISTS (
++          SELECT 1 FROM categories c
++          WHERE
++            /*uncategorized*/
++            (
++              /*staged*/
++              (NOT c.read_restricted AND NOT EXISTS (
++                SELECT 1 FROM category_groups WHERE category_id = c.id
++              ))
++              OR EXISTS (
++                SELECT 1 FROM category_groups cg
++                WHERE cg.category_id = c.id AND cg.permission_type = :full
++                  AND (cg.group_id = :everyone OR cg.group_id = :logged_in OR cg.group_id IN (
++                    SELECT group_id FROM group_users WHERE user_id = :user_id
++                  ))
++              )
++            )
++        ) AS allowed
++      SQL
++
++      CanCreateTopic.optional :uncategorized, "c.id <> :uncategorized AND"
++      CanCreateTopic.optional :staged,
++                              "(length(coalesce(c.email_in, '')) > 0 AND c.email_in_allow_strangers) OR"
++      CanCreateTopicUncategorizedRestricted = CanCreateTopic.variant(:uncategorized)
++      CanCreateTopicStaged = CanCreateTopic.variant(:staged)
++      CanCreateTopicStagedUncategorizedRestricted = CanCreateTopic.variant(:staged, :uncategorized)
++
++      ModeratedCategoryIds = column <<~SQL
++        SELECT cmg.category_id
++        FROM category_moderation_groups cmg
++        JOIN groups g ON g.id = cmg.group_id
++        JOIN group_users gu ON gu.group_id = g.id
++        JOIN categories c ON c.id = cmg.category_id
++        WHERE gu.user_id = :user_id
++      SQL
++
++      SpamStats = one <<~SQL
++        SELECT COALESCE(SUM(rs.score), 0) AS total_spam_score,
++               COUNT(DISTINCT rs.user_id) AS spam_user_count
++        FROM reviewables r JOIN reviewable_scores rs ON rs.reviewable_id = r.id
++        WHERE r.target_created_by_id = :user_id AND rs.reviewable_score_type = :spam_type
++          AND rs.status IN (:pending, :agreed)
++      SQL
++
++      PluginValue = one <<~SQL
++        SELECT type_name, value FROM plugin_store_rows WHERE plugin_name = :plugin_name AND key = :key
++        LIMIT 1
++      SQL
++    end
++  end
++end
+diff --git a/lib/topic_list_data/auth.rb b/lib/topic_list_data/auth.rb
+new file mode 100644
+index 00000000000..1ef66838001
+--- /dev/null
++++ b/lib/topic_list_data/auth.rb
+@@ -0,0 +1,296 @@
++# frozen_string_literal: true
++
++module TopicListData
++  module Auth
++    def self.find_viewer(id)
++      if row = AuthQueries::Viewer.call(TopicListData.db, id:)
++        Viewer.new(row)
++      end
++    end
++
++    def self.developer_ids
++      Developer.id_cache.defer_get_set("ids") do
++        AuthQueries::DeveloperIds.call(TopicListData.db).to_set
++      end
++    end
++
++    class Viewer
++      attr_accessor :authenticated_with_oauth, :is_impersonating, :impersonation_expires_at
++
++      def initialize(row)
++        @row = row
++      end
++
++      delegate :id,
++               :username,
++               :username_lower,
++               :name,
++               :active,
++               :approved,
++               :admin,
++               :moderator,
++               :staged,
++               :trust_level,
++               :locale,
++               :ip_address,
++               :uploaded_avatar_id,
++               :created_at,
++               :first_seen_at,
++               :previous_visit_at,
++               to: :@row
++
++      alias_method :admin?, :admin
++      alias_method :moderator?, :moderator
++      alias_method :staged?, :staged
++      alias_method :active?, :active
++      alias_method :approved?, :approved
++
++      def staff?
++        admin || moderator
++      end
++
++      def regular?
++        !staff?
++      end
++
++      def suspended?
++        !!(@row.suspended_till && @row.suspended_till > Time.zone.now)
++      end
++
++      def silenced?
++        !!(@row.silenced_till && @row.silenced_till > Time.zone.now)
++      end
++
++      def anonymous?
++        SiteSetting.allow_anonymous_mode && trust_level >= 1 &&
++          AuthQueries::IsAnonymous.call(TopicListData.db, id:)
++      end
++
++      def is_system_user?
++        id == Discourse::SYSTEM_USER_ID
++      end
++
++      def human?
++        User.human_user_id?(id)
++      end
++
++      def bot?
++        !human?
++      end
++
++      def has_trust_level?(level)
++        raise InvalidTrustLevel.new("Invalid trust level #{level}") unless TrustLevel.valid?(level)
++
++        admin? || moderator? || staged? || TrustLevel.compare(trust_level, level)
++      end
++
++      def has_trust_level_or_staff?(level)
++        return admin? if level.to_s == "admin"
++        return staff? if level.to_s == "staff"
++        has_trust_level?(level.to_i)
++      end
++
++      def guardian
++        Guardian.new(self)
++      end
++
++      def in_any_groups?(group_ids)
++        User.in_any_groups?(self, group_ids)
++      end
++
++      def belonging_to_group_ids
++        @belonging_to_group_ids ||= Access.group_ids(id)
++      end
++
++      def secure_category_ids
++        @secure_category_ids ||= Access.secure_category_ids(self)
++      end
++
++      def whisperer?
++        ids = SiteSetting.whispers_allowed_groups_map
++        ids.present? && (admin? || belonging_to_group_ids.intersect?(ids))
++      end
++
++      def effective_locale
++        if SiteSetting.allow_user_locale && locale.present? && I18n.locale_available?(locale)
++          locale
++        else
++          SiteSetting.default_locale
++        end
++      end
++
++      def email
++        return @email if defined?(@email)
++
++        @email = AuthQueries::Email.call(TopicListData.db, id:)
++      end
++
++      def user_option
++        return @user_option if defined?(@user_option)
++
++        if row = AuthQueries::Options.call(TopicListData.db, id:)
++          @user_option = Options.new(self, row)
++        else
++          @user_option = nil
++        end
++      end
++
++      def user_stat
++        @user_stat ||= AuthQueries::Stats.call(TopicListData.db, id:)
++      end
++
++      def avatar_template
++        if is_system_user? && SiteSetting.logo_small && SiteSetting.use_site_small_logo_as_system_avatar
++          Discourse.store.cdn_url(SiteSetting.logo_small.url)
++        else
++          User.avatar_template(username, uploaded_avatar_id)
++        end
++      end
++    end
++
++    class Options
++      def initialize(viewer, row)
++        @viewer = viewer
++        @row = row
++      end
++
++      delegate :theme_ids,
++               :theme_key_seq,
++               :watched_precedence_over_muted,
++               :show_original_content,
++               :understood_languages,
++               to: :@row
++
++      def homepage
++        UserOption::HOMEPAGES[@row.homepage_id] ||
++          ("hot" if @row.homepage_id == 8 && SiteSetting.top_menu_map.include?("hot"))
++      end
++
++      def treat_as_new_topic_start_date
++        duration =
++          @row.new_topic_duration_minutes || SiteSetting.default_other_new_topic_duration_minutes.to_i
++        start =
++          case duration
++          when User::NewTopicDuration::ALWAYS
++            @viewer.created_at
++          when User::NewTopicDuration::LAST_VISIT
++            @viewer.previous_visit_at || @viewer.user_stat.new_since
++          else
++            duration.minutes.ago
++          end
++        [start, @viewer.created_at, Time.at(SiteSetting.min_new_topics_time).to_datetime].max
++      end
++    end
++
++    # A cookie token has the same provider-facing lifecycle as UserAuthToken;
++    # neither the token nor the effective/acting users are Active Record objects.
++    class CookieToken
++      def initialize(row)
++        @row = row
++        @auth_token_seen = row.auth_token_seen
++      end
++
++      attr_reader :auth_token_seen, :unhashed_auth_token
++
++      delegate :id, :user_id, :auth_token, :authenticated_with_oauth, :rotated_at, to: :@row
++
++      def self.lookup(unhashed_token, info)
++        token = UserAuthToken.hash_token(unhashed_token)
++        row =
++          AuthQueries::Token.call(
++            TopicListData.db,
++            token:,
++            cutoff: SiteSetting.maximum_session_age.hours.ago,
++          )
++        if !row
++          log("miss token", nil, token, info) if SiteSetting.verbose_auth_token_logging
++          return
++        end
++
++        new(row).tap { |cookie| cookie.record_seen(token, info) }
++      end
++
++      def self.log(action, record, token, info)
++        AuthQueries::TokenLog.call(
++          TopicListData.db,
++          action:,
++          token_id: record&.id,
++          user_id: record&.user_id,
++          token:,
++          user_agent: info&.[](:user_agent),
++          client_ip: info&.[](:client_ip)&.to_s,
++          path: info&.[](:path),
++          now: Time.zone.now,
++        )
++      end
++
++      def record_seen(token, info)
++        if auth_token != token && @row.prev_auth_token == token && auth_token_seen
++          changed =
++            AuthQueries::MarkUnseen.call(TopicListData.db, id:, token:, cutoff: 1.minute.ago)
++          # Keep the previous seen state in this request so the client has another
++          # chance to receive the current cookie, matching UserAuthToken.lookup.
++          action = changed.zero? ? "prev seen token unchanged" : "prev seen token"
++        elsif info&.[](:seen) && !auth_token_seen && auth_token == token
++          changed = AuthQueries::MarkSeen.call(TopicListData.db, id:, token:, now: Time.zone.now)
++          @auth_token_seen = true if changed == 1
++          action = changed.zero? ? "seen wrong token" : "seen token"
++        end
++        if action && SiteSetting.verbose_auth_token_logging
++          self.class.log(action, self, auth_token, info)
++        end
++      end
++
++      def user
++        return @user if defined?(@user)
++
++        @user = impersonated_user || acting_user
++      end
++
++      def acting_user
++        return @acting_user if defined?(@acting_user)
++
++        @acting_user = Auth.find_viewer(user_id)
++      end
++
++      def rotate!(info)
++        token = SecureRandom.hex(16)
++        user_agent = info&.[](:user_agent) || @row.user_agent
++        client_ip = (info&.[](:client_ip) || @row.client_ip)&.to_s
++        row =
++          AuthQueries::Rotate.call(
++            TopicListData.db,
++            id:,
++            user_agent:,
++            client_ip:,
++            token: UserAuthToken.hash_token(token),
++            now: Time.zone.now,
++            safeguard: 30.seconds.ago,
++          )
++        return false if !row
++
++        @row = row
++        @auth_token_seen = row.auth_token_seen
++        @unhashed_auth_token = token
++        self.class.log("rotate", self, auth_token, user_agent:, client_ip:, path: info&.[](:path))
++        true
++      end
++
++      private
++
++      def impersonated_user
++        id = @row.impersonated_user_id
++        expires_at = @row.impersonation_expires_at
++        return if id.blank? || expires_at.blank? || expires_at.past?
++
++        puppet = Auth.find_viewer(id)
++        return unless Guardian.new(acting_user).can_impersonate?(puppet)
++
++        puppet.tap do |user|
++          user.is_impersonating = true
++          user.impersonation_expires_at = expires_at
++        end
++      end
++    end
++  end
++end
+diff --git a/lib/topic_list_data/auth_queries.rb b/lib/topic_list_data/auth_queries.rb
+new file mode 100644
+index 00000000000..1753b712dd8
+--- /dev/null
++++ b/lib/topic_list_data/auth_queries.rb
+@@ -0,0 +1,81 @@
++# frozen_string_literal: true
++
++module TopicListData
++  module AuthQueries
++    if defined?(Qsql)
++      extend Qsql::Queries
++
++      fragment :token_columns, <<~SQL
++        id, user_id, auth_token, prev_auth_token, auth_token_seen,
++        authenticated_with_oauth, host(client_ip) AS client_ip, user_agent, rotated_at,
++        impersonated_user_id, impersonation_expires_at
++      SQL
++
++      Token = one <<~SQL
++        SELECT {token_columns}
++        FROM user_auth_tokens
++        WHERE rotated_at > :cutoff AND (auth_token = :token OR prev_auth_token = :token)
++        ORDER BY id
++        LIMIT 1
++      SQL
++
++      Viewer = one <<~SQL
++        SELECT id, username, username_lower, name, active, approved, admin, moderator, staged,
++               trust_level, locale, suspended_till, silenced_till, uploaded_avatar_id,
++               created_at, first_seen_at, previous_visit_at, host(ip_address) AS ip_address
++        FROM users
++        WHERE id = :id
++      SQL
++
++      Options = one <<~SQL
++        SELECT theme_ids, theme_key_seq, homepage_id, new_topic_duration_minutes,
++               watched_precedence_over_muted, show_original_content, understood_languages
++        FROM user_options
++        WHERE user_id = :id
++      SQL
++
++      Stats = one <<~SQL
++        SELECT first_unread_at, new_since
++        FROM user_stats
++        WHERE user_id = :id
++      SQL
++
++      Email = value <<~SQL
++        SELECT email FROM user_emails WHERE user_id = :id AND "primary"
++        LIMIT 1
++      SQL
++
++      IsAnonymous = value <<~SQL
++        SELECT EXISTS (SELECT 1 FROM anonymous_users WHERE user_id = :id) AS anonymous
++      SQL
++
++      DeveloperIds = column "SELECT user_id FROM developers"
++
++      MarkUnseen = exec <<~SQL
++        UPDATE user_auth_tokens SET auth_token_seen = FALSE
++        WHERE id = :id AND prev_auth_token = :token AND rotated_at < :cutoff
++      SQL
++
++      MarkSeen = exec <<~SQL
++        UPDATE user_auth_tokens SET auth_token_seen = TRUE, seen_at = :now
++        WHERE id = :id AND auth_token = :token
++      SQL
++
++      Rotate = one <<~SQL
++        UPDATE user_auth_tokens
++        SET auth_token_seen = FALSE, seen_at = NULL,
++            user_agent = :user_agent, client_ip = :client_ip,
++            prev_auth_token = CASE WHEN auth_token_seen THEN auth_token ELSE prev_auth_token END,
++            auth_token = :token, rotated_at = :now
++        WHERE id = :id AND (auth_token_seen OR rotated_at < :safeguard)
++        RETURNING {token_columns}
++      SQL
++
++      TokenLog = exec <<~SQL
++        INSERT INTO user_auth_token_logs
++          (action, user_auth_token_id, user_id, auth_token, user_agent, client_ip, path, created_at)
++        VALUES (:action, :token_id, :user_id, :token, :user_agent, :client_ip, :path, :now)
++      SQL
++    end
++  end
++end
+diff --git a/lib/topic_list_data/auth_theme.rb b/lib/topic_list_data/auth_theme.rb
+new file mode 100644
+index 00000000000..e822ec5f313
+--- /dev/null
++++ b/lib/topic_list_data/auth_theme.rb
+@@ -0,0 +1,107 @@
++# frozen_string_literal: true
++
++module TopicListData
++  # ThemeResolver still owns preview, cookie sequence, and default-theme priority.
++  # On cache misses these readers fill the existing Theme cache without AR rows.
++  class AuthTheme
++    def self.theme_ids
++      Theme.get_set_cache("theme_ids") { AuthThemeQueries::ThemeIds.call(TopicListData.db) }
++    end
++
++    def self.parent_theme_ids
++      Theme.get_set_cache("parent_theme_ids") do
++        AuthThemeQueries::ParentThemeIds.call(TopicListData.db)
++      end
++    end
++
++    def self.user_theme_ids
++      Theme.get_set_cache("user_theme_ids") do
++        AuthThemeQueries::UserThemeIds.call(TopicListData.db, default_id: SiteSetting.default_theme_id)
++      end
++    end
++
++    def self.components_for(id)
++      Theme.get_set_cache("theme_components_for_#{id}") do
++        AuthThemeQueries::ThemeComponents.call(TopicListData.db, parent_id: id)
++      end
++    end
++
++    def self.allowed_remote_theme_ids
++      return if GlobalSetting.allowed_theme_repos.blank?
++
++      Theme.get_set_cache("allowed_remote_theme_ids") do
++        urls = GlobalSetting.allowed_theme_repos.split(",").map(&:strip)
++        AuthThemeQueries::AllowedRemoteThemeIds.call(TopicListData.db, urls:)
++      end
++    end
++
++    def self.transform_ids(id)
++      return [] if id.blank?
++
++      id = id.to_i
++      Theme.get_set_cache("transformed_ids_#{id}") do
++        ids = parent_theme_ids.include?(id) ? [id, *components_for(id).sort.uniq] : [id]
++        disabled =
++          AuthThemeQueries::ThemeAvailability.call(TopicListData.db, ids:).filter_map do |row|
++            row.id unless row.enabled && supported?(row)
++          end
++        ids - disabled
++      end
++    end
++
++    def self.supported?(row)
++      version = Discourse::VERSION::STRING
++      min = row.minimum_discourse_version
++      max = row.maximum_discourse_version
++      (!min || Discourse.has_needed_version?(version, min)) &&
++        (!max || Discourse.has_needed_version?(max, version))
++    end
++    private_class_method :supported?
++
++    def initialize(request:)
++      @theme_ids = self.class.transform_ids(request&.env&.[](:resolved_theme_id))
++    end
++
++    def topic_thumbnail_sizes
++      return [] if @theme_ids.empty?
++
++      @topic_thumbnail_sizes ||= cached_modifier(:topic_thumbnail_sizes) do
++        AuthThemeQueries::ThumbnailSizes.call(TopicListData.db, ids: @theme_ids).flat_map do |sizes|
++          sizes.filter_map do |dimension|
++            parts = dimension.split("x")
++            parts.map(&:to_i) if parts.length == 2
++          end
++        end
++      end
++    end
++
++    def serialize_topic_excerpts
++      boolean_modifier(:serialize_topic_excerpts, AuthThemeQueries::SerializeExcerpts)
++    end
++
++    def serialize_topic_op_likes_data
++      boolean_modifier(:serialize_topic_op_likes_data, AuthThemeQueries::SerializeOpLikesData)
++    end
++
++    def serialize_topic_is_hot
++      boolean_modifier(:serialize_topic_is_hot, AuthThemeQueries::SerializeIsHot)
++    end
++
++    private
++
++    def boolean_modifier(name, statement)
++      return false if @theme_ids.empty?
++
++      @boolean_modifiers ||= {}
++      @boolean_modifiers.fetch(name) do
++        @boolean_modifiers[name] = cached_modifier(name) do
++          statement.call(TopicListData.db, ids: @theme_ids)
++        end
++      end
++    end
++
++    def cached_modifier(name, &block)
++      Theme.get_set_cache("#{@theme_ids.join(",")}:modifier:#{name}:#{Theme.compiler_version}", &block)
++    end
++  end
++end
+diff --git a/lib/topic_list_data/auth_theme_queries.rb b/lib/topic_list_data/auth_theme_queries.rb
+new file mode 100644
+index 00000000000..6dcef67eccc
+--- /dev/null
++++ b/lib/topic_list_data/auth_theme_queries.rb
+@@ -0,0 +1,51 @@
++# frozen_string_literal: true
++
++module TopicListData
++  module AuthThemeQueries
++    if defined?(Qsql)
++      extend Qsql::Queries
++
++      ThemeIds = column "SELECT id FROM themes"
++      ParentThemeIds = column "SELECT id FROM themes WHERE NOT component"
++      UserThemeIds = column "SELECT id FROM themes WHERE user_selectable OR id = :default_id"
++
++      ThemeComponents = column <<~SQL
++        SELECT child_theme_id FROM child_themes WHERE parent_theme_id = :parent_id
++      SQL
++
++      AllowedRemoteThemeIds = column <<~SQL
++        SELECT t.id FROM themes t JOIN remote_themes r ON r.id = t.remote_theme_id
++        WHERE r.remote_url = ANY(:urls)
++      SQL
++
++      ThemeAvailability = many <<~SQL
++        SELECT t.id, t.enabled, r.minimum_discourse_version, r.maximum_discourse_version
++        FROM themes t LEFT JOIN remote_themes r ON r.id = t.remote_theme_id
++        WHERE t.id = ANY(:ids)
++      SQL
++
++      ThumbnailSizes = column <<~SQL
++        SELECT topic_thumbnail_sizes FROM theme_modifier_sets
++        WHERE theme_id = ANY(:ids) AND topic_thumbnail_sizes IS NOT NULL
++      SQL
++
++      SerializeExcerpts = value <<~SQL
++        SELECT EXISTS (
++          SELECT 1 FROM theme_modifier_sets WHERE theme_id = ANY(:ids) AND serialize_topic_excerpts
++        ) AS enabled
++      SQL
++
++      SerializeOpLikesData = value <<~SQL
++        SELECT EXISTS (
++          SELECT 1 FROM theme_modifier_sets WHERE theme_id = ANY(:ids) AND serialize_topic_op_likes_data
++        ) AS enabled
++      SQL
++
++      SerializeIsHot = value <<~SQL
++        SELECT EXISTS (
++          SELECT 1 FROM theme_modifier_sets WHERE theme_id = ANY(:ids) AND serialize_topic_is_hot
++        ) AS enabled
++      SQL
++    end
++  end
++end
+diff --git a/lib/topic_list_data/tags.rb b/lib/topic_list_data/tags.rb
+new file mode 100644
+index 00000000000..88f41b5e3ec
+--- /dev/null
++++ b/lib/topic_list_data/tags.rb
+@@ -0,0 +1,72 @@
++# frozen_string_literal: true
++
++module TopicListData
++  module Tags
++    def self.visible_tag_ids(guardian)
++      db = TopicListData.db
++      if guardian.is_admin?
++        TagsQueries::AllTagIds.call(db).to_set
++      else
++        TagsQueries::VisibleTagIds.call(
++          db,
++          group_ids: permitted_group_ids(guardian),
++          category_ids: guardian.allowed_category_ids,
++        ).to_set
++      end
++    end
++
++    def self.hidden_tag_names(guardian)
++      TagsQueries::HiddenTagNames.call(TopicListData.db, group_ids: permitted_group_ids(guardian))
++    end
++
++    def self.top_tags(guardian, scope_category_ids:, limit:)
++      db = TopicListData.db
++      rows =
++        if guardian.is_admin?
++          TagsQueries::TopTags.call(db, scope_category_ids:, limit:)
++        else
++          TagsQueries::TopVisibleTags.call(
++            db,
++            scope_category_ids:,
++            limit:,
++            group_ids: permitted_group_ids(guardian),
++            category_ids: guardian.allowed_category_ids,
++          )
++        end
++      names = localized_names(rows)
++      rows.map do |row|
++        { id: row.id, name: names.fetch(row.id, row.name), slug: row.slug.presence || "#{row.id}-tag" }
++      end
++    end
++
++    def self.permitted_group_ids(guardian)
++      ids = [Group::AUTO_GROUPS[:everyone]]
++      ids.concat(guardian.user.belonging_to_group_ids) if guardian.authenticated?
++      ids
++    end
++
++    def self.localized_names(rows)
++      return {} unless SiteSetting.content_localization_enabled
++
++      ids =
++        rows.filter_map do |row|
++          row.id if row.locale.present? && !LocaleNormalizer.is_same?(row.locale, I18n.locale)
++        end
++      return {} if ids.empty?
++
++      locale = I18n.locale.to_s.sub("-", "_")
++      translations = TagsQueries::Localizations.call(TopicListData.db, tag_ids: ids).group_by(&:tag_id)
++      translations.transform_values do |localizations|
++        match =
++          localizations.find { |row| row.locale == locale } ||
++            localizations.find { |row| LocaleNormalizer.is_same?(row.locale, locale) }
++        if match.nil? && SiteSetting.content_localization_use_default_locale_when_unsupported
++          fallback = SiteSetting.default_locale.to_s.sub("-", "_")
++          match = localizations.find { |row| LocaleNormalizer.is_same?(row.locale, fallback) }
++        end
++        match&.name
++      end.compact
++    end
++    private_class_method :permitted_group_ids, :localized_names
++  end
++end
+diff --git a/lib/topic_list_data/tags_queries.rb b/lib/topic_list_data/tags_queries.rb
+new file mode 100644
+index 00000000000..ff2f50da9aa
+--- /dev/null
++++ b/lib/topic_list_data/tags_queries.rb
+@@ -0,0 +1,61 @@
++# frozen_string_literal: true
++
++module TopicListData
++  module TagsQueries
++    if defined?(Qsql)
++      extend Qsql::Queries
++
++      fragment :group_visibility, <<~SQL
++        NOT EXISTS (
++          SELECT 1 FROM tag_group_memberships tgm
++          JOIN tag_group_permissions tgp ON tgp.tag_group_id = tgm.tag_group_id
++          WHERE tgm.tag_id = t.id
++        ) OR EXISTS (
++          SELECT 1 FROM tag_group_memberships tgm
++          JOIN tag_group_permissions tgp ON tgp.tag_group_id = tgm.tag_group_id
++          WHERE tgm.tag_id = t.id AND tgp.group_id = ANY(:group_ids)
++        )
++      SQL
++
++      fragment :category_visibility, <<~SQL
++        NOT EXISTS (SELECT 1 FROM category_tags ct WHERE ct.tag_id = t.id)
++          AND NOT EXISTS (
++            SELECT 1 FROM tag_group_memberships tgm
++            JOIN category_tag_groups ctg ON ctg.tag_group_id = tgm.tag_group_id
++            WHERE tgm.tag_id = t.id
++          ) OR EXISTS (
++            SELECT 1 FROM category_tags ct WHERE ct.tag_id = t.id AND ct.category_id = ANY(:category_ids)
++          ) OR EXISTS (
++            SELECT 1 FROM tag_group_memberships tgm
++            JOIN category_tag_groups ctg ON ctg.tag_group_id = tgm.tag_group_id
++            WHERE tgm.tag_id = t.id AND ctg.category_id = ANY(:category_ids)
++          )
++      SQL
++
++      fragment :visibility, "({group_visibility}) AND ({category_visibility})"
++
++      AllTagIds = column "SELECT id FROM tags"
++      VisibleTagIds = column "SELECT t.id FROM tags t WHERE {visibility}"
++      HiddenTagNames = column "SELECT t.name FROM tags t WHERE NOT ({group_visibility})"
++
++      TopTags = many <<~SQL
++        SELECT t.id, t.name, t.slug, t.locale, SUM(stats.topic_count) AS sum_topic_count
++        FROM category_tag_stats stats
++        JOIN tags t ON stats.tag_id = t.id AND stats.topic_count > 0
++        WHERE stats.category_id = ANY(:scope_category_ids) AND t.target_tag_id IS NULL
++        /*visibility_filter*/
++        GROUP BY t.id
++        ORDER BY sum_topic_count DESC, t.name ASC
++        LIMIT :limit
++      SQL
++
++      TopTags.optional :visibility_filter, "AND {visibility}"
++      TopVisibleTags = TopTags.variant(:visibility_filter)
++
++      Localizations = many <<~SQL
++        SELECT tag_id, locale, name FROM tag_localizations
++        WHERE tag_id = ANY(:tag_ids)
++      SQL
++    end
++  end
++end

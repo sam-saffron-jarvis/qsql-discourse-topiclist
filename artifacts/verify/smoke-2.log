@@ -1,0 +1,5 @@
+verify smoke: plugins/discourse-qsql-bench/verify/results/smoke-2
+setup start load=4.26 3.20 3.19 9/1958 22066
+parity initial: 24 captures, 18 comparisons identical
+inventory start load=4.24 3.22 3.19 6/1954 22086
+inventory: 72 requests, matching rewritten SQL/protocol and zero qsql AR/MiniSql events

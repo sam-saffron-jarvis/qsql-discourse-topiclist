@@ -1,0 +1,341 @@
+   188	  after_commit :enqueue_upload_security_updates, on: :update, if: :saved_change_to_read_restricted?
+   189	  after_commit :trigger_category_created_event, on: :create
+   190	  after_commit :trigger_category_updated_event, on: :update
+   191	  after_commit :trigger_category_destroyed_event, on: :destroy
+   192	  after_commit :clear_site_cache
+   193	
+   194	  after_save_commit :index_search
+   195	
+   196	  belongs_to :parent_category, class_name: "Category"
+   197	  has_many :subcategories, class_name: "Category", foreign_key: "parent_category_id"
+   198	
+   199	  has_many :category_tags, dependent: :destroy
+   200	  has_many :tags, through: :category_tags
+   201	  has_many :base_tags, -> { where(target_tag_id: nil) }, through: :category_tags, source: :tag
+   202	  has_many :category_tag_groups, dependent: :destroy
+   203	  has_many :tag_groups, through: :category_tag_groups
+   204	
+   205	  has_many :category_required_tag_groups, -> { order(order: :asc) }, dependent: :destroy
+   206	  has_many :sidebar_section_links, as: :linkable, dependent: :delete_all
+   207	  has_many :embeddable_hosts, dependent: :destroy
+   208	
+   209	  has_many :category_form_templates, dependent: :destroy
+   210	  has_many :form_templates, through: :category_form_templates
+   211	
+   212	  scope :latest, -> { order("topic_count DESC") }
+   213	
+   214	  scope :secured,
+   215	        ->(guardian = nil) do
+   216	          ids = guardian.secure_category_ids if guardian
+   217	
+   218	          if ids.present?
+   219	            where(
+   220	              "NOT categories.read_restricted OR categories.id IN (:cats)",
+   221	              cats: ids,
+   222	            ).references(:categories)
+   223	          else
+   224	            where("NOT categories.read_restricted").references(:categories)
+   225	          end
+   226	        end
+   227	
+   228	  TOPIC_CREATION_PERMISSIONS = [:full]
+   229	  POST_CREATION_PERMISSIONS = %i[create_post full]
+   230	
+   231	  scope :topic_create_allowed,
+   725	      if required_category_tag_group &&
+   726	           (
+   727	             !filter_for_non_admin ||
+   728	               TagGroup.visible(guardian).exists?(id: required_category_tag_group.tag_group_id)
+   729	           )
+   730	        context[:required_tag_group] = {
+   731	          name: required_category_tag_group.tag_group.name,
+   732	          min_count: required_category_tag_group.min_count,
+   733	        }
+   734	        context[:remaining_required_tag_count] = remaining_required_tag_count
+   735	      end
+   736	      [result, context]
+   737	    else
+   738	      result
+   739	    end
+   740	  end
+   741	
+   742	  def self.visible_tags(guardian)
+   743	    return Tag.all if guardian&.is_admin?
+   744	
+   745	    permitted =
+   746	      Tag
+   747	        .where.not(id: TagGroupMembership.joins(tag_group: :tag_group_permissions).select(:tag_id))
+   748	        .or(
+   749	          Tag.where(
+   750	            id:
+   751	              TagGroupPermission
+   752	                .joins(tag_group: :tag_group_memberships)
+   753	                .where(group_id: permitted_group_ids_query(guardian))
+   754	                .select("tag_group_memberships.tag_id"),
+   755	          ),
+   756	        )
+   757	
+   758	    filter_visible_in_accessible_categories(permitted, guardian)
+   759	  end
+   760	
+   761	  def self.visible_tag_ids_resolving_synonyms(tag_names, guardian = nil)
+   762	    tag_ids =
+   763	      filter_visible(Tag, guardian)
+   764	        .where_name(tag_names)
+   765	        .pluck(:id, :target_tag_id)
+   766	        .map { |id, target_tag_id| target_tag_id || id }
+   767	        .uniq
+   768	
+   769	    filter_visible(Tag.where(id: tag_ids), guardian).pluck(:id)
+   770	  end
+   771	
+   772	  def self.filter_visible(query, guardian = nil)
+   773	    guardian&.is_admin? ? query : query.where(id: visible_tags(guardian).select(:id))
+   774	  end
+   775	
+   776	  def self.visible_tag_ids(tags, guardian = nil)
+   777	    ids = tags.map(&:id).uniq
+   778	    return ids.to_set if ids.empty? || guardian&.is_admin?
+   779	    visible_tags(guardian).where(id: ids).pluck(:id).to_set
+   780	  end
+   781	
+   782	  def self.filter_visible_in_accessible_categories(query, guardian = nil)
+   783	    guardian ||= Guardian.new
+   784	    return query if guardian.is_admin?
+   785	
+   786	    query.where(<<~SQL, ids: guardian.allowed_category_ids)
+   787	      tags.id NOT IN (
+   788	        SELECT tag_id FROM category_tags
+   789	        UNION
+   790	        SELECT tgm.tag_id
+   791	        FROM tag_group_memberships tgm
+   792	        INNER JOIN category_tag_groups ctg ON ctg.tag_group_id = tgm.tag_group_id
+   793	      )
+   794	      OR tags.id IN (
+   795	        SELECT tag_id FROM category_tags WHERE category_id IN (:ids)
+   796	        UNION
+   797	        SELECT tgm.tag_id
+   798	        FROM tag_group_memberships tgm
+   799	        INNER JOIN category_tag_groups ctg
+   800	          ON ctg.tag_group_id = tgm.tag_group_id AND ctg.category_id IN (:ids)
+   801	      )
+   802	    SQL
+   803	  end
+   804	
+   805	  def self.without_pm_only_tags(tags, guardian)
+   806	    return tags if guardian.can_tag_pms?
+   807	
+   808	    topic_count_column = Tag.topic_count_column(guardian)
+   809	    tags.reject { |tag| tag.pm_topic_count > 0 && tag.public_send(topic_count_column) == 0 }
+   810	  end
+   811	
+   812	  def self.hidden_tags(guardian = nil)
+   813	    if guardian&.is_admin?
+   814	      Tag.none
+   815	    else
+     1	# frozen_string_literal: true
+     2	
+     3	class ListController < ApplicationController
+     4	  include TopicListResponder
+     5	  include TopicQueryParams
+     6	
+     7	  skip_before_action :check_xhr
+     8	
+     9	  before_action :set_category,
+    10	                only: [
+    11	                  :category_default,
+    12	                  :category_none_default,
+    13	                  # filtered topics lists
+    14	                  Discourse.filters.map { |f| :"category_#{f}" },
+    15	                  Discourse.filters.map { |f| :"category_none_#{f}" },
+    16	                  # top summaries
+    17	                  :category_top,
+    18	                  :category_none_top,
+    19	                  # top pages (ie. with a period)
+    20	                  TopTopic.periods.map { |p| :"category_top_#{p}" },
+    21	                  TopTopic.periods.map { |p| :"category_none_top_#{p}" },
+    22	                  # category feeds
+    23	                  :category_feed,
+    24	                ].flatten
+    25	
+    26	  before_action :ensure_logged_in,
+    27	                except: [
+    28	                  :topics_by,
+    29	                  # anonymous filters
+    30	                  Discourse.anonymous_filters,
+    31	                  Discourse.anonymous_filters.map { |f| "#{f}_feed" },
+    32	                  # anonymous categorized filters
+    33	                  :category_default,
+    34	                  :category_none_default,
+    35	                  Discourse.anonymous_filters.map { |f| :"category_#{f}" },
+    36	                  Discourse.anonymous_filters.map { |f| :"category_none_#{f}" },
+    37	                  # category feeds
+    38	                  :category_feed,
+    39	                  # user topics feed
+    40	                  :user_topics_feed,
+    41	                  # top summaries
+    42	                  :top,
+    43	                  :category_top,
+    44	                  :category_none_top,
+    45	                  # top pages (ie. with a period)
+    46	                  TopTopic.periods.map { |p| :"top_#{p}" },
+    47	                  TopTopic.periods.map { |p| :"top_#{p}_feed" },
+    48	                  TopTopic.periods.map { |p| :"category_top_#{p}" },
+    49	                  TopTopic.periods.map { |p| :"category_none_top_#{p}" },
+    50	                  :group_topics,
+    51	                  :filter,
+    52	                ].flatten
+    53	
+    54	  rescue_from ActionController::Redirecting::UnsafeRedirectError do
+    55	    rescue_discourse_actions(:not_found, 404)
+    56	  end
+    57	
+    58	  # Create our filters
+    59	  Discourse.filters.each do |filter|
+    60	    define_method(filter) do |options = nil|
+    61	      list_opts = build_topic_list_options
+    62	      list_opts.merge!(options) if options
+    63	      if params[:category].blank? && filter == :latest &&
+    64	           !SiteSetting.show_category_definitions_in_topic_lists
+    65	        list_opts[:no_definitions] = true
+    66	      end
+    67	
+    68	      list = TopicQuery.new(current_user, list_opts).public_send("list_#{filter}")
+    69	
+    70	      if guardian.can_create_shared_draft? && @category.present?
+    71	        if @category.id == SiteSetting.shared_drafts_category.to_i
+    72	          # On shared drafts, show the destination category
+    73	          list.topics.each { |t| t.includes_destination_category = t.shared_draft.present? }
+    74	        else
+    75	          # When viewing a non-shared draft category, find topics whose
+    76	          # destination are this category
+    77	          shared_drafts =
+    78	            TopicQuery.new(
+    79	              current_user,
+    80	              category: SiteSetting.shared_drafts_category,
+    81	              destination_category_id: list_opts[:category],
+    82	            ).list_latest
+    83	
+    84	          if shared_drafts.present? && shared_drafts.topics.present?
+    85	            list.shared_drafts = shared_drafts.topics
+    86	          end
+    87	        end
+    88	      end
+    89	
+    90	      list.more_topics_url = construct_url_with(:next, list_opts)
+    91	      list.prev_topics_url = construct_url_with(:prev, list_opts)
+    92	
+    93	      if Discourse.anonymous_filters.include?(filter)
+    94	        @description = SiteSetting.site_description
+    95	
+    96	        if feed_route_exists?(filter)
+    97	          @rss = filter
+    98	          @rss_description = filter
+    99	        end
+   100	
+   101	        # Note the first is the default and we don't add a title
+   102	        if (filter.to_s != current_homepage) && use_crawler_layout?
+   103	          filter_title = I18n.t("js.filters.#{filter}.title", count: 0)
+   104	
+   105	          if list_opts[:category] && @category
+   106	            @title =
+   107	              I18n.t("js.filters.with_category", filter: filter_title, category: @category.name)
+   108	          else
+   109	            @title = I18n.t("js.filters.with_topics", filter: filter_title)
+   110	          end
+   111	
+   112	          @title << " - #{SiteSetting.title}"
+   113	        elsif @category.blank? && (filter.to_s == current_homepage) &&
+   114	              SiteSetting.short_site_description.present?
+   115	          @title = "#{SiteSetting.title} - #{SiteSetting.short_site_description}"
+   116	        end
+   117	      end
+   118	
+   119	      respond_with_list(list)
+   120	    end
+383:      topics = remove_muted(topics, user, options)
+393:      topics = remove_muted(topics, user, options)
+631:    result = remove_muted(result, @user, options)
+645:    result = remove_muted(result, @user, options)
+680:    result = remove_muted(result, @user, options)
+699:    new_results = remove_muted(new_results, @user, options)
+830:      options[:visible] = false if @guardian.can_see_unlisted_topics? || viewing_own_topics
+1014:  def remove_muted(list, user, options)
+1015:    if options && (options[:include_muted].nil? || options[:include_muted]) &&
+1016:         options[:state] != "muted"
+1017:      list = remove_muted_topics(list, user)
+1020:    list = remove_muted_categories(list, user, exclude: options[:category])
+1021:    TopicQuery.remove_muted_tags(list, user, options)
+1024:  def remove_muted_topics(list, user)
+1028:          "COALESCE(tu.notification_level,1) > :muted",
+1029:          muted: TopicUser.notification_levels[:muted],
+1036:  def remove_muted_categories(list, user, opts = nil)
+1041:        if user.user_option.watched_precedence_over_muted
+1053:        indirectly_muted_category_ids:
+1054:          CategoryUser.indirectly_muted_category_ids(user).presence || [-1],
+1055:        muted: CategoryUser.notification_levels[:muted],
+1065:      muted_category_condition =
+1068:                (COALESCE(category_users.notification_level, :default) <> :muted AND (topics.category_id IS NULL OR topics.category_id NOT IN(:indirectly_muted_category_ids)))"
+1071:        muted_category_condition << "
+1075:      muted_category_condition << "
+1078:      list = list.where(muted_category_condition, query_params)
+1090:      category_ids = SiteSetting.default_categories_muted.split("|").map(&:to_i)
+1099:  def self.remove_muted_tags(list, user, opts = {})
+1100:    if !SiteSetting.tagging_enabled || SiteSetting.remove_muted_tags_from_latest == "never"
+1104:    muted_tag_ids = []
+1107:      muted_tag_ids = TagUser.lookup(user, :muted).pluck(:tag_id)
+1109:      muted_tag_names = SiteSetting.default_tags_muted.split("|")
+1111:      muted_tag_ids = Tag.where(name: muted_tag_names).pluck(:id) if muted_tag_names.present?
+1114:    return list if muted_tag_ids.blank?
+1116:    # if viewing the topic list for a muted tag, show all the topics
+1119:           .lookup(user, :muted)
+1127:    query_params = { tag_ids: muted_tag_ids }
+1132:      query_params[:watching_or_infinite] = if user.user_option.watched_precedence_over_muted
+1139:    if SiteSetting.remove_muted_tags_from_latest == "always"
+1312:    result = remove_muted(result, @user, @options)
+1321:    # of muted categories there is tiny chance we will not select enough
+1323:    # of muted, big edge case
+1351:        scope: latest_results(include_muted: false, skip_ordering: true),
+1357:    if !topics_filter.topic_notification_levels.include?(NotificationLevels.all[:muted])
+1358:      results = remove_muted_topics(results, @user)
+131:  has_many :secure_categories, -> { distinct }, through: :groups, source: :categories
+1643:        Category.where(id: secure_categories.select(:id)).or(
+    22	    return false if @user.has_trust_level?(TrustLevel[1])
+    23	
+    24	    SiteSetting.num_users_to_silence_new_user > 0 &&
+    25	      user_spam_stats.total_spam_score >= Reviewable.spam_score_to_silence_new_user &&
+    26	      user_spam_stats.spam_user_count >= SiteSetting.num_users_to_silence_new_user
+    27	  end
+    28	
+    29	  def user_spam_stats
+    30	    return @user_spam_stats if @user_spam_stats
+    31	
+    32	    params = {
+    33	      user_id: @user.id,
+    34	      spam_type: PostActionType.types[:spam],
+    35	      pending: ReviewableScore.statuses[:pending],
+    36	      agreed: ReviewableScore.statuses[:agreed],
+    37	    }
+    38	
+    39	    result = DB.query(<<~SQL, params)
+    40	      SELECT COALESCE(SUM(rs.score), 0) AS total_spam_score,
+    41	        COUNT(DISTINCT rs.user_id) AS spam_user_count
+    42	      FROM reviewables AS r
+    43	      INNER JOIN reviewable_scores AS rs ON rs.reviewable_id = r.id
+    44	      WHERE r.target_created_by_id = :user_id
+    45	        AND rs.reviewable_score_type = :spam_type
+    46	        AND rs.status IN (:pending, :agreed)
+    47	    SQL
+    48	
+    49	    @user_spam_stats = result[0]
+    50	  end
+    51	
+    52	  def flagged_post_ids
+    53	    Post
+    54	      .where(user_id: @user.id)
+    55	      .where("spam_count > 0 OR off_topic_count > 0 OR inappropriate_count > 0")
+    56	      .pluck(:id)
+    57	  end
+    58	
+    59	  def silence_user
+299:  def call(env)

@@ -1,0 +1,25 @@
+verify smoke: plugins/discourse-qsql-bench/verify/results/smoke-1
+setup start load=2.54 2.82 3.06 7/1645 21942
+/home/discourse/.bundle/gems/ruby/4.0.0/gems/activerecord-8.1.4.1/lib/active_record/dynamic_matchers.rb:24:in 'ActiveRecord::DynamicMatchers#method_missing': undefined method 'default_topic_list_size' for class SiteSetting (NoMethodError)
+Did you mean?  default_text_size
+	from /var/www/discourse/plugins/discourse-qsql-bench/verify/run.rb:32:in 'block in QsqlTopicListVerify::Run#run'
+	from /var/www/discourse/plugins/discourse-qsql-bench/verify/run.rb:158:in 'QsqlTopicListVerify::Run#stage'
+	from /var/www/discourse/plugins/discourse-qsql-bench/verify/run.rb:28:in 'QsqlTopicListVerify::Run#run'
+	from /var/www/discourse/plugins/discourse-qsql-bench/verify/run.rb:171:in '<main>'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/railties-8.1.4.1/lib/rails/commands/runner/runner_command.rb:44:in 'Kernel.load'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/railties-8.1.4.1/lib/rails/commands/runner/runner_command.rb:44:in 'block in Rails::Command::RunnerCommand#perform'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/railties-8.1.4.1/lib/rails/commands/runner/runner_command.rb:72:in 'Rails::Command::RunnerCommand#conditional_executor'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/railties-8.1.4.1/lib/rails/commands/runner/runner_command.rb:43:in 'Rails::Command::RunnerCommand#perform'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/thor-1.5.0/lib/thor/command.rb:28:in 'Thor::Command#run'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/thor-1.5.0/lib/thor/invocation.rb:127:in 'Thor::Invocation#invoke_command'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/railties-8.1.4.1/lib/rails/command/base.rb:176:in 'Rails::Command::Base#invoke_command'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/thor-1.5.0/lib/thor.rb:538:in 'Thor.dispatch'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/railties-8.1.4.1/lib/rails/command/base.rb:71:in 'Rails::Command::Base.perform'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/railties-8.1.4.1/lib/rails/command.rb:65:in 'block in Rails::Command.invoke'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/railties-8.1.4.1/lib/rails/command.rb:143:in 'Rails::Command.with_argv'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/railties-8.1.4.1/lib/rails/command.rb:63:in 'Rails::Command.invoke'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/railties-8.1.4.1/lib/rails/commands.rb:18:in '<main>'
+	from /usr/local/lib/ruby/4.0.0/bundled_gems.rb:60:in 'Kernel.require'
+	from /usr/local/lib/ruby/4.0.0/bundled_gems.rb:60:in 'block (2 levels) in Kernel#replace_require'
+	from /home/discourse/.bundle/gems/ruby/4.0.0/gems/bootsnap-1.26.1/lib/bootsnap/load_path_cache/core_ext/kernel_require.rb:33:in 'Kernel#require'
+	from bin/rails:18:in '<main>'

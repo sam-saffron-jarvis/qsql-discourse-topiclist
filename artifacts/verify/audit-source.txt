@@ -1,0 +1,1072 @@
+8f8cf9360e8356502340193cc1a333a514dfdc5b762fdada23f9c8973e6ccebd  plugins/discourse-qsql-bench/phase2/adapter.rb
+53b6915aa6bf6a30ddc9483134c8905f39ec3cbe7398af0c37ee7c2cdd65e51f  plugins/discourse-qsql-bench/phase2/access.rb
+819105c60bda998facc5fe4c3f422667b92f3564bf99a8acd6b1d68ff0ec2ce9  plugins/discourse-qsql-bench/phase2/auth_data.rb
+0463329d7167ea4c8d8032165ef7cded7134a80546c623264d15851c0484b96e  plugins/discourse-qsql-bench/phase2/topic_data.rb
+0bed294fa44d094354099416af65b42a5b79cebc8a7c0f23d42899503df0280e  plugins/discourse-qsql-bench/phase2/plugin_data.rb
+53b6915aa6bf6a30ddc9483134c8905f39ec3cbe7398af0c37ee7c2cdd65e51f  plugins/discourse-qsql-bench/verify/access.rb
+6829bb7e083a2309353e2e57d5ecabb290b9c23b9e83321e391c34e2c5203358  plugins/discourse-qsql-bench/verify/adapter.rb
+261c11a6a5c85bda93a31494f80e211b029cae90b5dce40b5da6cf7028f79b1d  plugins/discourse-qsql-bench/verify/ar_executor.rb
+819105c60bda998facc5fe4c3f422667b92f3564bf99a8acd6b1d68ff0ec2ce9  plugins/discourse-qsql-bench/verify/auth_data.rb
+ac49c93612b8c51eb6ecff2d456ecc8c1aab9cc3436c54c0528854a1f967a166  plugins/discourse-qsql-bench/verify/capture.rb
+0bed294fa44d094354099416af65b42a5b79cebc8a7c0f23d42899503df0280e  plugins/discourse-qsql-bench/verify/plugin_data.rb
+34e3149079bc01b8ef1c41069b4a45d18fa5156f4b81e3d52c5815ae0dd89f76  plugins/discourse-qsql-bench/verify/probe.rb
+469e0bf6f434a371e3dbd35bb1081930009bf60ba972e62b282e63757a38946c  plugins/discourse-qsql-bench/verify/run.rb
+0463329d7167ea4c8d8032165ef7cded7134a80546c623264d15851c0484b96e  plugins/discourse-qsql-bench/verify/topic_data.rb
+
+--- app/models/user_auth_token.rb ---
+     6	
+     7	  # Store a reference to the raw association reader, since we're
+     8	  # overriding `#user` later in the class definition.
+     9	  alias_method :acting_user, :user
+    10	
+    11	  scope :unexpired, -> { where("rotated_at > ?", SiteSetting.maximum_session_age.hours.ago) }
+    12	
+    13	  ROTATE_TIME_MINS = 10
+    14	  ROTATE_TIME = ROTATE_TIME_MINS.minutes
+    15	  # used when token did not arrive at client
+    16	  URGENT_ROTATE_TIME = 1.minute
+    17	
+    18	  MAX_SESSION_COUNT = 60
+    19	
+    20	  USER_ACTIONS = ["generate"]
+    21	
+    22	  attr_accessor :unhashed_auth_token
+    23	
+    24	  before_destroy do
+    25	    UserAuthToken.log_verbose(
+    26	      action: "destroy",
+    27	      user_auth_token_id: id,
+    28	      user_id: user_id,
+    29	      user_agent: user_agent,
+    30	      client_ip: client_ip,
+    31	      auth_token: auth_token,
+    32	    )
+    33	  end
+    34	
+    35	  def user
+    36	    impersonated_user || acting_user
+    37	  end
+    38	
+    39	  def impersonated_user
+    40	    return if impersonated_user_id.blank?
+    41	    return if impersonation_expires_at.blank? || impersonation_expires_at.past?
+    42	
+    43	    guardian = Guardian.new(acting_user)
+    44	    puppet = User.find_by(id: impersonated_user_id)
+    45	
+    46	    return if !guardian.can_impersonate?(puppet)
+    47	
+    48	    puppet.tap do |user|
+    49	      user.is_impersonating = true
+   140	    end
+   141	
+   142	    user_auth_token
+   143	  end
+   144	
+   145	  def self.lookup(unhashed_token, opts = nil)
+   146	    mark_seen = opts && opts[:seen]
+   147	
+   148	    token = hash_token(unhashed_token)
+   149	
+   150	    user_token = unexpired.where("auth_token = :token OR prev_auth_token = :token", token: token)
+   151	
+   152	    if SiteSetting.verbose_auth_token_logging && path = opts.dig(:path)
+   153	      user_token = user_token.annotate("path:#{path}")
+   154	    end
+   155	
+   156	    user_token = user_token.first
+   157	
+   158	    if !user_token
+   159	      log_verbose(
+   160	        action: "miss token",
+   161	        user_id: nil,
+   162	        auth_token: token,
+   163	        user_agent: opts && opts[:user_agent],
+   164	        path: opts && opts[:path],
+   165	        client_ip: opts && opts[:client_ip],
+   166	      )
+   167	
+   168	      return nil
+   169	    end
+   170	
+   171	    if user_token.auth_token != token && user_token.prev_auth_token == token &&
+   172	         user_token.auth_token_seen
+   173	      changed_rows =
+   174	        UserAuthToken
+   175	          .where("rotated_at < ?", 1.minute.ago)
+   176	          .where(id: user_token.id, prev_auth_token: token)
+   177	          .update_all(auth_token_seen: false)
+   178	
+   179	      # not updating AR model cause we want to give it one more req
+   180	      # with wrong cookie
+   181	      UserAuthToken.log_verbose(
+   182	        action: changed_rows == 0 ? "prev seen token unchanged" : "prev seen token",
+   183	        user_auth_token_id: user_token.id,
+   184	        user_id: user_token.user_id,
+   185	        auth_token: user_token.auth_token,
+   186	        user_agent: opts && opts[:user_agent],
+   187	        path: opts && opts[:path],
+   188	        client_ip: opts && opts[:client_ip],
+   189	      )
+   190	    end
+   191	
+   192	    if mark_seen && user_token && !user_token.auth_token_seen && user_token.auth_token == token
+   193	      # we must protect against concurrency issues here
+   194	      changed_rows =
+   195	        UserAuthToken.where(id: user_token.id, auth_token: token).update_all(
+   196	          auth_token_seen: true,
+   197	          seen_at: Time.zone.now,
+   198	        )
+   199	
+   200	      if changed_rows == 1
+   201	        # not doing a reload so we don't risk loading a rotated token
+   202	        user_token.auth_token_seen = true
+   203	        user_token.seen_at = Time.zone.now
+   228	      preserved_actions: %w[suspicious generate],
+   229	    ).delete_all
+   230	
+   231	    where(
+   232	      "rotated_at < :time",
+   233	      time: SiteSetting.maximum_session_age.hours.ago - ROTATE_TIME,
+   234	    ).delete_all
+   235	  end
+   236	
+   237	  def rotate!(info = nil)
+   238	    user_agent = info && info[:user_agent] || self.user_agent
+   239	    client_ip = info && info[:client_ip] || self.client_ip
+   240	
+   241	    token = SecureRandom.hex(16)
+   242	
+   243	    result =
+   244	      DB.exec(
+   245	        "
+   246	  UPDATE user_auth_tokens
+   247	  SET
+   248	    auth_token_seen = false,
+   249	    seen_at = null,
+   250	    user_agent = :user_agent,
+   251	    client_ip = :client_ip,
+   252	    prev_auth_token = case when auth_token_seen then auth_token else prev_auth_token end,
+   253	    auth_token = :new_token,
+   254	    rotated_at = :now
+   255	  WHERE id = :id AND (auth_token_seen or rotated_at < :safeguard_time)
+   256	",
+   257	        id: id,
+   258	        user_agent: user_agent,
+   259	        client_ip: client_ip&.to_s,
+   260	        now: Time.zone.now,
+   261	        new_token: UserAuthToken.hash_token(token),
+   262	        safeguard_time: 30.seconds.ago,
+   263	      )
+   264	
+   265	    if result > 0
+   266	      reload
+   267	      self.unhashed_auth_token = token
+   268	
+   269	      UserAuthToken.log(
+   270	        action: "rotate",
+   271	        user_auth_token_id: id,
+   272	        user_id: user_id,
+   273	        auth_token: auth_token,
+   274	        user_agent: user_agent,
+   275	        client_ip: client_ip,
+   276	        path: info && info[:path],
+   277	      )
+   278	
+   279	      true
+   280	    else
+   281	      false
+   282	    end
+   283	  end
+   284	
+   285	  def self.enforce_session_count_limit!(user_id)
+   286	    tokens_to_destroy =
+   287	      where(user_id: user_id)
+   288	        .where("rotated_at > ?", SiteSetting.maximum_session_age.hours.ago)
+   289	        .order("rotated_at DESC")
+   290	        .offset(MAX_SESSION_COUNT)
+   291	
+   292	    tokens_to_destroy.delete_all # Returns the number of deleted rows
+   293	  end
+   294	end
+   295	
+   296	# == Schema Information
+   297	#
+   298	# Table name: user_auth_tokens
+   299	#
+   300	#  id                       :integer          not null, primary key
+   301	#  auth_token               :string           not null
+   302	#  auth_token_seen          :boolean          default(FALSE), not null
+
+--- lib/auth/default_current_user_provider.rb ---
+    90	
+    91	  def self.find_v1_auth_cookie(env)
+    92	    return env[DECRYPTED_AUTH_COOKIE] if env.key?(DECRYPTED_AUTH_COOKIE)
+    93	
+    94	    env[DECRYPTED_AUTH_COOKIE] = begin
+    95	      request = ActionDispatch::Request.new(env)
+    96	      cookie = request.cookies[TOKEN_COOKIE]
+    97	
+    98	      # don't even initialize a cookie jar if we don't have a cookie at all
+    99	      if cookie&.valid_encoding? && cookie.present?
+   100	        request.cookie_jar.encrypted[TOKEN_COOKIE]&.with_indifferent_access
+   101	      end
+   102	    end
+   103	  end
+   104	
+   105	  # do all current user initialization here
+   106	  def initialize(env)
+   107	    @env = env
+   108	    @request = Rack::Request.new(env)
+   109	    @user_token = env[USER_TOKEN_KEY]
+   110	  end
+   111	
+   112	  # our current user, return nil if none is found
+   113	  def current_user
+   114	    return @env[CURRENT_USER_KEY] if @env.key?(CURRENT_USER_KEY)
+   115	
+   116	    # bypass if we have the shared session header
+   117	    if shared_key = @env["HTTP_X_SHARED_SESSION_KEY"]
+   118	      token_id = Discourse.redis.get(self.class.shared_session_redis_key(shared_key))
+   119	      user = nil
+   120	      if token_id
+   121	        token = UserAuthToken.unexpired.find_by(id: token_id)
+   122	        user = token&.user
+   123	        user = nil if user && (user.suspended? || !user.active)
+   124	      end
+   125	      @env[CURRENT_USER_KEY] = user
+   126	      return user
+   127	    end
+   128	
+   129	    request = @request
+   130	
+   131	    user_api_key = @env[USER_API_KEY]
+   132	    api_key = @env[HEADER_API_KEY]
+   133	
+   134	    if @env.present? && request[PARAMETER_USER_API_KEY] && api_parameter_allowed?
+   135	      user_api_key ||= request[PARAMETER_USER_API_KEY]
+   136	    end
+   137	
+   138	    api_key ||= request[API_KEY] if @env.present? && request[API_KEY] && api_parameter_allowed?
+   139	
+   140	    auth_token = find_auth_token
+   141	    current_user = nil
+   142	
+   143	    if auth_token
+   144	      limiter = RateLimiter.new(nil, "cookie_auth_#{request.ip}", COOKIE_ATTEMPTS_PER_MIN, 1.minute)
+   145	
+   146	      if limiter.can_perform?
+   147	        @env[USER_TOKEN_KEY] = @user_token =
+   148	          begin
+   149	            UserAuthToken.lookup(
+   150	              auth_token,
+   151	              seen: true,
+   152	              user_agent: @env["HTTP_USER_AGENT"],
+   153	              path: @env["REQUEST_PATH"],
+   154	              client_ip: @request.ip,
+   155	            )
+   156	          rescue ActiveRecord::ReadOnlyError
+   157	            nil
+   158	          end
+   159	
+   160	        current_user = @user_token.try(:user)
+   161	        current_user.authenticated_with_oauth = @user_token.authenticated_with_oauth if current_user
+   162	      end
+   163	
+   164	      if !current_user
+   165	        @env[BAD_TOKEN] = true
+   166	        begin
+   167	          limiter.performed!
+   168	        rescue RateLimiter::LimitExceeded
+   169	          raise Discourse::InvalidAccess.new("Invalid Access", nil, delete_cookie: TOKEN_COOKIE)
+   170	        end
+   171	      end
+   172	    elsif @env["HTTP_DISCOURSE_LOGGED_IN"]
+   173	      @env[BAD_TOKEN] = true
+   174	    end
+   175	
+   228	    end
+   229	
+   230	    # keep this rule here as a safeguard
+   231	    # under no conditions to suspended or inactive accounts get current_user
+   232	    current_user = nil if current_user && (current_user.suspended? || !current_user.active)
+   233	
+   234	    if current_user && !current_user.is_impersonating && should_update_last_seen?
+   235	      ip = request.ip
+   236	      user_id = current_user.id
+   237	      old_ip = current_user.ip_address
+   238	
+   239	      Scheduler::Defer.later "Updating Last Seen" do
+   240	        if User.should_update_last_seen?(user_id)
+   241	          if u = User.find_by(id: user_id)
+   242	            u.update_last_seen!(Time.zone.now, force: true)
+   243	          end
+   244	        end
+   245	        User.update_ip_address!(user_id, new_ip: ip, old_ip: old_ip)
+   246	      end
+   247	    end
+   248	
+   249	    @env[CURRENT_USER_KEY] = current_user
+   250	  end
+   251	
+   252	  def refresh_session(user, session, cookie_jar)
+   253	    # if user was not loaded, no point refreshing session
+   254	    # it could be an anonymous path, this would add cost
+   255	    return if is_api? || !@env.key?(CURRENT_USER_KEY)
+   256	
+   257	    if !is_user_api? && @user_token && @user_token.user == user
+   258	      rotated_at = @user_token.rotated_at
+   259	
+   260	      needs_rotation =
+   261	        (
+   262	          if @user_token.auth_token_seen
+   263	            rotated_at < UserAuthToken::ROTATE_TIME.ago
+   264	          else
+   265	            rotated_at < UserAuthToken::URGENT_ROTATE_TIME.ago
+   266	          end
+   267	        )
+   268	
+   269	      if needs_rotation
+   270	        if @user_token.rotate!(
+   271	             user_agent: @env["HTTP_USER_AGENT"],
+   272	             client_ip: @request.ip,
+   273	             path: @env["REQUEST_PATH"],
+   274	           )
+   275	          set_auth_cookie!(@user_token.unhashed_auth_token, user, cookie_jar)
+   276	          DiscourseEvent.trigger(:user_session_refreshed, user)
+   277	        end
+   278	      end
+   279	    end
+   280	
+   281	    cookie_jar.delete(TOKEN_COOKIE) if !user && cookie_jar.key?(TOKEN_COOKIE)
+   282	  end
+   408	  def should_update_last_seen?
+   409	    return false unless can_write?
+   410	
+   411	    api = !!@env[API_KEY_ENV] || !!@env[USER_API_KEY_ENV]
+   412	
+   413	    if @request.xhr? || api
+   414	      @env["HTTP_DISCOURSE_PRESENT"] == "true"
+   415	    else
+   416	      true
+   417	    end
+   418	  end
+
+--- app/models/user.rb ---
+   616	      return true
+   617	    end
+   618	
+   619	    (group_ids & belonging_to_group_ids).any?
+   620	  end
+   621	
+   622	  def belonging_to_group_ids
+   623	    @belonging_to_group_ids ||= group_users.pluck(:group_id)
+   624	  end
+   625	
+   626	  def permission_acl
+   627	    @permission_acl ||= AccessControlList.matching_user(self).user_acl
+   628	  end
+  1228	  end
+  1229	
+  1230	  def self.should_update_last_seen?(user_id, now = Time.zone.now)
+  1231	    return true if SiteSetting.active_user_rate_limit_secs <= 0
+  1232	
+  1233	    Discourse.redis.set(
+  1234	      last_seen_redis_key(user_id, now),
+  1235	      "1",
+  1236	      nx: true,
+  1237	      ex: SiteSetting.active_user_rate_limit_secs,
+  1238	    )
+  1239	  end
+  1240	
+  1241	  def update_last_seen!(now = Time.zone.now, force: false)
+  1242	    if !force
+  1243	      return if !User.should_update_last_seen?(id, now)
+  1244	    end
+  1245	
+  1246	    previous_seen_at = last_seen_at
+  1247	    update_previous_visit(now)
+  1248	    # using update_column to avoid the AR transaction
+  1249	    update_column(:last_seen_at, now)
+  1250	    update_column(:first_seen_at, now) unless first_seen_at
+  1251	
+  1252	    DiscourseEvent.trigger(:user_seen, self, previous_seen_at)
+  1253	  end
+  1254	
+  1255	  def self.gravatar_template(email)
+  1636	  end
+  1637	
+  1638	  def secure_category_ids
+  1639	    cats =
+  1640	      if admin? && !SiteSetting.suppress_secured_categories_from_admin
+  1641	        Category.unscoped.where(read_restricted: true)
+  1642	      else
+  1643	        Category.where(id: secure_categories.select(:id)).or(
+  1644	          Category.where(
+  1645	            id:
+  1646	              CategoryGroup.where(group_id: Group::AUTO_GROUPS[:logged_in_users]).select(
+  1647	                :category_id,
+  1648	              ),
+  1649	          ),
+  1650	        )
+  1651	      end
+  1652	
+  1653	    cats.pluck("categories.id").sort
+  1654	  end
+  1655	
+  1656	  # Flag all posts from a user as spam
+  1657	  def flag_linked_posts_as_spam
+
+--- app/controllers/application_controller.rb ---
+    48	  before_action :block_if_requires_login
+    49	  before_action :redirect_to_profile_if_required
+    50	  before_action :preload_json
+    51	  before_action :initialize_application_layout_preloader
+    52	  before_action :check_xhr
+    53	  before_action :set_crawler_header
+    54	  after_action :add_readonly_header
+    55	  after_action :perform_refresh_session
+    56	  after_action :conditionally_allow_site_embedding
+    57	
+    58	  after_action :ensure_vary_header
+    59	  after_action :add_noindex_header,
+    60	               if: -> { is_feed_request? || !SiteSetting.allow_index_in_robots_txt }
+    61	  after_action :add_noindex_header_to_non_canonical, if: :spa_boot_request?
+    95	  helper_method :plain_url_serves_default_locale?
+    96	
+    97	  def include_splash_screen?
+    98	    !Rails.env.test?
+    99	  end
+   100	  helper_method :include_splash_screen?
+   101	
+   102	  def perform_refresh_session
+   103	    refresh_session(current_user) unless @readonly_mode
+   104	  end
+   105	
+   106	  def immutable_for(duration)
+   107	    response.cache_control[:max_age] = duration.to_i
+   108	    response.cache_control[:public] = true
+   109	    response.cache_control[:extras] = ["immutable"]
+
+--- lib/theme_resolver.rb ---
+     1	# frozen_string_literal: true
+     2	
+     3	module ThemeResolver
+     4	  def self.resolve_theme_id(request, guardian, current_user)
+     5	    return request.env[:resolved_theme_id] if request.env[:resolved_theme_id] != nil
+     6	
+     7	    theme_id = nil
+     8	
+     9	    if (preview_theme_id = request[:preview_theme_id]&.to_i) &&
+    10	         guardian.allow_themes?([preview_theme_id], include_preview: true)
+    11	      theme_id = preview_theme_id
+    12	    end
+    13	
+    14	    user_option = current_user&.user_option
+    15	
+    16	    if theme_id.blank? && request.cookie_jar[:theme_ids].present?
+    17	      ids, seq = request.cookie_jar[:theme_ids]&.split("|")
+    18	      id = ids&.split(",")&.map(&:to_i)&.first
+    19	      if id.present? && seq && seq.to_i == user_option&.theme_key_seq.to_i
+    20	        theme_id = id if guardian.allow_themes?([id])
+    21	      end
+    22	    end
+    23	
+    24	    if theme_id.blank?
+    25	      ids = user_option&.theme_ids || []
+    26	      theme_id = ids.first if guardian.allow_themes?(ids)
+    27	    end
+    28	
+    29	    if theme_id.blank? && guardian.allow_themes?([SiteSetting.default_theme_id])
+    30	      theme_id = SiteSetting.default_theme_id
+    31	    end
+    32	
+    33	    request.env[:resolved_theme_id] = theme_id
+    34	  end
+    35	end
+
+--- lib/guardian/category_guardian.rb ---
+    45	  def can_post_in_category?(category)
+    46	    return false unless category
+    47	    return false if is_anonymous?
+    48	    return true if is_admin?
+    49	    Category.post_create_allowed(self).exists?(id: category.id)
+    50	  end
+    51	
+    52	  def can_edit_category_description?(category)
+    53	    can_perform_action_available_to_group_moderators?(category.topic)
+    54	  end
+    55	
+    56	  def secure_category_ids
+    57	    @secure_category_ids ||= @user.secure_category_ids
+    58	  end
+    59	
+    60	  # all allowed category ids
+    61	  def allowed_category_ids
+    62	    @allowed_category_ids ||=
+    63	      begin
+    64	        unrestricted = Category.where(read_restricted: false).pluck(:id)
+    65	        unrestricted.concat(secure_category_ids)
+    66	      end
+    67	  end
+    68	
+    69	  def topic_featured_link_allowed_category_ids
+    70	    @topic_featured_link_allowed_category_ids =
+    71	      Category.where(topic_featured_link_allowed: true).pluck(:id)
+    72	  end
+    73	
+    74	  def topic_posting_review_required?(category)
+    75	    posting_review_required?(category, :topic)
+    76	  end
+    77	
+    78	  def reply_posting_review_required?(category)
+    79	    posting_review_required?(category, :reply)
+    80	  end
+    81	
+    82	  private
+    83	
+    84	  def secure_category_ids_set
+    85	    @secure_category_ids_set ||= secure_category_ids.to_set
+    86	  end
+    87	
+    88	  def posting_review_required?(category, post_type)
+    89	    return false if category.nil?
+    90	
+    91	    mode = category.category_setting.public_send(:"#{post_type}_posting_review_mode")
+
+--- lib/guardian/tag_guardian.rb ---
+     1	# frozen_string_literal: true
+     2	
+     3	module TagGuardian
+     4	  def can_see_tag?(tag)
+     5	    return false if !SiteSetting.tagging_enabled
+     6	    return false if !tag
+     7	    return false if hidden_tag_names.include?(tag.name)
+     8	    true
+     9	  end
+    10	
+    11	  def can_create_tag?
+    12	    SiteSetting.tagging_enabled && @user.in_any_groups?(SiteSetting.create_tag_allowed_groups_map)
+    13	  end
+    14	
+    15	  def can_edit_tag_names?
+    16	    SiteSetting.tagging_enabled && @user.in_any_groups?(SiteSetting.edit_tags_allowed_groups_map)
+    17	  end
+    18	
+    19	  def can_edit_tag?(tag)
+    20	    can_edit_tag_names? && can_see_tag?(tag)
+    21	  end
+    22	
+    23	  def can_tag_topics?
+    24	    SiteSetting.tagging_enabled && @user.in_any_groups?(SiteSetting.tag_topic_allowed_groups_map)
+    25	  end
+    26	
+    27	  def can_tag_pms?
+    28	    return false if !SiteSetting.tagging_enabled
+    29	    return false if !authenticated?
+    30	    return true if @user.is_system_user?
+    31	
+    32	    @user.in_any_groups?(SiteSetting.pm_tags_allowed_for_groups_map)
+    33	  end
+    34	
+    35	  def can_admin_tags?
+    36	    is_staff? && SiteSetting.tagging_enabled
+    37	  end
+    38	
+    39	  def can_admin_tag_groups?
+    40	    is_staff? && SiteSetting.tagging_enabled
+    41	  end
+    42	
+    43	  def visible_tag_ids
+    44	    @visible_tag_ids ||= DiscourseTagging.visible_tags(self).pluck(:id).to_set
+    45	  end
+    46	
+    47	  def hidden_tag_names
+    48	    @hidden_tag_names ||=
+    49	      if SiteSetting.tagging_enabled && !is_admin?
+    50	        DiscourseTagging.hidden_tag_names(self)
+    51	      else
+    52	        []
+    53	      end
+    54	  end
+    55	end
+
+--- lib/guardian/topic_guardian.rb ---
+     1	# frozen_string_literal: true
+     2	
+     3	#mixin for all guardian methods dealing with topic permissions
+     4	module TopicGuardian
+     5	  def can_remove_allowed_users?(topic, target_user = nil)
+     6	    is_staff? ||
+     7	      (is_my_own?(topic) && @user.has_trust_level?(TrustLevel[2]) && can_see_topic?(topic)) ||
+     8	      (topic.allowed_users.count > 1 && topic.user != target_user && !!is_me?(target_user))
+     9	  end
+    10	
+    11	  def can_review_topic?(topic)
+    12	    return false if anonymous? || topic.nil?
+    13	    return true if is_staff?
+    14	    return false if !can_see_topic?(topic)
+    15	
+    16	    is_category_group_moderator?(topic.category)
+    17	  end
+    18	
+    19	  def can_moderate_topic?(topic)
+    20	    return false if anonymous? || topic.nil?
+    21	    return true if is_staff?
+    22	
+    23	    can_perform_action_available_to_group_moderators?(topic)
+    24	  end
+    25	
+    26	  def can_create_shared_draft?
+    27	    SiteSetting.shared_drafts_enabled? && can_see_shared_draft?
+    28	  end
+    29	
+    30	  def can_see_shared_draft?
+    31	    @user.in_any_groups?(SiteSetting.shared_drafts_allowed_groups_map)
+    32	  end
+    33	
+    34	  def can_create_whisper?
+    35	    @user.whisperer?
+    36	  end
+    37	
+    38	  def can_see_whispers?(_topic = nil)
+    39	    @user.whisperer?
+    40	  end
+    41	
+    42	  def can_publish_topic?(topic, category)
+    43	    can_see_shared_draft? && can_see?(topic) && can_create_topic_on_category?(category)
+    44	  end
+    45	
+    46	  # Creating Methods
+    47	  def can_create_topic?(parent)
+    48	    is_staff? ||
+    49	      (
+    50	        user && user.in_any_groups?(SiteSetting.create_topic_allowed_groups_map) &&
+    51	          can_create_post?(parent) && Category.topic_create_allowed(self).any?
+    52	      )
+    53	  end
+    54	
+    55	  def can_create_topic_on_category?(category)
+    56	    # allow for category to be a number as well
+    57	    category_id = Category === category ? category.id : category
+    58	
+    59	    can_create_topic?(nil) &&
+    60	      (!category || Category.topic_create_allowed(self).where(id: category_id).count == 1)
+    61	  end
+    62	
+    63	  def can_set_topic_timer?(topic = nil)
+    64	    return false if anonymous? || is_silenced?
+    65	    return true if @user.is_system_user?
+    66	    return false if topic && !can_see_topic?(topic)
+    67	    return true if is_staff?
+    68	
+    69	    @user.in_any_groups?(SiteSetting.topic_timers_allowed_groups_map)
+    70	  end
+    71	
+    72	  def can_move_topic_to_category?(category)
+    73	    category =
+    74	      (
+    75	        if Category === category
+    76	          category
+    77	        else
+    78	          Category.find(category || SiteSetting.uncategorized_category_id)
+    79	        end
+    80	      )
+    81	
+    82	    return true if is_admin?
+    83	    return false if !can_see_category?(category)
+    84	
+    85	    is_staff? ||
+
+--- app/models/topic_list.rb ---
+     8	
+     9	  def self.on_preload(&blk)
+    10	    (@preload ||= Set.new) << blk
+    11	  end
+    12	
+    13	  def self.cancel_preload(&blk)
+    14	    if @preload
+    15	      @preload.delete blk
+    16	      @preload = nil if @preload.length == 0
+    17	    end
+    18	  end
+    19	
+    20	  def self.preload(topics, object)
+    21	    @preload.each { |preload| preload.call(topics, object) } if @preload
+    22	  end
+    23	
+    24	  def self.on_preload_user_ids(enabled: -> { true }, &block)
+    25	    (@preload_user_ids ||= Set.new) << { block:, enabled: }
+    26	  end
+    27	
+    28	  def self.preload_user_ids(topics, user_ids, object)
+    29	    if @preload_user_ids
+    30	      @preload_user_ids.each do |preload_user_ids|
+    31	        next unless preload_user_ids[:enabled].call
+    32	        user_ids = preload_user_ids[:block].call(topics, user_ids, object)
+    33	      end
+    34	    end
+    35	    user_ids
+    36	  end
+    37	
+    82	    @categories ||=
+    83	      topics.map { |t| [t.category&.parent_category, t.category] }.flatten.uniq.compact
+    84	  end
+    85	
+    86	  def load_topics
+    87	    @topics = @topics_input
+    88	
+    89	    # Attach some data for serialization to each topic
+    90	    @topic_lookup = TopicUser.lookup_for(@current_user, @topics) if @current_user
+    91	    @dismissed_topic_users_lookup =
+    92	      DismissedTopicUser.lookup_for(@current_user, @topics) if @current_user
+    93	
+    94	    post_action_type =
+    95	      if @current_user
+    96	        if @opts[:filter].present?
+    97	          PostActionType.types[:like] if @opts[:filter] == "liked"
+    98	        end
+    99	      end
+   100	
+   101	    # Data for bookmarks or likes
+   102	    post_action_lookup =
+   103	      PostAction.lookup_for(@current_user, @topics, post_action_type) if post_action_type
+   104	
+   105	    # Create a lookup for all the user ids we need
+   106	    user_ids = []
+   107	    group_ids = []
+   108	    @topics.each do |ft|
+   109	      user_ids << ft.user_id << ft.last_post_user_id << ft.featured_user_ids << ft.allowed_user_ids
+   110	      group_ids |= ft.allowed_group_ids || []
+   111	    end
+   112	
+   113	    user_ids = TopicList.preload_user_ids(@topics, user_ids, self)
+   114	    user_lookup = UserLookup.new(user_ids)
+   115	    group_lookup = GroupLookup.new(group_ids)
+   116	
+   117	    @topics.each do |ft|
+   118	      ft.user_data = @topic_lookup[ft.id] if @topic_lookup.present?
+   119	
+   120	      if ft.regular? && category_user_lookup.present?
+   121	        ft.category_user_data = @category_user_lookup[ft.category_id]
+   122	      end
+   123	
+   124	      ft.dismissed = @current_user && @dismissed_topic_users_lookup.include?(ft.id)
+   125	
+   126	      if ft.user_data && post_action_lookup && actions = post_action_lookup[ft.id]
+   127	        ft.user_data.post_action_data = { post_action_type => actions }
+   128	      end
+   129	
+   130	      ft.posters = ft.posters_summary(user_lookup: user_lookup)
+   131	
+   132	      ft.participants = ft.participants_summary(user_lookup: user_lookup, user: @current_user)
+   133	      ft.participant_groups =
+   134	        ft.participant_groups_summary(group_lookup: group_lookup, group: @opts[:group])
+   135	      ft.topic_list = self
+   136	    end
+   137	
+   138	    category_associations = [:parent_category]
+   139	    category_associations << :localizations if SiteSetting.content_localization_enabled
+   140	
+   141	    topic_preloader_associations = [
+   142	      :image_upload,
+   143	      { topic_thumbnails: :optimized_image },
+   144	      { category: category_associations },
+   145	    ]
+   146	
+   147	    topic_preloader_associations << :localizations if SiteSetting.content_localization_enabled
+   148	
+   149	    topic_preloader_associations << :first_post
+   150	
+   151	    DiscoursePluginRegistry.topic_preloader_associations.each do |a|
+   152	      fields = a[:fields]
+   153	      condition = a[:condition]
+   154	      if condition.present?
+   155	        topic_preloader_associations << fields if condition.present? && condition.call
+   156	      else
+   157	        topic_preloader_associations << fields
+   158	      end
+   159	    end
+   160	
+   161	    ActiveRecord::Associations::Preloader.new(
+   162	      records: @topics,
+   163	      associations: topic_preloader_associations,
+   164	    ).call
+   165	
+   166	    if preloaded_custom_fields.present?
+   167	      Topic.preload_custom_fields(@topics, preloaded_custom_fields)
+   168	    end
+   169	
+   170	    TopicList.preload(@topics, self)
+   171	
+   172	    @topics
+   173	  end
+   174	
+
+--- lib/topic_query.rb ---
+   305	  def list_latest
+   306	    create_list(:latest, {}, latest_results)
+   307	  end
+   535	            FROM tag_users
+   536	            WHERE user_id = ? AND notification_level = ?
+   537	          )
+   538	        )",
+   539	        user.id,
+   540	        TagUser.notification_levels[:watching_first_post],
+   541	      )
+   542	
+   543	    category_scope.or(tag_scope)
+   544	  end
+   545	
+   546	  def prioritize_pinned_topics(topics, options)
+   547	    pinned_clause =
+   548	      if options[:category_id]
+   549	        +"topics.category_id = #{options[:category_id].to_i} AND"
+   550	      else
+   551	        +"pinned_globally AND "
+   552	      end
+   553	
+   554	    pinned_clause << " pinned_at IS NOT NULL "
+   555	
+   556	    if @user
+   557	      pinned_clause << " AND (topics.pinned_at > tu.cleared_pinned_at OR tu.cleared_pinned_at IS NULL)"
+   558	    end
+   559	
+   560	    unpinned_topics = topics.where("NOT ( #{pinned_clause} )")
+   561	    pinned_topics = topics.dup.offset(nil).where(pinned_clause).reorder(pinned_at: :desc)
+   562	
+   563	    per_page = options[:per_page]&.to_i || per_page_setting
+   564	    limit = per_page unless options[:limit] == false
+   565	    page = options[:page].to_i
+   566	
+   567	    if page == 0
+   568	      (pinned_topics + unpinned_topics)[0...limit] if limit
+   569	    else
+   570	      offset = (page * per_page) - pinned_topics.length
+   571	      offset = 0 if offset <= 0
+   572	      unpinned_topics.offset(offset).to_a
+   573	    end
+   574	  end
+   575	
+   576	  def create_list(filter, options = {}, topics = nil)
+   577	    options[:filter] ||= filter
+   578	    topics ||= default_results(options)
+   579	    topics = yield(topics) if block_given?
+   580	    topics =
+   581	      DiscoursePluginRegistry.apply_modifier(:topic_query_create_list_topics, topics, options, self)
+   582	
+   583	    options = options.merge(@options)
+   584	
+   585	    apply_pinning = filter != :private_messages
+   586	    apply_pinning &&= %w[activity default].include?(options[:order] || "activity")
+   587	    apply_pinning &&= !options[:unordered] || options[:prioritize_pinned]
+   588	
+   589	    topics = prioritize_pinned_topics(topics, options) if apply_pinning
+   590	
+   591	    topics = topics.to_a
+   629	  def latest_results(options = {})
+   630	    result = default_results(options)
+   631	    result = remove_muted(result, @user, options)
+   632	    result = apply_shared_drafts(result, get_category_id(options[:category]), options)
+   633	
+   634	    # plugins can remove topics here:
+   635	    self.class.results_filter_callbacks.each do |filter_callback|
+   636	      result = filter_callback.call(:latest, result, @user, options)
+   637	    end
+   638	
+   639	    result
+   640	  end
+   641	
+   642	  def unseen_results(options = {})
+   643	    result = default_results(options)
+   644	    result = unseen_filter(result, @user.first_seen_at, @user.whisperer?) if @user
+   645	    result = remove_muted(result, @user, options)
+   646	    result = apply_shared_drafts(result, get_category_id(options[:category]), options)
+   647	
+   648	    # plugins can remove topics here:
+   649	    self.class.results_filter_callbacks.each do |filter_callback|
+   650	      result = filter_callback.call(:latest, result, @user, options)
+   651	    end
+   652	
+   653	    result
+   654	  end
+   655	
+   656	  def unread_results(options = {})
+   754	  def apply_ordering(result, options = {})
+   755	    order_option = options[:order]
+   756	    sort_dir = (options[:ascending] == "true") ? "ASC" : "DESC"
+   757	
+   758	    new_result =
+   759	      DiscoursePluginRegistry.apply_modifier(
+   760	        :topic_query_apply_ordering_result,
+   761	        result,
+   762	        order_option,
+   763	        sort_dir,
+   764	        options,
+   765	        self,
+   766	      )
+   767	    return new_result if !new_result.nil? && new_result != result
+   768	    sort_column = SORTABLE_MAPPING[order_option] || "default"
+   769	
+   770	    # If we are sorting in the default order desc, we should consider including pinned
+   771	    # topics. Otherwise, just use bumped_at.
+   772	    if sort_column == "default"
+   831	    end
+   832	
+   833	    # Start with a list of all topics
+   834	    result = Topic.includes(:category)
+   835	    result = result.includes(:nested_topic) if SiteSetting.nested_replies_enabled
+   836	
+   837	    if @user
+   838	      result =
+   839	        result.joins(
+   840	          "LEFT OUTER JOIN topic_users AS tu ON (topics.id = tu.topic_id AND tu.user_id = #{@user.id.to_i})",
+   841	        ).references("tu")
+   842	    end
+   843	
+   844	    category_id = get_category_id(options[:category])
+   845	    @options[:category_id] = category_id
+   846	    if category_id
+   847	      if ActiveModel::Type::Boolean.new.cast(options[:no_subcategories])
+   848	        result = result.where("topics.category_id = ?", category_id)
+   849	      else
+   850	        result = result.where("topics.category_id IN (?)", Category.subcategory_ids(category_id))
+   851	        if !SiteSetting.show_category_definitions_in_topic_lists
+   852	          result =
+   853	            result.where(
+   854	              "categories.topic_id IS DISTINCT FROM topics.id OR topics.category_id = ?",
+   855	              category_id,
+   856	            )
+   857	        end
+   858	      end
+   859	      result = result.references(:categories)
+   860	
+   861	      if !@options[:order]
+   862	        filter = options[:filter] || options[:f]
+   863	        # category default sort order
+   864	        sort_order, sort_ascending =
+   865	          Category.where(id: category_id).pick(:sort_order, :sort_ascending)
+   866	        if sort_order && (filter.blank? || %w[default latest unseen].include?(filter.to_s))
+   867	          options[:order] = sort_order
+   868	          options[:ascending] = !!sort_ascending ? "true" : "false"
+   869	        else
+   870	          options[:order] = "default"
+   871	          options[:ascending] = "false"
+   872	        end
+   873	      end
+   874	    end
+   875	
+   876	    if SiteSetting.tagging_enabled
+   877	      # Use `preload` here instead since `includes` can end up calling `eager_load` which can unnecessarily lead to
+   878	      # joins on the `topic_tags` and `tags` table leading to a much slower query.
+   879	      result =
+   880	        if SiteSetting.content_localization_enabled
+   881	          result.preload(tags: :localizations)
+   882	        else
+   883	          result.preload(:tags)
+   884	        end
+   885	      result = filter_by_tags(result)
+   886	    end
+   887	
+   888	    result = apply_ordering(result, options) if !options[:skip_ordering]
+   889	
+   890	    all_listable_topics =
+   891	      @guardian.filter_allowed_categories(
+   892	        Topic.unscoped.listable_topics,
+   893	        category_id_column: "categories.id",
+   894	      )
+   895	
+   896	    if options[:include_pms] || options[:include_all_pms]
+   897	      all_pm_topics =
+   898	        if options[:include_all_pms] && @guardian.is_admin?
+   899	          Topic.unscoped.private_messages
+   900	        else
+   901	          Topic.unscoped.private_messages_for_user(@user)
+   902	        end
+   903	      result = result.merge(all_listable_topics.or(all_pm_topics))
+
+--- lib/discourse_plugin_registry.rb ---
+   294	
+   295	  def self.register_modifier(plugin_instance, name, &blk)
+   296	    @modifiers ||= {}
+   297	    modifiers = @modifiers[name] ||= []
+   298	    modifiers << [plugin_instance, blk]
+   299	  end
+   300	
+   301	  def self.unregister_modifier(plugin_instance, name, &blk)
+   302	    raise "unregister_modifier can only be used in tests" if !Rails.env.test?
+   303	
+   304	    modifiers_for_name = @modifiers&.[](name)
+   305	    raise "no #{name} modifiers found" if !modifiers_for_name
+   306	
+   307	    i = modifiers_for_name.find_index { |info| info == [plugin_instance, blk] }
+   308	    raise "no modifier found for that plugin/block combination" if !i
+   309	
+   310	    modifiers_for_name.delete_at(i)
+   311	  end
+   312	
+   313	  def self.apply_modifier(name, arg, *more_args)
+   314	    return arg if !@modifiers
+   315	
+   316	    registered_modifiers = @modifiers[name]
+   317	    return arg if !registered_modifiers
+   318	
+   319	    # iterate as fast as possible to minimize cost (avoiding each)
+   320	    # also erases one stack frame
+   321	    length = registered_modifiers.length
+   322	    index = 0
+   323	    while index < length
+   324	      plugin_instance, block = registered_modifiers[index]
+   325	      arg = block.call(arg, *more_args) if plugin_instance.enabled?
+   326	
+   327	      index += 1
+   328	    end
+   329	
+   330	    arg
+   331	  end
+   332	
+   333	  def self.reset!
+   334	    @@register_names.each { |name| instance_variable_set(:"@#{name}", nil) }
+   335	    clear_modifiers!
+app/services/destroy_task.rb:164:    UserVisit.delete_all
+lib/dashboard_rollup_rebuilder.rb:69:    start_date = UserVisit.minimum(:visited_at)&.to_date
+plugins/chat/plugin.rb:526:  on(:user_seen) do |user|
+plugins/discourse-workflows/lib/discourse_workflows/nodes/user_seen/v1.rb:10:          name: "trigger:user_seen",
+plugins/discourse-workflows/lib/discourse_workflows/nodes/user_seen/v1.rb:17:          event: :user_seen,
+plugins/discourse-workflows/lib/discourse_workflows/nodes/user_seen/v1.rb:23:                control: :user_seen_trigger_options,
+plugins/discourse-rewind/app/services/discourse_rewind/action/reading_time.rb:159:        reading_time = UserVisit.where(user_id: user.id).where(visited_at: date).sum(:time_read)
+app/models/user.rb:1252:    DiscourseEvent.trigger(:user_seen, self, previous_seen_at)
+app/models/concerns/reports/visits.rb:23:        UserVisit.counts_by_day_and_mobile(
+app/models/concerns/reports/visits.rb:64:          UserVisit.where(
+app/models/concerns/reports/mobile_visits.rb:9:      report.total = UserVisit.where(mobile: true).count
+app/models/user_stat.rb:321:        UserVisit.where(user_id: id, visited_at: Time.zone.now.to_date).update_all(update_args)
+app/jobs/scheduled/maintain_user_visit_daily_rollups.rb:21:      return UserVisit.minimum(:visited_at)&.to_date, end_date if initial_aggregation
+app/jobs/scheduled/maintain_user_visit_daily_rollups.rb:25:      latest_visit_date = UserVisit.maximum(:visited_at)
+app/models/user_visit_daily_rollup.rb:12:    rows = UserVisit.count_by_active_users(start_date, end_date)
+plugins/discourse-assign/plugin.rb:199:  TopicList.on_preload do |topics, topic_list|
+plugins/discourse-solved/plugin.rb:83:    register_topic_preloader_associations(solved_topic_answer_preload)
+plugins/discourse-solved/plugin.rb:468:  register_topic_list_preload_user_ids do |topics, user_ids|
+plugins/discourse-topic-voting/plugin.rb:67:  TopicQuery.results_filter_callbacks << ->(_type, result, user, options) do
+plugins/discourse-reactions/plugin.rb:103:  TopicList.on_preload do |topics, topic_list|
+plugins/discourse-assign/lib/discourse_assign/assignment_permissions.rb:77:      def group_ids_from_value(value)
+plugins/boards/plugin.rb:94:  TopicList.on_preload do |topics, topic_list|
+app/services/spam_rule/auto_silence.rb:29:  def user_spam_stats
+app/services/category/evaluate_permissions.rb:17:    def group_ids_are_integers
+lib/plugin/instance.rb:363:  #   register_topic_list_preload_user_ids do |topics, user_ids, topic_list|
+lib/plugin/instance.rb:366:  def register_topic_list_preload_user_ids(&block)
+lib/plugin/instance.rb:367:    TopicList.on_preload_user_ids(enabled: method(:enabled?), &block)
+lib/plugin/instance.rb:1834:  #   register_topic_preloader_associations(:first_post)
+lib/plugin/instance.rb:1835:  #   register_topic_preloader_associations([:first_post, :topic_embeds])
+lib/plugin/instance.rb:1836:  #   register_topic_preloader_associations({ first_post: :uploads })
+lib/plugin/instance.rb:1837:  #   register_topic_preloader_associations({ first_post: :uploads }) do
+lib/plugin/instance.rb:1842:  def register_topic_preloader_associations(fields, &condition)
+lib/topic_query.rb:118:  cattr_accessor :results_filter_callbacks
+lib/topic_query.rb:119:  self.results_filter_callbacks = []
+lib/topic_query.rb:635:    self.class.results_filter_callbacks.each do |filter_callback|
+lib/topic_query.rb:649:    self.class.results_filter_callbacks.each do |filter_callback|
+lib/topic_query.rb:665:    self.class.results_filter_callbacks.each do |filter_callback|
+lib/topic_query.rb:683:    self.class.results_filter_callbacks.each do |filter_callback|
+lib/post_action_type_view.rb:18:  def all_flags
+lib/acl/target.rb:48:    def group_ids_with_any_permission(permissions)
+plugins/discourse-ai/lib/summarization/entry_point.rb:92:        plugin.register_modifier(:topic_query_create_list_topics) do |topics, options|
+app/models/topic_participant_groups_summary.rb:22:  def group_ids

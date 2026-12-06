@@ -1,0 +1,88 @@
+18.7 (Debian 18.7-1.pgdg13+5)
+919:  verbose_auth_token_logging:
+920-    hidden: true
+921-    default: false
+922-  max_suspicious_distance_km:
+923-    hidden: true
+--
+1024:  maximum_session_age:
+1025-    default: 1440
+1026-    min: 1
+1027-    max: 175200
+1028-    area: "login"
+  1120	    last_seen_at.present?
+  1121	  end
+  1122	
+  1123	  def seen_since?(datetime)
+  1124	    seen_before? && last_seen_at >= datetime
+  1125	  end
+  1126	
+  1127	  def create_visit_record!(date, opts = {})
+  1128	    visit =
+  1129	      user_visits.create!(
+  1130	        visited_at: date,
+  1131	        posts_read: opts[:posts_read] || 0,
+  1132	        mobile: opts[:mobile] || false,
+  1133	      )
+  1134	    user_stat.update_column(:days_visited, user_stat.days_visited + 1)
+  1135	    visit
+  1136	  end
+  1137	
+  1138	  def visit_record_for(date)
+  1139	    user_visits.find_by(visited_at: date)
+  1140	  end
+  1141	
+  1142	  def update_visit_record!(date)
+  1143	    create_visit_record!(date) unless visit_record_for(date)
+  1144	  rescue ActiveRecord::RecordNotUnique
+  2438	  end
+  2439	
+  2440	  def update_previous_visit(timestamp)
+  2441	    update_visit_record!(timestamp.to_date)
+  2442	    update_column(:previous_visit_at, last_seen_at) if previous_visit_at_update_required?(timestamp)
+  2443	  end
+  2444	
+  2445	  def change_display_name
+  2446	    Jobs.enqueue(:change_display_name, user_id: id, old_name: name_before_last_save, new_name: name)
+  2447	  end
+  2448	
+  2449	  def trigger_user_created_event
+  2450	    DiscourseEvent.trigger(:user_created, self)
+  2451	    true
+  2452	  end
+  2453	
+  2454	  def trigger_user_destroyed_event
+  2455	    DiscourseEvent.trigger(:user_destroyed, self)
+  2456	    true
+  2457	  end
+  2458	
+  2459	  def set_skip_validate_email
+  2460	    primary_email.skip_validate_email = !should_validate_email_address? if primary_email
+  2461	
+  2462	    true
+  2463	  end
+  2464	
+  2465	  def check_site_contact_username
+app/controllers/users_controller.rb:155:    track_visit_to_user_profile if !params[:skip_track_visit] && (@user != current_user)
+app/controllers/users_controller.rb:2329:  def track_visit_to_user_profile
+app/controllers/topics_controller.rb:221:    track_visit_to_topic
+app/controllers/topics_controller.rb:223:    if should_track_visit_to_topic?
+app/controllers/topics_controller.rb:1511:  def track_visit_to_topic
+app/controllers/topics_controller.rb:1530:    TopicsController.defer_track_visit(topic_id, user_id) if should_track_visit_to_topic?
+app/controllers/topics_controller.rb:1533:  def self.defer_track_visit(topic_id, user_id)
+app/controllers/topics_controller.rb:1535:      TopicUser.track_visit!(topic_id, user_id)
+app/controllers/topics_controller.rb:1561:  def should_track_visit_to_topic?
+app/controllers/topics_controller.rb:1562:    !!((!request.format.json? || params[:track_visit]) && current_user)
+app/controllers/nested_topics_controller.rb:40:  after_action :track_visit, only: %i[show context]
+app/controllers/nested_topics_controller.rb:237:    if should_track_visit?
+app/controllers/nested_topics_controller.rb:249:  def track_visit
+app/controllers/nested_topics_controller.rb:256:    if should_track_visit?
+app/controllers/nested_topics_controller.rb:257:      TopicsController.defer_track_visit(topic_id, user_id)
+app/controllers/nested_topics_controller.rb:287:  def should_track_visit?
+app/controllers/nested_topics_controller.rb:288:    !!((!request.format.json? || params[:track_visit]) && current_user)
+lib/auth/default_current_user_provider.rb:276:          DiscourseEvent.trigger(:user_session_refreshed, user)
+app/models/topic_user.rb:269:    def track_visit!(topic_id, user_id)
+231:  scope :topic_create_allowed,
+242:  scope :post_create_allowed,
+333:        Category.topic_create_allowed(guardian).where(id: category_ids).pluck(:id).to_set
+355:      if guardian.is_admin? || Category.topic_create_allowed(guardian).exists?(id: category.id)

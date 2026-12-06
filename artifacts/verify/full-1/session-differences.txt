@@ -1,0 +1,16 @@
+original_ar_and_rewritten_ar ['discourse', 'discourse', 'discourse_qsql_production', '{pg_catalog,public}', 22141] prepared: False
+qsql_unprepared ['discourse', 'discourse', 'discourse_qsql_production', '{pg_catalog,public}', '22140'] prepared: False
+qsql_prepared ['discourse', 'discourse', 'discourse_qsql_production', '{pg_catalog,public}', '22139'] prepared: True
+Setting: [AR value, unit, source] | [qsql unprepared] | [qsql prepared]
+IntervalStyle: ['iso_8601', None, 'session'] | ['postgres', None, 'default'] | ['postgres', None, 'default']
+TimeZone: ['UTC', None, 'session'] | ['Etc/UTC', None, 'configuration file'] | ['Etc/UTC', None, 'configuration file']
+application_name: ['bin/rails', None, 'client'] | ['bin/rails', None, 'client'] | ['bin/rails', None, 'client']
+client_encoding: ['UTF8', None, 'default'] | ['UTF8', None, 'default'] | ['UTF8', None, 'default']
+client_min_messages: ['warning', None, 'session'] | ['notice', None, 'default'] | ['notice', None, 'default']
+default_transaction_read_only: ['off', None, 'default'] | ['off', None, 'default'] | ['off', None, 'default']
+jit: ['on', None, 'default'] | ['on', None, 'default'] | ['on', None, 'default']
+plan_cache_mode: ['auto', None, 'default'] | ['auto', None, 'default'] | ['auto', None, 'default']
+search_path: ['"$user", public', None, 'default'] | ['"$user", public', None, 'default'] | ['"$user", public', None, 'default']
+standard_conforming_strings: ['on', None, 'session'] | ['on', None, 'default'] | ['on', None, 'default']
+statement_timeout: ['0', 'ms', 'default'] | ['0', 'ms', 'default'] | ['0', 'ms', 'default']
+transaction_isolation: ['read committed', None, 'override'] | ['read committed', None, 'override'] | ['read committed', None, 'override']

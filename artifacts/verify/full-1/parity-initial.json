@@ -1,0 +1,218 @@
+[
+  {
+    "user": "qsql_viewer",
+    "page": "p1",
+    "arm": "original_ar",
+    "bytes": 63567,
+    "sha256": "c24c936bd0c74ce3b48279c35c92cb2c43ee5a863b6a18b5afdd3bb003b121a5",
+    "restricted_topics": 2,
+    "identical_to_ar": true
+  },
+  {
+    "user": "qsql_viewer",
+    "page": "p1",
+    "arm": "rewritten_ar",
+    "bytes": 63567,
+    "sha256": "c24c936bd0c74ce3b48279c35c92cb2c43ee5a863b6a18b5afdd3bb003b121a5",
+    "restricted_topics": 2,
+    "identical_to_ar": true
+  },
+  {
+    "user": "qsql_viewer",
+    "page": "p1",
+    "arm": "qsql_unprepared",
+    "bytes": 63567,
+    "sha256": "c24c936bd0c74ce3b48279c35c92cb2c43ee5a863b6a18b5afdd3bb003b121a5",
+    "restricted_topics": 2,
+    "identical_to_ar": true
+  },
+  {
+    "user": "qsql_viewer",
+    "page": "p1",
+    "arm": "qsql_prepared",
+    "bytes": 63567,
+    "sha256": "c24c936bd0c74ce3b48279c35c92cb2c43ee5a863b6a18b5afdd3bb003b121a5",
+    "restricted_topics": 2,
+    "identical_to_ar": true
+  },
+  {
+    "user": "qsql_viewer",
+    "page": "p2",
+    "arm": "original_ar",
+    "bytes": 64113,
+    "sha256": "fbb05566fba786c09dbed03bc06a0db7905def854cb3ac5b843818121dd92fbe",
+    "restricted_topics": 3,
+    "identical_to_ar": true
+  },
+  {
+    "user": "qsql_viewer",
+    "page": "p2",
+    "arm": "rewritten_ar",
+    "bytes": 64113,
+    "sha256": "fbb05566fba786c09dbed03bc06a0db7905def854cb3ac5b843818121dd92fbe",
+    "restricted_topics": 3,
+    "identical_to_ar": true
+  },
+  {
+    "user": "qsql_viewer",
+    "page": "p2",
+    "arm": "qsql_unprepared",
+    "bytes": 64113,
+    "sha256": "fbb05566fba786c09dbed03bc06a0db7905def854cb3ac5b843818121dd92fbe",
+    "restricted_topics": 3,
+    "identical_to_ar": true
+  },
+  {
+    "user": "qsql_viewer",
+    "page": "p2",
+    "arm": "qsql_prepared",
+    "bytes": 64113,
+    "sha256": "fbb05566fba786c09dbed03bc06a0db7905def854cb3ac5b843818121dd92fbe",
+    "restricted_topics": 3,
+    "identical_to_ar": true
+  },
+  {
+    "user": "qsql_steward",
+    "page": "p1",
+    "arm": "original_ar",
+    "bytes": 61439,
+    "sha256": "2795ca2c23db12c56f5a2e095abf160f3051549f9af90a5cbbdf700e44f3aee3",
+    "restricted_topics": 2,
+    "identical_to_ar": true
+  },
+  {
+    "user": "qsql_steward",
+    "page": "p1",
+    "arm": "rewritten_ar",
+    "bytes": 61439,
+    "sha256": "2795ca2c23db12c56f5a2e095abf160f3051549f9af90a5cbbdf700e44f3aee3",
+    "restricted_topics": 2,
+    "identical_to_ar": true
+  },
+  {
+    "user": "qsql_steward",
+    "page": "p1",
+    "arm": "qsql_unprepared",
+    "bytes": 61439,
+    "sha256": "2795ca2c23db12c56f5a2e095abf160f3051549f9af90a5cbbdf700e44f3aee3",
+    "restricted_topics": 2,
+    "identical_to_ar": true
+  },
+  {
+    "user": "qsql_steward",
+    "page": "p1",
+    "arm": "qsql_prepared",
+    "bytes": 61439,
+    "sha256": "2795ca2c23db12c56f5a2e095abf160f3051549f9af90a5cbbdf700e44f3aee3",
+    "restricted_topics": 2,
+    "identical_to_ar": true
+  },
+  {
+    "user": "qsql_steward",
+    "page": "p2",
+    "arm": "original_ar",
+    "bytes": 63076,
+    "sha256": "b97ca5b7bae583486f6f7ed81b5d8199e35338db0591146083fc6a81315754ad",
+    "restricted_topics": 3,
+    "identical_to_ar": true
+  },
+  {
+    "user": "qsql_steward",
+    "page": "p2",
+    "arm": "rewritten_ar",
+    "bytes": 63076,
+    "sha256": "b97ca5b7bae583486f6f7ed81b5d8199e35338db0591146083fc6a81315754ad",
+    "restricted_topics": 3,
+    "identical_to_ar": true
+  },
+  {
+    "user": "qsql_steward",
+    "page": "p2",
+    "arm": "qsql_unprepared",
+    "bytes": 63076,
+    "sha256": "b97ca5b7bae583486f6f7ed81b5d8199e35338db0591146083fc6a81315754ad",
+    "restricted_topics": 3,
+    "identical_to_ar": true
+  },
+  {
+    "user": "qsql_steward",
+    "page": "p2",
+    "arm": "qsql_prepared",
+    "bytes": 63076,
+    "sha256": "b97ca5b7bae583486f6f7ed81b5d8199e35338db0591146083fc6a81315754ad",
+    "restricted_topics": 3,
+    "identical_to_ar": true
+  },
+  {
+    "user": "qsql_newcomer",
+    "page": "p1",
+    "arm": "original_ar",
+    "bytes": 60060,
+    "sha256": "cd508d23fc0814348607f16239d8354295a4a8c4ce32e3a37bfd6a364ed8459c",
+    "restricted_topics": 0,
+    "identical_to_ar": true
+  },
+  {
+    "user": "qsql_newcomer",
+    "page": "p1",
+    "arm": "rewritten_ar",
+    "bytes": 60060,
+    "sha256": "cd508d23fc0814348607f16239d8354295a4a8c4ce32e3a37bfd6a364ed8459c",
+    "restricted_topics": 0,
+    "identical_to_ar": true
+  },
+  {
+    "user": "qsql_newcomer",
+    "page": "p1",
+    "arm": "qsql_unprepared",
+    "bytes": 60060,
+    "sha256": "cd508d23fc0814348607f16239d8354295a4a8c4ce32e3a37bfd6a364ed8459c",
+    "restricted_topics": 0,
+    "identical_to_ar": true
+  },
+  {
+    "user": "qsql_newcomer",
+    "page": "p1",
+    "arm": "qsql_prepared",
+    "bytes": 60060,
+    "sha256": "cd508d23fc0814348607f16239d8354295a4a8c4ce32e3a37bfd6a364ed8459c",
+    "restricted_topics": 0,
+    "identical_to_ar": true
+  },
+  {
+    "user": "qsql_newcomer",
+    "page": "p2",
+    "arm": "original_ar",
+    "bytes": 60528,
+    "sha256": "730bf375482d2a87b4a7d213aabb06a9031bdf0a659ff0a95d65ec35fe414485",
+    "restricted_topics": 0,
+    "identical_to_ar": true
+  },
+  {
+    "user": "qsql_newcomer",
+    "page": "p2",
+    "arm": "rewritten_ar",
+    "bytes": 60528,
+    "sha256": "730bf375482d2a87b4a7d213aabb06a9031bdf0a659ff0a95d65ec35fe414485",
+    "restricted_topics": 0,
+    "identical_to_ar": true
+  },
+  {
+    "user": "qsql_newcomer",
+    "page": "p2",
+    "arm": "qsql_unprepared",
+    "bytes": 60528,
+    "sha256": "730bf375482d2a87b4a7d213aabb06a9031bdf0a659ff0a95d65ec35fe414485",
+    "restricted_topics": 0,
+    "identical_to_ar": true
+  },
+  {
+    "user": "qsql_newcomer",
+    "page": "p2",
+    "arm": "qsql_prepared",
+    "bytes": 60528,
+    "sha256": "730bf375482d2a87b4a7d213aabb06a9031bdf0a659ff0a95d65ec35fe414485",
+    "restricted_topics": 0,
+    "identical_to_ar": true
+  }
+]

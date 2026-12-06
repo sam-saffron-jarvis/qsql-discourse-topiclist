@@ -1,0 +1,266 @@
+
+--- app/models/category.rb ---
+   225	          end
+   226	        end
+   227	
+   228	  TOPIC_CREATION_PERMISSIONS = [:full]
+   229	  POST_CREATION_PERMISSIONS = %i[create_post full]
+   230	
+   231	  scope :topic_create_allowed,
+   232	        ->(guardian) do
+   233	          scoped = scoped_to_permissions(guardian, TOPIC_CREATION_PERMISSIONS)
+   234	
+   235	          if !SiteSetting.allow_uncategorized_topics && !guardian.is_staff?
+   236	            scoped = scoped.where.not(id: SiteSetting.uncategorized_category_id)
+   237	          end
+   238	
+   239	          scoped
+   240	        end
+   241	
+   242	  scope :post_create_allowed,
+   243	        ->(guardian) { scoped_to_permissions(guardian, POST_CREATION_PERMISSIONS) }
+   244	
+   245	  scope :with_ancestors, ->(id) { where(<<~SQL, id) }
+   246	        id IN (
+   247	          WITH RECURSIVE ancestors(category_id) AS (
+   248	            SELECT ?
+   249	            UNION
+   250	            SELECT parent_category_id
+   251	            FROM categories, ancestors
+   252	            WHERE id = ancestors.category_id
+   253	          )
+   254	          SELECT category_id FROM ancestors
+   255	        )
+   256	      SQL
+   257	
+   258	  scope :with_parents, ->(ids) { where(<<~SQL, ids: ids) }
+   259	    id IN (:ids)
+   260	    OR
+   261	    id IN (SELECT DISTINCT parent_category_id FROM categories WHERE id IN (:ids))
+app/services/tags/search.rb:105:  def visible_tags(guardian)
+lib/topic_view.rb:982:  def visible_tags
+lib/discourse_tagging.rb:742:  def self.visible_tags(guardian)
+lib/search.rb:973:  def visible_tags
+app/serializers/invite_serializer.rb:23:  has_many :groups, embed: :object, serializer: BasicGroupSerializer
+app/serializers/admin_detailed_user_serializer.rb:48:  has_many :groups, embed: :object, serializer: BasicGroupSerializer
+app/serializers/admin_web_hook_serializer.rb:15:  has_many :groups, serializer: BasicGroupSerializer, embed: :ids, include: false
+app/serializers/grouped_search_result_serializer.rb:8:  has_many :groups, serializer: BasicGroupSerializer
+app/serializers/user_serializer.rb:30:  has_many :groups, embed: :object, serializer: BasicGroupSerializer
+plugins/discourse-adplugin/app/serializers/ad_plugin/house_ad_serializer.rb:14:    has_many :groups, serializer: ::BasicGroupSerializer, embed: :objects
+app/models/associated_group.rb:6:  has_many :groups, through: :group_associated_groups
+app/models/topic.rb:2316:  def visible_tags(guardian)
+app/models/user.rb:130:  has_many :groups, through: :group_users
+plugins/discourse-data-explorer/app/resources/discourse_data_explorer/query_resource.rb:30:    has_many :groups
+plugins/discourse-data-explorer/app/models/discourse_data_explorer/query.rb:24:    has_many :groups, through: :query_groups
+app/models/invite.rb:28:  has_many :groups, through: :invited_groups
+app/models/category.rb:53:  has_many :groups, through: :category_groups
+plugins/discourse-policy/app/models/post_policy.rb:7:  has_many :groups, through: :post_policy_groups
+
+--- plugins/discourse-topic-voting/plugin.rb ---
+    60	
+    61	  add_to_serializer(:topic_view, :can_vote) { object.topic.can_vote? }
+    62	  add_to_serializer(:topic_view, :vote_count) { object.topic.vote_count }
+    63	  add_to_serializer(:topic_view, :user_voted) do
+    64	    scope.user ? object.topic.user_voted?(scope.user) : false
+    65	  end
+    66	
+    67	  TopicQuery.results_filter_callbacks << ->(_type, result, user, options) do
+    68	    return result unless SiteSetting.topic_voting_enabled
+    69	
+    70	    result = result.preload(:topic_vote_count)
+    71	
+    72	    if user
+    73	      result =
+    74	        result.select(
+    75	          "topics.*, COALESCE((SELECT 1 FROM topic_voting_votes WHERE user_id = #{user.id} AND topic_id = topics.id), 0) AS current_user_voted",
+    76	        )
+    77	
+    78	      if options[:state] == "my_votes"
+    79	        result =
+    80	          result.joins(
+    81	            "INNER JOIN topic_voting_votes ON topic_voting_votes.topic_id = topics.id AND topic_voting_votes.user_id = #{user.id} AND topic_voting_votes.archive = FALSE",
+    82	          )
+    83	      end
+    84	    end
+    85	
+    86	    if options[:order] == "votes"
+    87	      sort_dir = (options[:ascending] == "true") ? "ASC" : "DESC"
+    88	      result =
+    89	        result.joins(
+    90	          "LEFT JOIN topic_voting_topic_vote_count ON topic_voting_topic_vote_count.topic_id = topics.id",
+    91	        ).reorder(
+    92	          "COALESCE(topic_voting_topic_vote_count.votes_count,'0')::integer #{sort_dir}, topics.bumped_at DESC",
+    93	        )
+    94	    end
+
+--- plugins/discourse-ai/lib/summarization/entry_point.rb ---
+    86	            outdated: ai_summary_record.outdated,
+    87	            created_at: ai_summary_record.created_at,
+    88	            updated_at: ai_summary_record.updated_at,
+    89	          }
+    90	        end
+    91	
+    92	        plugin.register_modifier(:topic_query_create_list_topics) do |topics, options|
+    93	          unless SiteSetting.ai_summarization_enabled && SiteSetting.ai_summary_gists_enabled
+    94	            next topics
+    95	          end
+    96	
+    97	          if topics.respond_to?(:includes)
+    98	            # For ActiveRecord relations, use includes to preload gists
+    99	            topics.includes(:ai_gist_summaries)
+   100	          elsif topics.is_a?(Array) && topics.present?
+   101	            # For Arrays (like suggested topics), preload associations manually
+   102	            ActiveRecord::Associations::Preloader.new(
+   103	              records: topics,
+   104	              associations: :ai_gist_summaries,
+   105	            ).call
+   106	            topics
+   107	          else
+   108	            topics
+
+--- plugins/discourse-reactions/plugin.rb ---
+   100	    topic_view.set_preloaded_post_data(:reaction_users_count, preloaded[:reaction_users_count])
+   101	  end
+   102	
+   103	  TopicList.on_preload do |topics, topic_list|
+   104	    next unless SiteSetting.discourse_reactions_enabled
+   105	    next if topics.blank?
+   106	
+   107	    should_preload =
+   108	      if topic_list.filter == :suggested
+   109	        DiscoursePluginRegistry.apply_modifier(
+   110	          :include_discourse_reactions_data_on_suggested_topics,
+   111	          false,
+   112	          topic_list.current_user,
+   113	        )
+   114	      else
+   115	        DiscoursePluginRegistry.apply_modifier(
+   116	          :include_discourse_reactions_data_on_topic_list,
+   117	          false,
+   118	          topic_list.current_user,
+   119	        )
+   120	      end
+   121	
+   122	    next unless should_preload
+   123	
+   124	    posts = topics.filter_map { |topic| topic.first_post if topic.association(:first_post).loaded? }
+   125	    DiscourseReactions::ReactionsSerializerHelpers.preload_post_reactions(
+
+--- plugins/boards/plugin.rb ---
+    87	
+    88	    { can_see_any_boards: Boards::Board.open.with_any_acl_permissions(guardian, %w[view]).exists? }
+    89	  end
+    90	
+    91	  add_to_class(:topic, :board_cards_map) { @board_cards_map }
+    92	  add_to_class(:topic, :board_cards_map=) { |cards| @board_cards_map = cards }
+    93	
+    94	  TopicList.on_preload do |topics, topic_list|
+    95	    next unless SiteSetting.boards_enabled
+    96	
+    97	    guardian = topic_list.current_user.present? ? topic_list.current_user.guardian : Guardian.new
+    98	
+    99	    result = Boards::TopicBoardMemberships.call(guardian:, options: { topics: })
+   100	    cards_map = result[:cards_map]
+   101	    topics.each { |topic| topic.board_cards_map = cards_map.fetch(topic.id, {}) }
+   102	  end
+   103	
+   104	  add_to_serializer(
+   105	    :topic_list_item,
+   106	    :board_memberships,
+   107	    include_condition: -> { SiteSetting.boards_enabled && board_memberships.present? },
+   108	  ) do
+   109	    @board_memberships ||=
+   110	      begin
+   111	        cards_map = object.board_cards_map
+   112	        if cards_map.nil?
+   113	          result =
+   114	            Boards::TopicBoardMemberships.call(guardian: scope, options: { topics: [object] })
+
+--- plugins/discourse-assign/plugin.rb ---
+   195	      topic_view.instance_variable_set(:@posts, topic_view.posts.includes(:assignment))
+   196	    end
+   197	  end
+   198	
+   199	  TopicList.on_preload do |topics, topic_list|
+   200	    next unless SiteSetting.assign_enabled?
+   201	
+   202	    can_assign = topic_list.current_user&.can_assign?
+   203	    allowed_access = SiteSetting.assigns_public || can_assign
+   204	
+   205	    next if !allowed_access || topics.empty?
+   206	
+   207	    assignments =
+   208	      Assignment.strict_loading.active.where(topic: topics).includes(:target, :assigned_to)
+   209	    assignments_map = assignments.group_by(&:topic_id)
+   210	
+   211	    user_ids = assignments.filter(&:assigned_to_user?).map(&:assigned_to_id)
+   212	    users_map = User.where(id: user_ids).select(UserLookup.lookup_columns).index_by(&:id)
+   213	
+   214	    group_ids = assignments.filter(&:assigned_to_group?).map(&:assigned_to_id)
+   215	    groups_map = Group.where(id: group_ids).index_by(&:id)
+   216	
+   217	    topics.each do |topic|
+   218	      if assignments = assignments_map[topic.id]
+   219	        topic_assignments, post_assignments = assignments.partition { it.target_type == "Topic" }
+   220	
+   221	        direct_assignment = topic_assignments.find { it.target_id == topic.id }
+   222	
+   223	        indirectly_assigned_to = {}
+   224	
+   225	        post_assignments.each do |assignment|
+   226	          next unless assignment.target
+   227	
+   228	          if assignment.assigned_to_user?
+   229	            indirectly_assigned_to[assignment.target_id] = {
+   230	              assigned_to: users_map[assignment.assigned_to_id],
+   231	              post_number: assignment.target.post_number,
+   232	            }
+   233	          elsif assignment.assigned_to_group?
+
+--- plugins/discourse-solved/plugin.rb ---
+    75	      ::ListableTopicSerializer,
+    76	    ].each { |klass| klass.include(DiscourseSolved::TopicAnswerMixin) }
+    77	  end
+    78	
+    79	  solved_topic_answer_preload = { solved: :topic_answers }
+    80	
+    81	  if SiteSetting.solved_enabled
+    82	    register_category_list_topics_preloader_associations(solved_topic_answer_preload)
+    83	    register_topic_preloader_associations(solved_topic_answer_preload)
+    84	    Search.custom_topic_eager_load { [solved_topic_answer_preload] }
+    85	  end
+    86	
+    87	  TopicView.on_preload do |topic_view|
+   466	  end
+   467	
+   468	  register_topic_list_preload_user_ids do |topics, user_ids|
+   469	    # [{ topic_id => answer_user_id }, ... ]
+   470	    topics_with_answer_users =
+   471	      DiscourseSolved::SolvedTopic
+   472	        .joins(topic_answers: :post)
+   473	        .where(topic_id: topics.map(&:id))
+   474	        .distinct
+   475	        .pluck("discourse_solved_solved_topics.topic_id", "posts.user_id")
+   476	        .each_with_object({}) { |(topic_id, user_id), h| (h[topic_id] ||= []) << user_id }
+   477	
+   478	    topics.each do |topic|
+   479	      topic.accepted_answer_user_ids = topics_with_answer_users[topic.id] || []
+   480	    end
+   481	
+   482	    user_ids.concat(topics_with_answer_users.values.flatten.uniq)
+   483	  end
+   484	
+   485	  DiscourseSolved::RegisterFilters.register(self)
+   486	
+plugins/discourse-events/plugin.rb:521:  add_preloaded_topic_list_custom_field DiscourseEvents::Events::TOPIC_POST_EVENT_STARTS_AT
+plugins/discourse-events/plugin.rb:555:  add_preloaded_topic_list_custom_field DiscourseEvents::Events::TOPIC_POST_EVENT_ENDS_AT
+plugins/discourse-events/plugin.rb:587:  add_preloaded_topic_list_custom_field DiscourseEvents::Events::TOPIC_POST_EVENT_ALL_DAY
+/home/discourse/.bundle/gems/ruby/4.0.0/gems/activerecord-8.1.4.1/lib/active_record/connection_adapters/abstract/database_statements.rb:72:      def select_all(arel, name = nil, binds = [], preparable: nil, async: false, allow_retry: false)
+/home/discourse/.bundle/gems/ruby/4.0.0/gems/activerecord-8.1.4.1/lib/active_record/connection_adapters/abstract/database_statements.rb:554:      def internal_exec_query(...) # :nodoc:
+/home/discourse/.bundle/gems/ruby/4.0.0/gems/activerecord-8.1.4.1/lib/active_record/connection_adapters/abstract/database_statements.rb:590:        def perform_query(raw_connection, sql, binds, type_casted_binds, prepare:, notification_payload:, batch:)
+/home/discourse/.bundle/gems/ruby/4.0.0/gems/activerecord-8.1.4.1/lib/active_record/connection_adapters/abstract/database_statements.rb:598:        def cast_result(raw_result)
+/home/discourse/.bundle/gems/ruby/4.0.0/gems/activerecord-8.1.4.1/lib/active_record/connection_adapters/abstract/query_cache.rb:263:      def select_all(arel, name = nil, binds = [], preparable: nil, async: false, allow_retry: false) # :nodoc:
+/home/discourse/.bundle/gems/ruby/4.0.0/gems/activerecord-8.1.4.1/lib/active_record/connection_adapters/abstract/query_cache.rb:305:        def cache_sql(sql, name, binds)
+/home/discourse/.bundle/gems/ruby/4.0.0/gems/activerecord-8.1.4.1/lib/active_record/connection_adapters/postgresql/database_statements.rb:127:          def perform_query(raw_connection, sql, binds, type_casted_binds, prepare:, notification_payload:, batch: false)
+/home/discourse/.bundle/gems/ruby/4.0.0/gems/activerecord-8.1.4.1/lib/active_record/connection_adapters/postgresql/database_statements.rb:164:          def cast_result(result)
+/home/discourse/.bundle/gems/ruby/4.0.0/gems/activerecord-8.1.4.1/lib/active_record/connection_adapters/postgresql_adapter.rb:977:        def configure_connection

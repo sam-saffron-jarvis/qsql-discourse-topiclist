@@ -1,0 +1,659 @@
+diff --git a/lib/post_action_type_view.rb b/lib/post_action_type_view.rb
+index e7cd0cfd76d8648bb583c394eff4b7d25280ba6c..b2934ff637eed238f097735f63c70b6efad10a8d 100644
+--- a/lib/post_action_type_view.rb
++++ b/lib/post_action_type_view.rb
+@@ -15,16 +15,22 @@ class PostActionTypeView
+     score_type
+   ]
+ 
++  def initialize(db: nil)
++    @db = db
++  end
++
+   def all_flags
+     @all_flags ||=
+       Discourse
+         .cache
+         .fetch(PostActionType::POST_ACTION_TYPE_ALL_FLAGS_KEY) do
+-          Flag
+-            .unscoped
+-            .order(:position)
+-            .pluck(ATTRIBUTE_NAMES)
+-            .map { |attributes| ATTRIBUTE_NAMES.zip(attributes).to_h }
++          rows =
++            if @db
++              PostActionTypeViewQueries::AllFlags.call(@db)
++            else
++              Flag.unscoped.order(:position).pluck(ATTRIBUTE_NAMES)
++            end
++          rows.map { |attributes| ATTRIBUTE_NAMES.zip(attributes).to_h }
+         end
+   end
+ 
+diff --git a/lib/post_action_type_view_queries.rb b/lib/post_action_type_view_queries.rb
+new file mode 100644
+index 0000000000000000000000000000000000000000..1dcfec61778d036684b673c0d21186d6eca21da3
+--- /dev/null
++++ b/lib/post_action_type_view_queries.rb
+@@ -0,0 +1,13 @@
++# frozen_string_literal: true
++
++require "qsql"
++
++module PostActionTypeViewQueries
++  extend Qsql::Queries
++
++  AllFlags = tuples <<~SQL
++    SELECT id, name, name_key, description, notify_type, auto_action_type, require_message,
++           applies_to, position, enabled, score_type
++    FROM flags ORDER BY position
++  SQL
++end
+diff --git a/plugins/discourse-assign/lib/discourse_assign/assignment_permissions.rb b/plugins/discourse-assign/lib/discourse_assign/assignment_permissions.rb
+index cc9e0975bbba1eaa6a3ae39d8fbd27d6e9c8912b..952d25c3f14ea189c339186e1063756b312628a5 100644
+--- a/plugins/discourse-assign/lib/discourse_assign/assignment_permissions.rb
++++ b/plugins/discourse-assign/lib/discourse_assign/assignment_permissions.rb
+@@ -47,6 +47,28 @@ module DiscourseAssign
+         SiteSetting.assign_allowed_on_groups_map
+       end
+ 
++      def can_assign_globally?(user)
++        return false if user.blank?
++        return true if user.admin?
++
++        allowed_group_ids = global_group_ids
++        allowed_group_ids.present? && (allowed_group_ids & yield).present?
++      end
++
++      def scoped_category_ids_for_topic_list(page)
++        group_ids = page.viewer.belonging_to_group_ids
++        return [] if group_ids.empty?
++
++        category_ids = page.topics.filter_map(&:category_id).uniq
++        return [] if category_ids.empty?
++
++        TopicListQueries::CategoryAssignGroups
++          .call(page.db, name: CATEGORY_ADDITIONAL_ASSIGN_ALLOWED_GROUPS, category_ids:)
++          .filter_map do |category_id, value|
++            category_id if (group_ids_from_value(value) & group_ids).present?
++          end
++      end
++
+       def all_scoped_group_ids
+         CategoryCustomField
+           .where(name: CATEGORY_ADDITIONAL_ASSIGN_ALLOWED_GROUPS)
+diff --git a/plugins/discourse-assign/lib/discourse_assign/guardian_extensions.rb b/plugins/discourse-assign/lib/discourse_assign/guardian_extensions.rb
+index ed6d3ee09af834b78613788c50411f0b490d0f44..d3d6cbb788136a3bd6768ae7beb23e842cb5e865 100644
+--- a/plugins/discourse-assign/lib/discourse_assign/guardian_extensions.rb
++++ b/plugins/discourse-assign/lib/discourse_assign/guardian_extensions.rb
+@@ -10,14 +10,8 @@ module DiscourseAssign
+     end
+ 
+     def can_assign_globally?
+-      return false if user.blank?
+       @can_assign_globally ||=
+-        if user.admin?
+-          true
+-        else
+-          allowed_group_ids = DiscourseAssign::AssignmentPermissions.global_group_ids
+-          allowed_group_ids.present? && (allowed_group_ids & user.group_ids).present?
+-        end
++        DiscourseAssign::AssignmentPermissions.can_assign_globally?(user) { user.group_ids }
+     end
+ 
+     private
+diff --git a/plugins/discourse-assign/lib/discourse_assign/helpers.rb b/plugins/discourse-assign/lib/discourse_assign/helpers.rb
+index adb9f37329163055c3146dae5c2ce970c739b43f..c043d64bb49222ceb9cf1677b41e253763001a71 100644
+--- a/plugins/discourse-assign/lib/discourse_assign/helpers.rb
++++ b/plugins/discourse-assign/lib/discourse_assign/helpers.rb
+@@ -53,5 +53,110 @@ module DiscourseAssign
+         end
+         .to_h
+     end
++
++    module TopicList
++      EMPTY_FIELDS = {}.freeze
++      Attachment = Struct.new(:can_assign, :assignments)
++
++      def self.load(page)
++        return EMPTY_FIELDS unless SiteSetting.assign_enabled? && page.ids.present?
++
++        viewer = page.viewer
++        globally_allowed =
++          AssignmentPermissions.can_assign_globally?(viewer) { viewer.belonging_to_group_ids }
++        scoped_categories =
++          AssignmentPermissions.scoped_category_ids_for_topic_list(page) if viewer &&
++          !globally_allowed
++
++        assignable_ids =
++          if globally_allowed
++            page.ids
++          elsif scoped_categories.present?
++            page.topics.filter_map do |topic|
++              topic.id if scoped_categories.include?(topic.category_id)
++            end
++          else
++            []
++          end
++        assignable_ids = assignable_ids.to_set
++
++        visible_ids = SiteSetting.assigns_public ? page.ids : assignable_ids.to_a
++        assignments =
++          if visible_ids.present?
++            TopicListQueries::Assignments.call(page.db, topic_ids: visible_ids).group_by(&:topic_id)
++          else
++            EMPTY_FIELDS
++          end
++
++        page.ids.to_h { |id| [id, Attachment.new(assignable_ids.include?(id), assignments[id])] }
++      end
++
++      def self.fields(page, topic, attachment)
++        return EMPTY_FIELDS unless attachment
++
++        fields = {}
++        fields[:can_assign] = attachment.can_assign if page.viewer
++        return fields unless attachment.assignments
++
++        direct =
++          attachment.assignments.find do |row|
++            row.target_type == "Topic" && row.target_id == topic.id
++          end
++        indirect = {}
++        attachment.assignments.each do |row|
++          next unless row.target_type == "Post" && row.post_number && row.assignee_exists
++
++          assignee =
++            if row.assigned_to_type == "User"
++              user_attributes(row)
++            else
++              Helpers.build_assigned_to_group(row, topic)
++            end
++          # The legacy list preload includes neither notes nor per-post statuses.
++          indirect[row.target_id] = {
++            assigned_to: assignee,
++            post_number: row.post_number,
++            assignment_note: nil,
++            assignment_status: nil,
++          }
++        end
++        fields[:indirectly_assigned_to] = indirect if indirect.present?
++
++        if direct&.assignee_exists
++          if direct.assigned_to_type == "User"
++            fields[:assigned_to_user] = user_attributes(direct, direct: true)
++          elsif direct.assigned_to_type == "Group"
++            fields[:assigned_to_group] = { id: direct.assigned_to_id, name: direct.name }
++          end
++        end
++        if SiteSetting.enable_assign_status && direct&.status.present?
++          fields[:assignment_status] = direct.status
++        end
++
++        fields
++      end
++
++      def self.user_attributes(row, direct: false)
++        avatar =
++          if row.assigned_to_id == Discourse::SYSTEM_USER_ID && SiteSetting.logo_small &&
++               SiteSetting.use_site_small_logo_as_system_avatar
++            Discourse.store.cdn_url(SiteSetting.logo_small.url)
++          else
++            User.avatar_template(row.username, row.uploaded_avatar_id)
++          end
++
++        # BasicUserSerializer and the indirect-assignee helper use different key orders.
++        if direct
++          fields = { id: row.assigned_to_id, username: row.username }
++          fields[:name] = row.name if SiteSetting.enable_names?
++          fields[:avatar_template] = avatar
++        else
++          fields = { username: row.username, avatar_template: avatar }
++          fields[:name] = row.name if SiteSetting.enable_names?
++        end
++        fields
++      end
++      private_class_method :user_attributes
++    end
+   end
+ end
+diff --git a/plugins/discourse-assign/lib/discourse_assign/topic_list_queries.rb b/plugins/discourse-assign/lib/discourse_assign/topic_list_queries.rb
+new file mode 100644
+index 0000000000000000000000000000000000000000..01e25b382c55f28139b5712d58f1d9a8448a558c
+--- /dev/null
++++ b/plugins/discourse-assign/lib/discourse_assign/topic_list_queries.rb
+@@ -0,0 +1,29 @@
++# frozen_string_literal: true
++
++require "qsql"
++
++module DiscourseAssign
++  module TopicListQueries
++    extend Qsql::Queries
++
++    CategoryAssignGroups = tuples <<~SQL
++      SELECT DISTINCT ON (category_id) category_id, value
++      FROM category_custom_fields
++      WHERE name = :name AND category_id = ANY(:category_ids)
++      ORDER BY category_id, id
++    SQL
++
++    Assignments = many <<~SQL
++      SELECT a.topic_id, a.target_id, a.target_type, a.assigned_to_id, a.assigned_to_type,
++             a.status, p.post_number, (u.id IS NOT NULL OR g.id IS NOT NULL) AS assignee_exists,
++             COALESCE(u.name, g.name) AS name, u.username, u.uploaded_avatar_id,
++             g.flair_bg_color, g.flair_color, g.flair_icon, g.flair_upload_id
++      FROM assignments a
++      LEFT JOIN posts p ON a.target_type = 'Post' AND p.id = a.target_id AND p.deleted_at IS NULL
++      LEFT JOIN users u ON a.assigned_to_type = 'User' AND u.id = a.assigned_to_id
++      LEFT JOIN groups g ON a.assigned_to_type = 'Group' AND g.id = a.assigned_to_id
++      WHERE a.active AND a.topic_id = ANY(:topic_ids)
++      ORDER BY a.id
++    SQL
++  end
++end
+diff --git a/plugins/discourse-assign/plugin.rb b/plugins/discourse-assign/plugin.rb
+index a251c2b5e5f8638a2ddac01d58252c93134f3196..d8988f1d2e9450c5516351b945c636886da9bedc 100644
+--- a/plugins/discourse-assign/plugin.rb
++++ b/plugins/discourse-assign/plugin.rb
+@@ -37,6 +37,22 @@ after_initialize do
+       ]
+     end
+   end
++  if defined?(Qsql)
++    require_relative "lib/discourse_assign/topic_list_queries"
++
++    TopicListData.register(
++      :assign,
++      loader: DiscourseAssign::Helpers::TopicList,
++      fields: %i[
++        can_assign
++        indirectly_assigned_to
++        assigned_to_user
++        assigned_to_group
++        assignment_status
++      ],
++    )
++  end
++
+   UserUpdater::OPTION_ATTR.push(:notification_level_when_assigned)
+ 
+   reloadable_patch do |plugin|
+diff --git a/plugins/discourse-reactions/lib/discourse_reactions/reactions_serializer_helpers.rb b/plugins/discourse-reactions/lib/discourse_reactions/reactions_serializer_helpers.rb
+index f001c6d25d1b34b10ff864de50c0f03a9da9ec30..393b1f4ec7c4e2650c51e818e72cb62fc82e7f6c 100644
+--- a/plugins/discourse-reactions/lib/discourse_reactions/reactions_serializer_helpers.rb
++++ b/plugins/discourse-reactions/lib/discourse_reactions/reactions_serializer_helpers.rb
+@@ -85,21 +85,11 @@ module DiscourseReactions::ReactionsSerializerHelpers
+             { id: reaction.reaction_value, type: reaction.reaction_type.to_sym, count: count }
+           end
+ 
+-      likes = likes_map[post.id] || 0
+-
+-      if likes > 0
+-        reaction_likes, reactions =
+-          reactions.partition { |reaction| reaction[:id] == main_reaction }
+-        reactions << {
+-          id: main_reaction,
+-          type: :emoji,
+-          count: likes + reaction_likes.sum { |reaction| reaction[:count] },
+-        }
+-      end
+-
+-      precomputed_reactions_map[post.id] = reactions.sort_by do |reaction|
+-        [-reaction[:count].to_i, reaction[:id]]
+-      end
++      precomputed_reactions_map[post.id] = merge_main_reaction(
++        reactions,
++        likes_map[post.id].to_i,
++        main_reaction,
++      )
+       post.precomputed_reactions = precomputed_reactions_map[post.id]
+     end
+ 
+@@ -176,19 +166,20 @@ module DiscourseReactions::ReactionsSerializerHelpers
+ 
+     likes = likes_query.count
+ 
+-    return reactions.sort_by { |reaction| [-reaction[:count].to_i, reaction[:id]] } if likes.zero?
+-
+-    # Reactions using main_reaction_id normally only have a `PostAction` record.
+-    # If main_reaction_id was changed, historical `ReactionUser` rows can also
+-    # exist, so fold them into the like count instead of rendering them separately.
+-    reaction_likes, reactions =
+-      reactions.partition { |r| r[:id] == DiscourseReactions::Reaction.main_reaction_id }
++    merge_main_reaction(reactions, likes, DiscourseReactions::Reaction.main_reaction_id)
++  end
+ 
+-    reactions << {
+-      id: DiscourseReactions::Reaction.main_reaction_id,
+-      type: :emoji,
+-      count: likes + reaction_likes.sum { |r| r[:count] },
+-    }
++  def self.merge_main_reaction(reactions, likes, main_reaction)
++    # A historical ReactionUser for the current main emoji and ordinary likes
++    # share a single counter in the UI.
++    if likes > 0
++      reaction_likes, reactions = reactions.partition { |reaction| reaction[:id] == main_reaction }
++      reactions << {
++        id: main_reaction,
++        type: :emoji,
++        count: likes + reaction_likes.sum { |reaction| reaction[:count] },
++      }
++    end
+ 
+     reactions.sort_by { |reaction| [-reaction[:count].to_i, reaction[:id]] }
+   end
+@@ -313,4 +304,201 @@ module DiscourseReactions::ReactionsSerializerHelpers
+       },
+     }
+   end
++
++  module TopicList
++    EMPTY_FIELDS = {}.freeze
++    NO_FIRST_POST = Object.new.freeze
++
++    def self.load(page)
++      return EMPTY_FIELDS if !SiteSetting.discourse_reactions_enabled || page.first_posts.empty?
++      unless DiscoursePluginRegistry.apply_modifier(
++               :include_discourse_reactions_data_on_topic_list,
++               false,
++               page.viewer,
++             )
++        return EMPTY_FIELDS
++      end
++
++      posts = page.first_posts.values.compact
++      return page.first_posts.transform_values { NO_FIRST_POST } if posts.empty?
++
++      post_ids = posts.map(&:id)
++      viewer = page.viewer
++      viewer_id = viewer&.id
++      ignored_user_ids =
++        if viewer
++          DiscourseReactions::TopicListQueries::IgnoredUserIds.call(page.db, viewer_id:)
++        else
++          []
++        end
++      anonymous_mode = viewer&.anonymous?
++      main_reaction = DiscourseReactions::Reaction.main_reaction_id
++      like_type = PostActionType::LIKE_POST_ACTION_ID
++      types = PostActionTypeView.new(db: page.db).types if viewer
++      toggle_type = types ? types[:like] : like_type
++
++      summaries =
++        DiscourseReactions::TopicListQueries::PostReactionSummary.call(
++          page.db,
++          post_ids:,
++          viewer_id:,
++          like_type:,
++          toggle_type:,
++          ignored_user_ids:,
++          main_reaction:,
++          excluded: DiscourseReactions::Reaction.reactions_excluded_from_like,
++        ).index_by(&:post_id)
++      reactions =
++        DiscourseReactions::TopicListQueries::PostReactions.call(
++          page.db,
++          post_ids:,
++          viewer_id:,
++          ignored_user_ids:,
++        )
++      valid_emoji = known_emoji_values(page.db, reactions.map(&:reaction_value).uniq)
++      emoji_reactions = reactions.select { |row| valid_emoji.include?(row.reaction_value) }
++      reactions_by_post = emoji_reactions.group_by(&:post_id)
++      counting_as_like = DiscourseReactions::Reaction.reactions_counting_as_like
++
++      page.first_posts.transform_values do |post|
++        next NO_FIRST_POST unless post
++
++        {
++          post:,
++          summary: summaries.fetch(post.id),
++          reactions: reactions_by_post.fetch(post.id, []),
++          main_reaction:,
++          counting_as_like:,
++          anonymous_mode:,
++          types:,
++        }
++      end
++    end
++
++    def self.fields(page, topic, attachment)
++      return EMPTY_FIELDS unless attachment
++      return { op_reactions_data: nil } if attachment.equal?(NO_FIRST_POST)
++
++      post = attachment.fetch(:post)
++      summary = attachment.fetch(:summary)
++      rows = attachment.fetch(:reactions)
++      main_reaction = attachment.fetch(:main_reaction)
++      viewer = page.viewer
++      types = attachment.fetch(:types)
++      anonymous_mode = attachment.fetch(:anonymous_mode)
++      like_type = PostActionType::LIKE_POST_ACTION_ID
++      viewer_rows = rows.select(&:viewer_reacted_at)
++      reactions =
++        rows.filter_map do |row|
++          next unless row.reaction_users_count.to_i > 0 && row.visible_count.to_i > 0
++
++          { id: row.reaction_value, type: :emoji, count: row.visible_count }
++        end
++
++      current = nil
++      used_main_reaction = false
++      if viewer && !anonymous_mode
++        if (reaction = viewer_rows.find(&:reaction_users_count))
++          current = {
++            id: reaction.reaction_value,
++            type: :emoji,
++            can_undo:
++              reaction.viewer_reacted_at > SiteSetting.post_undo_action_window_mins.minutes.ago,
++          }
++        elsif summary.viewer_liked_at
++          current = {
++            id: main_reaction,
++            type: :emoji,
++            can_undo:
++              can_delete_like?(anonymous_mode, topic, types, like_type, summary.viewer_liked_at),
++          }
++        end
++
++        used_main_reaction =
++          !!summary.viewer_liked_at &&
++            viewer_rows.none? do |reaction|
++              if SiteSetting.discourse_reactions_allow_any_emoji
++                reaction.reaction_value != main_reaction
++              else
++                attachment.fetch(:counting_as_like).include?(reaction.reaction_value)
++              end
++            end
++      end
++
++      can_toggle =
++        !summary.viewer_toggled_at ||
++          can_delete_like?(anonymous_mode, topic, types, types[:like], summary.viewer_toggled_at)
++
++      {
++        op_reactions_data: {
++          id: post.id,
++          user_id: post.user_id,
++          yours: post.user_id == viewer&.id,
++          reactions:
++            DiscourseReactions::ReactionsSerializerHelpers.merge_main_reaction(
++              reactions,
++              summary.likes_count.to_i,
++              main_reaction,
++            ),
++          current_user_reaction: current,
++          current_user_used_main_reaction: used_main_reaction,
++          reaction_users_count: summary.reaction_users_count.to_i,
++          likeAction: {
++            canToggle: can_toggle,
++          },
++        },
++      }
++    end
++
++    def self.can_delete_like?(anonymous_mode, topic, types, type, created_at)
++      # The action was selected by viewer ID, so it is already the viewer's own.
++      return false if type == types[:notify_user] || type == types[:notify_moderators]
++      if topic.archived || created_at <= SiteSetting.post_undo_action_window_mins.minutes.ago
++        return false
++      end
++
++      !anonymous_mode || (SiteSetting.allow_likes_in_anonymous_mode? && type == types[:like])
++    end
++
++    def self.known_emoji_values(db, values)
++      valid = Set.new
++      possible_custom = {}
++      values.each do |value|
++        name, tone = value.match(/\A:?(.+?)(?::t([1-6]))?:?\z/).captures
++        names = [name, Emoji.resolve_alias(name)].uniq
++        if names.any? { |candidate| standard_emoji?(candidate, tone) }
++          valid << value
++        elsif !tone
++          possible_custom[value] = names
++        end
++      end
++
++      unless possible_custom.empty?
++        # Emoji.exists? may fetch AR records on a cold custom-emoji cache.
++        custom = Set.new
++        Plugin::CustomEmoji.emojis.each_value { |emojis| custom.merge(emojis.keys) }
++        if !GlobalSetting.skip_db?
++          names = possible_custom.values.flatten.uniq
++          custom.merge(DiscourseReactions::TopicListQueries::CustomEmojiNames.call(db, names:))
++        end
++        possible_custom.each do |value, names|
++          valid << value if names.any? { |name| custom.include?(name) }
++        end
++      end
++
++      valid
++    end
++
++    def self.standard_emoji?(name, tone)
++      Emoji
++        .global_emoji_cache
++        .defer_get_set(name) do
++          [Emoji.standard.find { |emoji| emoji.name == name && (!tone || emoji.tonable) }]
++        end
++        .first
++        .present?
++    end
++
++    private_class_method :can_delete_like?, :known_emoji_values, :standard_emoji?
++  end
+ end
+diff --git a/plugins/discourse-reactions/lib/discourse_reactions/topic_list_queries.rb b/plugins/discourse-reactions/lib/discourse_reactions/topic_list_queries.rb
+new file mode 100644
+index 0000000000000000000000000000000000000000..eaf1804079873a32cb439b75c477ebcf75ca1032
+--- /dev/null
++++ b/plugins/discourse-reactions/lib/discourse_reactions/topic_list_queries.rb
+@@ -0,0 +1,84 @@
++# frozen_string_literal: true
++
++require "qsql"
++
++module DiscourseReactions
++  module TopicListQueries
++    extend Qsql::Queries
++
++    IgnoredUserIds = column <<~SQL
++      SELECT u.id FROM users u JOIN ignored_users iu ON iu.ignored_user_id = u.id
++      WHERE iu.user_id = :viewer_id
++    SQL
++
++    PostReactions = many <<~SQL
++      SELECT r.post_id, r.reaction_value, r.reaction_users_count,
++             viewer_reaction.created_at AS viewer_reacted_at,
++             CASE WHEN cardinality(:ignored_user_ids::integer[]) = 0 THEN r.reaction_users_count
++                  ELSE (SELECT COUNT(*)
++                        FROM discourse_reactions_reaction_users ru
++                        WHERE ru.reaction_id = r.id
++                          AND (ru.user_id IS NULL OR NOT (ru.user_id = ANY(:ignored_user_ids))))
++             END AS visible_count
++      FROM discourse_reactions_reactions r
++      LEFT JOIN discourse_reactions_reaction_users viewer_reaction
++        ON viewer_reaction.reaction_id = r.id AND viewer_reaction.user_id = :viewer_id
++      WHERE r.post_id = ANY(:post_ids)
++      ORDER BY r.id
++    SQL
++
++    # An accompanying like counts as a participant but not as a second emoji.
++    # Include historical reactions even if their emoji is no longer available.
++    PostReactionSummary = many <<~SQL
++      WITH post_likes AS (
++        SELECT post_id, user_id
++        FROM post_actions
++        WHERE post_id = ANY(:post_ids) AND post_action_type_id = :like_type AND deleted_at IS NULL
++          AND NOT (user_id = ANY(:ignored_user_ids))
++      ), reaction_members AS (
++        SELECT r.post_id, r.reaction_value, ru.user_id
++        FROM discourse_reactions_reactions r
++        JOIN discourse_reactions_reaction_users ru ON ru.reaction_id = r.id
++        WHERE r.post_id = ANY(:post_ids) AND NOT (ru.user_id = ANY(:ignored_user_ids))
++      ), reactors AS (
++        SELECT post_id, user_id FROM post_likes
++        UNION
++        SELECT post_id, user_id FROM reaction_members
++      ), user_counts AS (
++        SELECT post_id, COUNT(user_id) AS reaction_users_count FROM reactors GROUP BY post_id
++      ), plain_likes AS (
++        SELECT l.post_id, COUNT(*) AS likes_count
++        FROM post_likes l
++        WHERE NOT EXISTS (
++          SELECT 1 FROM reaction_members rm
++          WHERE rm.post_id = l.post_id AND rm.user_id = l.user_id
++            AND (rm.reaction_value = :main_reaction OR (
++              rm.reaction_value != :main_reaction AND NOT (rm.reaction_value = ANY(:excluded))
++            ))
++        )
++        GROUP BY l.post_id
++      ), viewer_actions AS (
++        SELECT DISTINCT ON (post_id, post_action_type_id) post_id, post_action_type_id, created_at
++        FROM post_actions
++        WHERE post_id = ANY(:post_ids) AND user_id = :viewer_id AND deleted_at IS NULL
++          AND post_action_type_id IN (:like_type, :toggle_type)
++        ORDER BY post_id, post_action_type_id, id
++      )
++      SELECT p.id AS post_id, uc.reaction_users_count, pl.likes_count,
++             viewer_like.created_at AS "viewer_liked_at?",
++             viewer_toggle.created_at AS "viewer_toggled_at?"
++      FROM posts p
++      LEFT JOIN user_counts uc ON uc.post_id = p.id
++      LEFT JOIN plain_likes pl ON pl.post_id = p.id
++      LEFT JOIN viewer_actions viewer_like ON viewer_like.post_id = p.id
++        AND viewer_like.post_action_type_id = :like_type
++      LEFT JOIN viewer_actions viewer_toggle ON viewer_toggle.post_id = p.id
++        AND viewer_toggle.post_action_type_id = :toggle_type
++      WHERE p.id = ANY(:post_ids)
++    SQL
++
++    CustomEmojiNames = column <<~SQL
++      SELECT name FROM custom_emojis WHERE name = ANY(:names)
++    SQL
++  end
++end
+diff --git a/plugins/discourse-reactions/plugin.rb b/plugins/discourse-reactions/plugin.rb
+index 8f050b616e06355e6871f76b70b871c17b68a4eb..5025dad633946146e1e2c1eb026d513ea5f905fa 100644
+--- a/plugins/discourse-reactions/plugin.rb
++++ b/plugins/discourse-reactions/plugin.rb
+@@ -62,6 +62,17 @@ after_initialize do
+     app/jobs/scheduled/discourse_reactions/scheduled_like_synchronizer.rb
+   ].each { |path| require_relative path }
+ 
++  if defined?(Qsql)
++    require_relative "lib/discourse_reactions/topic_list_queries"
++    require Rails.root.join("lib/post_action_type_view_queries")
++
++    TopicListData.register(
++      :reactions,
++      loader: DiscourseReactions::ReactionsSerializerHelpers::TopicList,
++      fields: %i[op_reactions_data],
++    )
++  end
++
+   reloadable_patch do |plugin|
+     Post.prepend DiscourseReactions::PostExtension
+     PostAction.prepend DiscourseReactions::PostActionExtension

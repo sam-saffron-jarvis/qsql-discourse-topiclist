@@ -94,7 +94,6 @@ module QsqlTopicListVerify
     def self.validate!(rows)
       rows.group_by { |r| [r[:user], r[:page], r[:repeat]] }.each do |group, samples|
         execution_traces = samples.to_h { |r| [r.fetch(:arm), r.fetch(:pg).select { |e| e[:kind] == :execution }] }
-        arms = samples.index_by { |r| r.fetch(:arm) }
         samples.each do |r|
           arm = r.fetch(:arm)
           physical = execution_traces.fetch(arm)
