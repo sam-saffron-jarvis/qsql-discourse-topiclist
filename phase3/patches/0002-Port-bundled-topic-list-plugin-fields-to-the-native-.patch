@@ -1,0 +1,720 @@
+From 51d82e16283c83770d88143c5536e92d5b9d59d9 Mon Sep 17 00:00:00 2001
+From: Jarvis <sam+jarvis@samsaffron.com>
+Date: Sun, 6 Dec 2026 12:57:16 +1100
+Subject: [PATCH 2/2] Port bundled topic list plugin fields to the native page
+ API
+
+---
+ plugins/boards/lib/boards/latest.rb           | 63 ++++++++++++++++
+ plugins/boards/lib/boards/latest_queries.rb   | 34 +++++++++
+ plugins/boards/plugin.rb                      |  5 ++
+ plugins/discourse-ai/lib/summarization.rb     | 11 ++-
+ .../lib/summarization/entry_point.rb          |  9 +++
+ .../discourse-ai/lib/summarization/latest.rb  | 63 ++++++++++++++++
+ .../lib/summarization/latest_queries.rb       | 20 +++++
+ .../lib/discourse_events/latest.rb            | 48 ++++++++++++
+ .../lib/discourse_events/latest_queries.rb    | 16 ++++
+ plugins/discourse-events/plugin.rb            | 39 +++++++---
+ .../lib/post_voting/latest.rb                 | 18 +++++
+ plugins/discourse-post-voting/plugin.rb       |  5 ++
+ .../lib/discourse_solved/latest.rb            | 74 +++++++++++++++++++
+ .../lib/discourse_solved/latest_queries.rb    | 34 +++++++++
+ plugins/discourse-solved/plugin.rb            |  9 +++
+ .../lib/discourse_topic_voting/latest.rb      | 25 +++++++
+ .../discourse_topic_voting/latest_queries.rb  | 24 ++++++
+ plugins/discourse-topic-voting/plugin.rb      |  9 +++
+ 18 files changed, 492 insertions(+), 14 deletions(-)
+ create mode 100644 plugins/boards/lib/boards/latest.rb
+ create mode 100644 plugins/boards/lib/boards/latest_queries.rb
+ create mode 100644 plugins/discourse-ai/lib/summarization/latest.rb
+ create mode 100644 plugins/discourse-ai/lib/summarization/latest_queries.rb
+ create mode 100644 plugins/discourse-events/lib/discourse_events/latest.rb
+ create mode 100644 plugins/discourse-events/lib/discourse_events/latest_queries.rb
+ create mode 100644 plugins/discourse-post-voting/lib/post_voting/latest.rb
+ create mode 100644 plugins/discourse-solved/lib/discourse_solved/latest.rb
+ create mode 100644 plugins/discourse-solved/lib/discourse_solved/latest_queries.rb
+ create mode 100644 plugins/discourse-topic-voting/lib/discourse_topic_voting/latest.rb
+ create mode 100644 plugins/discourse-topic-voting/lib/discourse_topic_voting/latest_queries.rb
+
+diff --git a/plugins/boards/lib/boards/latest.rb b/plugins/boards/lib/boards/latest.rb
+new file mode 100644
+index 00000000000..b533abffdeb
+--- /dev/null
++++ b/plugins/boards/lib/boards/latest.rb
+@@ -0,0 +1,63 @@
++# frozen_string_literal: true
++
++require_relative "latest_queries"
++
++module Boards
++  module Latest
++    def self.load(page)
++      return {} if !SiteSetting.boards_enabled || page.ids.empty?
++
++      auto_groups = Group::AUTO_GROUPS
++      viewer_group_ids = page.group_ids.to_a + [auto_groups.fetch(:logged_in_users)]
++      anonymous_group_ids = [auto_groups.fetch(:anonymous_users)]
++      if !SiteSetting.granular_anonymous_and_logged_in_groups_permissions
++        viewer_group_ids << auto_groups.fetch(:everyone)
++        anonymous_group_ids << auto_groups.fetch(:everyone)
++      end
++      if page.viewer.id == Discourse::SYSTEM_USER_ID
++        viewer_group_ids.concat(auto_groups.values_at(:admins, :staff, :moderators))
++      end
++
++      LatestQueries::TopicCards.call(
++        page.db,
++        topic_ids: page.ids,
++        viewer_id: page.viewer.id,
++        viewer_group_ids:,
++        anonymous_group_ids:,
++      ).group_by(&:topic_id)
++    end
++
++    def self.fields(_page, _topic, cards)
++      return {} if cards.nil?
++
++      memberships =
++        cards
++          .group_by(&:board_id)
++          .values
++          .sort_by do |board_cards|
++            [board_cards.first.board_name.downcase, board_cards.first.board_id]
++          end
++          .map do |board_cards|
++            board = board_cards.first
++            {
++              board_id: board.board_id,
++              board_name: board.board_name,
++              unicode_board_name: Emoji.gsub_emoji_to_unicode(board.board_name),
++              board_slug: board.board_slug,
++              cards:
++                board_cards.map do |card|
++                  {
++                    card_id: card.card_id,
++                    column_id: card.column_id,
++                    column_title: card.column_title,
++                    unicode_column_title: Emoji.gsub_emoji_to_unicode(card.column_title),
++                    column_color: card.column_color,
++                    column_icon: card.column_icon,
++                  }
++                end,
++            }
++          end
++      { board_memberships: memberships }
++    end
++  end
++end
+diff --git a/plugins/boards/lib/boards/latest_queries.rb b/plugins/boards/lib/boards/latest_queries.rb
+new file mode 100644
+index 00000000000..da269b4f00c
+--- /dev/null
++++ b/plugins/boards/lib/boards/latest_queries.rb
+@@ -0,0 +1,34 @@
++# frozen_string_literal: true
++
++require "qsql"
++
++module Boards
++  module LatestQueries
++    extend Qsql::Queries
++
++    TopicCards = many <<~SQL
++      SELECT cards.topic_id, cards.id AS card_id, boards.id AS board_id,
++             boards.name AS board_name, boards.slug AS board_slug,
++             columns.id AS column_id,
++             columns.title AS column_title, columns.color AS column_color,
++             columns.icon AS column_icon
++      FROM discourse_kanban_cards cards
++      JOIN discourse_kanban_boards boards ON boards.id = cards.board_id
++      JOIN discourse_kanban_columns columns ON columns.id = cards.column_id
++      WHERE cards.card_type = 1 AND cards.topic_id = ANY(:topic_ids)
++        AND EXISTS (
++          SELECT 1
++          FROM access_control_lists acl
++          WHERE acl.target_id = boards.id AND acl.target_type = 'Boards::Board'
++            AND (
++              (acl.permission IN ('view', 'edit', 'manage', 'owner') AND (
++                acl.allowed_user_ids @> ARRAY[:viewer_id]::bigint[] OR
++                acl.allowed_group_ids && :viewer_group_ids
++              )) OR
++              (acl.permission IN ('view', 'owner') AND acl.allowed_group_ids && :anonymous_group_ids)
++            )
++        )
++      ORDER BY columns.position, columns.id, cards.id
++    SQL
++  end
++end
+diff --git a/plugins/boards/plugin.rb b/plugins/boards/plugin.rb
+index 1dd976d6e12..e5088ba7323 100644
+--- a/plugins/boards/plugin.rb
++++ b/plugins/boards/plugin.rb
+@@ -56,6 +56,11 @@ after_initialize do
+ 
+   reloadable_patch { |plugin| Guardian.prepend Boards::GuardianExtensions }
+ 
++  if defined?(Qsql)
++    require_relative "lib/boards/latest"
++    TopicListData.register(:boards, loader: Boards::Latest, fields: %i[board_memberships])
++  end
++
+   # Column icons are picked by admins, so the sprite has to be told about whichever
+   # ones are in use.
+   register_svg_icon_source { Boards::Column.where.not(icon: [nil, ""]).distinct.pluck(:icon) }
+diff --git a/plugins/discourse-ai/lib/summarization.rb b/plugins/discourse-ai/lib/summarization.rb
+index 88472defa57..6f7f22086f8 100644
+--- a/plugins/discourse-ai/lib/summarization.rb
++++ b/plugins/discourse-ai/lib/summarization.rb
+@@ -74,10 +74,17 @@ module DiscourseAi
+       end
+ 
+       def display_locale(topic, scope:)
+-        source_locale = raw_source_locale(topic)
++        display_locale_for(
++          topic.locale,
++          translated: ContentLocalization.show_translated_topic?(topic, scope),
++        )
++      end
++
++      def display_locale_for(topic_locale, translated:)
++        source_locale = topic_locale.presence || SiteSetting.default_locale
+ 
+         locale =
+-          if ContentLocalization.show_translated_topic?(topic, scope)
++          if translated
+             SiteSetting.content_localization_locales.find do |supported_locale|
+               LocaleNormalizer.is_same?(supported_locale, I18n.locale)
+             end || source_locale
+diff --git a/plugins/discourse-ai/lib/summarization/entry_point.rb b/plugins/discourse-ai/lib/summarization/entry_point.rb
+index 07f5d20c13c..a839cf5193d 100644
+--- a/plugins/discourse-ai/lib/summarization/entry_point.rb
++++ b/plugins/discourse-ai/lib/summarization/entry_point.rb
+@@ -4,6 +4,15 @@ module DiscourseAi
+   module Summarization
+     class EntryPoint
+       def inject_into(plugin)
++        if defined?(Qsql)
++          require_relative "latest"
++          TopicListData.register(
++            :ai_gists,
++            loader: Summarization::Latest,
++            fields: %i[ai_topic_gist],
++          )
++        end
++
+         plugin.register_html_builder("server:topic-show-before-posts") do |controller, topic_view:|
+           publication =
+             DiscourseAi::Summarization::PublishedSummary.new(
+diff --git a/plugins/discourse-ai/lib/summarization/latest.rb b/plugins/discourse-ai/lib/summarization/latest.rb
+new file mode 100644
+index 00000000000..15bc0f0989a
+--- /dev/null
++++ b/plugins/discourse-ai/lib/summarization/latest.rb
+@@ -0,0 +1,63 @@
++# frozen_string_literal: true
++
++require_relative "latest_queries"
++
++module DiscourseAi
++  module Summarization
++    module Latest
++      NO_GIST = { ai_topic_gist: nil }.freeze
++
++      def self.load(page)
++        if !SiteSetting.discourse_ai_enabled || !SiteSetting.ai_summarization_enabled ||
++             !SiteSetting.ai_summary_gists_enabled || page.ids.empty?
++          return {}
++        end
++
++        agent_id = SiteSetting.ai_summary_gists_agent
++        return {} if agent_id.blank?
++
++        rows =
++          LatestQueries::Gists.call(
++            page.db,
++            topic_ids: page.ids,
++            agent_id:,
++            group_ids: gist_group_ids(page),
++          )
++        return {} if rows.empty?
++
++        # The LEFT JOIN distinguishes viewers who cannot see the field from
++        # viewers who can see it but have no gist to display on this page.
++        gists = rows.group_by(&:first)
++        translated_topics = SiteSetting.content_localization_enabled
++        page.topics.to_h do |topic|
++          summaries = gists[topic.id]
++          next topic.id, NO_GIST if summaries.nil?
++
++          translated = translated_topics && page.translated_topic?(topic)
++          locale = Summarization.display_locale_for(topic.locale, translated:)
++          gist =
++            locale &&
++              summaries.find { |_, candidate, _| LocaleNormalizer.is_same?(candidate, locale) }
++          [topic.id, gist ? { ai_topic_gist: gist.last } : NO_GIST]
++        end
++      end
++
++      def self.fields(_page, _topic, attachment)
++        attachment || {}
++      end
++
++      def self.gist_group_ids(page)
++        auto_groups = Group::AUTO_GROUPS
++        ids = page.group_ids.to_a + [auto_groups.fetch(:logged_in_users)]
++        unless SiteSetting.granular_anonymous_and_logged_in_groups_permissions
++          ids << auto_groups.fetch(:everyone)
++        end
++        if page.viewer.id == Discourse::SYSTEM_USER_ID
++          ids.concat(Group.auto_groups_between(:admins, :trust_level_4))
++        end
++        ids
++      end
++      private_class_method :gist_group_ids
++    end
++  end
++end
+diff --git a/plugins/discourse-ai/lib/summarization/latest_queries.rb b/plugins/discourse-ai/lib/summarization/latest_queries.rb
+new file mode 100644
+index 00000000000..480adb053d7
+--- /dev/null
++++ b/plugins/discourse-ai/lib/summarization/latest_queries.rb
+@@ -0,0 +1,20 @@
++# frozen_string_literal: true
++
++require "qsql"
++
++module DiscourseAi
++  module Summarization
++    module LatestQueries
++      extend Qsql::Queries
++
++      Gists = tuples <<~SQL
++        SELECT gist.target_id AS topic_id, gist.locale, gist.summarized_text
++        FROM ai_agents agent
++        LEFT JOIN ai_summaries gist
++          ON gist.target_type = 'Topic' AND gist.summary_type = 1
++            AND gist.target_id = ANY(:topic_ids) AND gist.locale IS NOT NULL
++        WHERE agent.id = :agent_id AND agent.allowed_group_ids && :group_ids
++      SQL
++    end
++  end
++end
+diff --git a/plugins/discourse-events/lib/discourse_events/latest.rb b/plugins/discourse-events/lib/discourse_events/latest.rb
+new file mode 100644
+index 00000000000..4f14a16210e
+--- /dev/null
++++ b/plugins/discourse-events/lib/discourse_events/latest.rb
+@@ -0,0 +1,48 @@
++# frozen_string_literal: true
++
++require_relative "latest_queries"
++
++module DiscourseEvents
++  module Latest
++    FIELDS = {
++      Events::TOPIC_POST_EVENT_STARTS_AT => :event_starts_at,
++      Events::TOPIC_POST_EVENT_ENDS_AT => :event_ends_at,
++      Events::TOPIC_POST_EVENT_ALL_DAY => :event_all_day,
++    }.freeze
++
++    def self.load(page)
++      if !SiteSetting.discourse_events_enabled || !SiteSetting.discourse_post_event_enabled ||
++           !SiteSetting.display_post_event_date_on_topic_title || page.ids.empty?
++        return {}
++      end
++
++      by_topic = {}
++      rows = LatestQueries::TopicFields.call(page.db, topic_ids: page.ids, names: FIELDS.keys)
++      rows.each do |topic_id, name, value|
++        fields = (by_topic[topic_id] ||= {})
++        if fields.key?(name)
++          fields[name] = [fields[name]] unless fields[name].is_a?(Array)
++          fields[name] << value
++        else
++          fields[name] = value
++        end
++      end
++      by_topic
++    end
++
++    def self.fields(_page, _topic, attachment)
++      return {} if attachment.nil?
++
++      FIELDS.each_with_object({}) do |(field_name, json_key), fields|
++        next unless attachment.key?(field_name)
++
++        value = attachment[field_name]
++        if json_key == :event_all_day
++          fields[json_key] = true if Events.topic_event_all_day(value)
++        elsif (date = Events.parse_topic_event_date(value))
++          fields[json_key] = date.as_json
++        end
++      end
++    end
++  end
++end
+diff --git a/plugins/discourse-events/lib/discourse_events/latest_queries.rb b/plugins/discourse-events/lib/discourse_events/latest_queries.rb
+new file mode 100644
+index 00000000000..64fb8e1a50c
+--- /dev/null
++++ b/plugins/discourse-events/lib/discourse_events/latest_queries.rb
+@@ -0,0 +1,16 @@
++# frozen_string_literal: true
++
++require "qsql"
++
++module DiscourseEvents
++  module LatestQueries
++    extend Qsql::Queries
++
++    TopicFields = tuples <<~SQL
++      SELECT topic_id, name, value
++      FROM topic_custom_fields
++      WHERE topic_id = ANY(:topic_ids) AND name = ANY(:names)
++      ORDER BY id
++    SQL
++  end
++end
+diff --git a/plugins/discourse-events/plugin.rb b/plugins/discourse-events/plugin.rb
+index 69bd558b940..af9f0e1a015 100644
+--- a/plugins/discourse-events/plugin.rb
++++ b/plugins/discourse-events/plugin.rb
+@@ -217,6 +217,15 @@ module ::DiscourseEvents
+     TOPIC_POST_EVENT_STARTS_AT = "TopicEventStartsAt"
+     TOPIC_POST_EVENT_ENDS_AT = "TopicEventEndsAt"
+     TOPIC_POST_EVENT_ALL_DAY = "TopicEventAllDay"
++
++    def self.parse_topic_event_date(value)
++      value = value.to_s
++      Time.find_zone("UTC").parse(value) if value.present?
++    end
++
++    def self.topic_event_all_day(value)
++      ActiveModel::Type::Boolean.new.cast(value.to_s)
++    end
+   end
+ end
+ 
+@@ -249,6 +258,15 @@ register_html_builder("server:before-head-close-crawler", &event_schema_markup)
+ after_initialize do
+   UserOption.prepend DiscourseEvents::UserOptionExtension
+   UserUpdater::OPTION_ATTR.push(:event_reminder_preference)
++
++  if defined?(Qsql)
++    require_relative "lib/discourse_events/latest"
++    TopicListData.register(
++      :events,
++      loader: DiscourseEvents::Latest,
++      fields: %i[event_starts_at event_ends_at event_all_day],
++    )
++  end
+   add_to_serializer(:user_option, :event_reminder_preference) { object.event_reminder_preference }
+ 
+   if respond_to?(:register_discourse_workflows_node)
+@@ -535,10 +553,9 @@ after_initialize do
+ 
+   add_to_class(:topic, :event_starts_at) do
+     @event_starts_at ||=
+-      begin
+-        value = custom_fields[DiscourseEvents::Events::TOPIC_POST_EVENT_STARTS_AT].to_s
+-        Time.find_zone("UTC").parse(value) if value.present?
+-      end
++      DiscourseEvents::Events.parse_topic_event_date(
++        custom_fields[DiscourseEvents::Events::TOPIC_POST_EVENT_STARTS_AT],
++      )
+   end
+ 
+   add_to_serializer(
+@@ -567,10 +584,9 @@ after_initialize do
+ 
+   add_to_class(:topic, :event_ends_at) do
+     @event_ends_at ||=
+-      begin
+-        value = custom_fields[DiscourseEvents::Events::TOPIC_POST_EVENT_ENDS_AT].to_s
+-        Time.find_zone("UTC").parse(value) if value.present?
+-      end
++      DiscourseEvents::Events.parse_topic_event_date(
++        custom_fields[DiscourseEvents::Events::TOPIC_POST_EVENT_ENDS_AT],
++      )
+   end
+ 
+   add_to_serializer(
+@@ -599,10 +615,9 @@ after_initialize do
+   add_to_class(:topic, :event_all_day) do
+     return @event_all_day if defined?(@event_all_day)
+     @event_all_day =
+-      begin
+-        value = custom_fields[DiscourseEvents::Events::TOPIC_POST_EVENT_ALL_DAY].to_s
+-        ActiveModel::Type::Boolean.new.cast(value)
+-      end
++      DiscourseEvents::Events.topic_event_all_day(
++        custom_fields[DiscourseEvents::Events::TOPIC_POST_EVENT_ALL_DAY],
++      )
+   end
+ 
+   add_to_serializer(
+diff --git a/plugins/discourse-post-voting/lib/post_voting/latest.rb b/plugins/discourse-post-voting/lib/post_voting/latest.rb
+new file mode 100644
+index 00000000000..596c9c6c8e9
+--- /dev/null
++++ b/plugins/discourse-post-voting/lib/post_voting/latest.rb
+@@ -0,0 +1,18 @@
++# frozen_string_literal: true
++
++module PostVoting
++  module Latest
++    def self.load(_page)
++      {}
++    end
++
++    def self.fields(page, topic, _attachment)
++      if SiteSetting.post_voting_enabled && topic.subtype == Topic::POST_VOTING_SUBTYPE &&
++           (!SiteSetting.nested_replies_enabled || !page.nested_topic?(topic))
++        { is_post_voting: true }
++      else
++        {}
++      end
++    end
++  end
++end
+diff --git a/plugins/discourse-post-voting/plugin.rb b/plugins/discourse-post-voting/plugin.rb
+index e663f977f4b..b478a268e5f 100644
+--- a/plugins/discourse-post-voting/plugin.rb
++++ b/plugins/discourse-post-voting/plugin.rb
+@@ -21,6 +21,11 @@ require_relative "lib/post_voting/engine"
+ after_initialize do
+   Discourse::Application.routes.append { mount PostVoting::Engine, at: "post_voting" }
+ 
++  if defined?(Qsql)
++    require_relative "lib/post_voting/latest"
++    TopicListData.register(:post_voting, loader: PostVoting::Latest, fields: %i[is_post_voting])
++  end
++
+   require_relative "lib/post_voting/vote_manager"
+   require_relative "lib/post_voting/guardian_extension"
+   require_relative "lib/post_voting/comment_creator"
+diff --git a/plugins/discourse-solved/lib/discourse_solved/latest.rb b/plugins/discourse-solved/lib/discourse_solved/latest.rb
+new file mode 100644
+index 00000000000..8dbdacea5c8
+--- /dev/null
++++ b/plugins/discourse-solved/lib/discourse_solved/latest.rb
+@@ -0,0 +1,74 @@
++# frozen_string_literal: true
++
++require_relative "latest_queries"
++
++module DiscourseSolved
++  module Latest
++    Attachment = Struct.new(:answer_author_ids, :can_have_answer, keyword_init: true)
++
++    def self.load(page)
++      return {} if !SiteSetting.solved_enabled || page.ids.empty?
++
++      by_topic = {}
++      LatestQueries::AnswerAuthors
++        .call(page.db, topic_ids: page.ids)
++        .each do |topic_id, user_id|
++          authors = (by_topic[topic_id] ||= Attachment.new(answer_author_ids: [])).answer_author_ids
++          authors << user_id if user_id
++        end
++
++      category_ids = page.topics.filter_map(&:category_id).uniq
++      return by_topic if category_ids.empty?
++
++      category_fields =
++        LatestQueries::CategoryFields
++          .call(
++            page.db,
++            category_ids:,
++            empty_box: EMPTY_BOX_ON_UNSOLVED_CUSTOM_FIELD,
++            enable_answers: ENABLE_ACCEPTED_ANSWERS_CUSTOM_FIELD,
++          )
++          .to_h { |id, show_empty_box, enable_answers| [id, [show_empty_box, enable_answers]] }
++
++      topics_with_empty_box =
++        page.topics.select { |topic| category_fields[topic.category_id]&.first }
++      tagged_topic_ids = tagged_topic_ids(page, topics_with_empty_box)
++      topics_with_empty_box.each do |topic|
++        attachment = (by_topic[topic.id] ||= Attachment.new)
++        attachment.can_have_answer =
++          SiteSetting.allow_solved_on_all_topics ||
++            (
++              !topic.closed && !topic.archived &&
++                (category_fields[topic.category_id].last || tagged_topic_ids.include?(topic.id))
++            )
++      end
++      by_topic
++    end
++
++    def self.fields(_page, _topic, attachment)
++      return {} if !SiteSetting.solved_enabled
++
++      fields = { has_accepted_answer: !attachment&.answer_author_ids.nil? }
++      fields[:can_have_answer] = attachment.can_have_answer unless attachment&.can_have_answer.nil?
++      fields
++    end
++
++    def self.poster_user_ids(attachment)
++      attachment&.answer_author_ids || []
++    end
++
++    def self.tagged_topic_ids(page, topics)
++      return [] if SiteSetting.allow_solved_on_all_topics || SiteSetting.enable_solved_tags.blank?
++
++      ids = topics.reject { |topic| topic.closed || topic.archived }.map(&:id)
++      return [] if ids.empty?
++
++      LatestQueries::TopicsWithSolvedTags.call(
++        page.db,
++        topic_ids: ids,
++        names: SiteSetting.enable_solved_tags.split("|"),
++      )
++    end
++    private_class_method :tagged_topic_ids
++  end
++end
+diff --git a/plugins/discourse-solved/lib/discourse_solved/latest_queries.rb b/plugins/discourse-solved/lib/discourse_solved/latest_queries.rb
+new file mode 100644
+index 00000000000..dc65e453b5f
+--- /dev/null
++++ b/plugins/discourse-solved/lib/discourse_solved/latest_queries.rb
+@@ -0,0 +1,34 @@
++# frozen_string_literal: true
++
++require "qsql"
++
++module DiscourseSolved
++  module LatestQueries
++    extend Qsql::Queries
++
++    AnswerAuthors = tuples <<~SQL
++      SELECT DISTINCT solved.topic_id, posts.user_id
++      FROM discourse_solved_solved_topics solved
++      JOIN discourse_solved_topic_answers answers ON answers.solved_topic_id = solved.id
++      LEFT JOIN posts ON posts.id = answers.answer_post_id
++      WHERE solved.topic_id = ANY(:topic_ids)
++    SQL
++
++    CategoryFields = tuples <<~SQL
++      SELECT category_id,
++             COUNT(*) FILTER (WHERE name = :empty_box) = 1
++               AND BOOL_OR(name = :empty_box AND value = 'true') AS show_empty_box,
++             BOOL_OR(name = :enable_answers AND value = 'true') AS enable_answers
++      FROM category_custom_fields
++      WHERE category_id = ANY(:category_ids) AND name IN (:empty_box, :enable_answers)
++      GROUP BY category_id
++    SQL
++
++    TopicsWithSolvedTags = column <<~SQL
++      SELECT DISTINCT topic_tags.topic_id
++      FROM topic_tags
++      JOIN tags ON tags.id = topic_tags.tag_id
++      WHERE topic_tags.topic_id = ANY(:topic_ids) AND tags.name = ANY(:names)
++    SQL
++  end
++end
+diff --git a/plugins/discourse-solved/plugin.rb b/plugins/discourse-solved/plugin.rb
+index 30f34c26594..cfb1f18f5c6 100644
+--- a/plugins/discourse-solved/plugin.rb
++++ b/plugins/discourse-solved/plugin.rb
+@@ -49,6 +49,15 @@ after_initialize do
+ 
+   SeedFu.fixture_paths << Rails.root.join("plugins/discourse-solved/db/fixtures").to_s
+ 
++  if defined?(Qsql)
++    require_relative "lib/discourse_solved/latest"
++    TopicListData.register(
++      :solved,
++      loader: DiscourseSolved::Latest,
++      fields: %i[has_accepted_answer can_have_answer],
++    )
++  end
++
+   UserUpdater::OPTION_ATTR.push(:notify_on_solved)
+   add_to_serializer(:user_option, :notify_on_solved) { object.notify_on_solved }
+ 
+diff --git a/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest.rb b/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest.rb
+new file mode 100644
+index 00000000000..69a48364551
+--- /dev/null
++++ b/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest.rb
+@@ -0,0 +1,25 @@
++# frozen_string_literal: true
++
++require_relative "latest_queries"
++
++module DiscourseTopicVoting
++  module Latest
++    def self.load(page)
++      return {} if !SiteSetting.topic_voting_enabled || page.ids.empty?
++
++      LatestQueries::VotableTopics.call(
++        page.db,
++        topic_ids: page.ids,
++        viewer_id: page.viewer.id,
++        regular_archetype: Archetype.default,
++      ).index_by(&:topic_id)
++    end
++
++    def self.fields(_page, topic, vote)
++      return {} if !SiteSetting.topic_voting_enabled || topic.archetype != Archetype.default
++      return { can_vote: false } if vote.nil?
++
++      { vote_count: vote.vote_count, can_vote: true, user_voted: vote.user_voted }
++    end
++  end
++end
+diff --git a/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest_queries.rb b/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest_queries.rb
+new file mode 100644
+index 00000000000..9d8d3e0b07b
+--- /dev/null
++++ b/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest_queries.rb
+@@ -0,0 +1,24 @@
++# frozen_string_literal: true
++
++require "qsql"
++
++module DiscourseTopicVoting
++  module LatestQueries
++    extend Qsql::Queries
++
++    VotableTopics = many <<~SQL
++      SELECT topics.id AS topic_id, COALESCE(counts.votes_count, 0) AS vote_count,
++             EXISTS (
++               SELECT 1
++               FROM topic_voting_votes votes
++               WHERE votes.topic_id = topics.id AND votes.user_id = :viewer_id
++             ) AS user_voted
++      FROM topics
++      JOIN categories ON categories.id = topics.category_id
++      JOIN topic_voting_category_settings settings ON settings.category_id = categories.id
++      LEFT JOIN topic_voting_topic_vote_count counts ON counts.topic_id = topics.id
++      WHERE topics.id = ANY(:topic_ids) AND topics.archetype = :regular_archetype
++        AND categories.topic_id IS DISTINCT FROM topics.id
++    SQL
++  end
++end
+diff --git a/plugins/discourse-topic-voting/plugin.rb b/plugins/discourse-topic-voting/plugin.rb
+index d345f600a71..c7ade94fbbc 100755
+--- a/plugins/discourse-topic-voting/plugin.rb
++++ b/plugins/discourse-topic-voting/plugin.rb
+@@ -35,6 +35,15 @@ require_relative "lib/discourse_topic_voting/topic_votes_filter"
+ after_initialize do
+   SeedFu.fixture_paths << Rails.root.join("plugins/discourse-topic-voting/db/fixtures").to_s
+ 
++  if defined?(Qsql)
++    require_relative "lib/discourse_topic_voting/latest"
++    TopicListData.register(
++      :topic_voting,
++      loader: DiscourseTopicVoting::Latest,
++      fields: %i[vote_count can_vote user_voted],
++    )
++  end
++
+   if respond_to?(:register_discourse_workflows_node)
+     register_discourse_workflows_node do
+       [
+-- 
+2.56.1
+

@@ -1,0 +1,536 @@
+From d3ccaaa73f82c57aa5ea0e31551f04fe1ad53bc8 Mon Sep 17 00:00:00 2001
+From: Jarvis <sam+jarvis@samsaffron.com>
+Date: Sun, 6 Dec 2026 12:56:26 +1100
+Subject: [PATCH 1/2] Add native Latest page source and compile optional topic
+ statements
+
+---
+ app/controllers/list_controller.rb        |  10 ++
+ lib/topic_list_data.rb                    |  30 +++++
+ lib/topic_list_data/AGENTS.md             |  11 ++
+ lib/topic_list_data/categories_queries.rb |  34 ++++++
+ lib/topic_list_data/media_queries.rb      |  21 ++++
+ lib/topic_list_data/page.rb               | 107 ++++++++++++++++++
+ lib/topic_list_data/topics.rb             |  66 +++++++++++
+ lib/topic_list_data/topics_queries.rb     | 131 ++++++++++++++++++++++
+ lib/topic_list_data/users_queries.rb      |  18 +++
+ lib/topic_list_responder.rb               |   8 +-
+ 10 files changed, 435 insertions(+), 1 deletion(-)
+ create mode 100644 lib/topic_list_data.rb
+ create mode 100644 lib/topic_list_data/AGENTS.md
+ create mode 100644 lib/topic_list_data/categories_queries.rb
+ create mode 100644 lib/topic_list_data/media_queries.rb
+ create mode 100644 lib/topic_list_data/page.rb
+ create mode 100644 lib/topic_list_data/topics.rb
+ create mode 100644 lib/topic_list_data/topics_queries.rb
+ create mode 100644 lib/topic_list_data/users_queries.rb
+
+diff --git a/app/controllers/list_controller.rb b/app/controllers/list_controller.rb
+index 6f2908e6216..19a6e9c05e0 100644
+--- a/app/controllers/list_controller.rb
++++ b/app/controllers/list_controller.rb
+@@ -65,6 +65,16 @@ class ListController < ApplicationController
+         list_opts[:no_definitions] = true
+       end
+ 
++      if filter == :latest && TopicListData.active?
++        list = TopicListData::Page.load(
++          viewer: current_user,
++          guardian:,
++          options: list_opts,
++          more_topics_url: construct_url_with(:next, list_opts),
++        )
++        return respond_with_list(list)
++      end
++
+       list = TopicQuery.new(current_user, list_opts).public_send("list_#{filter}")
+ 
+       if guardian.can_create_shared_draft? && @category.present?
+diff --git a/lib/topic_list_data.rb b/lib/topic_list_data.rb
+new file mode 100644
+index 00000000000..285b0e042bf
+--- /dev/null
++++ b/lib/topic_list_data.rb
+@@ -0,0 +1,30 @@
++# frozen_string_literal: true
++
++# Request-local read source. The caller retains ownership of the connection.
++module TopicListData
++  Extension = Struct.new(:name, :loader, :fields)
++
++  def self.db = Thread.current[:topic_list_data_db]
++  def self.active? = !db.nil?
++
++  def self.with_db(connection)
++    previous = db
++    Thread.current[:topic_list_data_db] = connection
++    yield
++  ensure
++    Thread.current[:topic_list_data_db] = previous
++  end
++
++  def self.load_queries!
++    Dir[File.join(__dir__, "topic_list_data", "*_queries.rb")].sort.each { |file| require file }
++  end
++
++  def self.extensions = (@extensions ||= {})
++
++  def self.register(name, loader:, fields:)
++    overlap = extensions.values.reject { |extension| extension.name == name }.flat_map(&:fields) & fields
++    raise ArgumentError, "Topic list fields already registered: #{overlap.join(", ")}" if overlap.present?
++
++    extensions[name] = Extension.new(name, loader, fields.freeze).freeze
++  end
++end
+diff --git a/lib/topic_list_data/AGENTS.md b/lib/topic_list_data/AGENTS.md
+new file mode 100644
+index 00000000000..392a39b7a15
+--- /dev/null
++++ b/lib/topic_list_data/AGENTS.md
+@@ -0,0 +1,11 @@
++# Native Latest
++
++`ListController` → `Page.load` → `Topics` + page projections + registered plugin loaders → `Renderer.dump`. Queries live in `*_queries.rb`, independent of Rails boot. `TopicsQueries::VARIANTS` lists all SQL shapes; `Topics.statement_and_binds` selects one and supplies its values. No SQL is assembled in requests. Keep AR and native permission decisions together at the Guardian seam.
++
++Add a plugin field in three places:
++
++1. Define a named query in the plugin's `*_queries.rb`, e.g. `Answered = column("SELECT topic_id FROM discourse_solved_solved_topics WHERE topic_id = ANY(:ids)")`.
++2. Register `TopicListData.register(:solved, loader: Latest, fields: [:has_accepted_answer])` from the plugin. `Latest.load(page)` calls `Answered.call(page.db, ids: page.ids)` and returns a map like `{ topic_id => true }`. Return `nil` to disable the extension for the whole page.
++3. `Latest.fields(page, topic, attachment)` returns `{ has_accepted_answer: !!attachment }`. Return an empty hash for a field the AR serializer omits. Preserve the legacy attribute position; do not add an Active Record lookup or build model instances.
++
++From the benchmark workspace, run `bash phase3/check.sh`, then `bash phase3/run.sh parity` and `bash phase3/run.sh zero-sql`. Keep byte ordering, omitted vs null fields, and permissions unchanged.
+diff --git a/lib/topic_list_data/categories_queries.rb b/lib/topic_list_data/categories_queries.rb
+new file mode 100644
+index 00000000000..f831b7a399f
+--- /dev/null
++++ b/lib/topic_list_data/categories_queries.rb
+@@ -0,0 +1,34 @@
++# frozen_string_literal: true
++
++module TopicListData
++  module CategoriesQueries
++    extend Qsql::Queries
++
++    PageCategories = many <<~SQL
++      SELECT id, name, slug, color, text_color, parent_category_id, read_restricted
++      FROM categories WHERE id = ANY(:ids)
++    SQL
++
++    CategoryUsers = many <<~SQL
++      SELECT category_id, notification_level FROM category_users
++      WHERE user_id = :viewer AND category_id = ANY(:ids)
++    SQL
++
++    # Explicit settings override parents; absence inherits the nearest setting.
++    Notifications = many <<~SQL
++      SELECT c.id AS category_id, cu.notification_level,
++             COALESCE(cu.notification_level, pu.notification_level, /*grandparent_level*/ :default_level) AS effective_level
++      FROM categories c
++      LEFT JOIN category_users cu ON cu.category_id = c.id AND cu.user_id = :viewer
++      LEFT JOIN category_users pu ON pu.category_id = c.parent_category_id AND pu.user_id = :viewer
++      /*grandparent_join*/
++    SQL
++    Notifications.optional :three_levels,
++                           grandparent_level: "gu.notification_level,",
++                           grandparent_join: <<~SQL
++                             LEFT JOIN categories p ON p.id = c.parent_category_id
++                             LEFT JOIN category_users gu ON gu.category_id = p.parent_category_id AND gu.user_id = :viewer
++                           SQL
++    ThreeLevelNotifications = Notifications.variant(:three_levels)
++  end
++end
+diff --git a/lib/topic_list_data/media_queries.rb b/lib/topic_list_data/media_queries.rb
+new file mode 100644
+index 00000000000..07811b2f3e1
+--- /dev/null
++++ b/lib/topic_list_data/media_queries.rb
+@@ -0,0 +1,21 @@
++# frozen_string_literal: true
++
++module TopicListData
++  module MediaQueries
++    extend Qsql::Queries
++
++    Uploads = many <<~SQL
++      SELECT id, url, width, height, thumbnail_width, thumbnail_height, secure, animated, extension
++      FROM uploads WHERE id = ANY(:ids)
++    SQL
++
++    Thumbnails = many <<~SQL
++      SELECT id, upload_id, optimized_image_id, max_width, max_height
++      FROM topic_thumbnails WHERE upload_id = ANY(:ids)
++    SQL
++
++    OptimizedImages = many <<~SQL
++      SELECT id, url, width, height, upload_id, extension FROM optimized_images WHERE id = ANY(:ids)
++    SQL
++  end
++end
+diff --git a/lib/topic_list_data/page.rb b/lib/topic_list_data/page.rb
+new file mode 100644
+index 00000000000..718c5ac3259
+--- /dev/null
++++ b/lib/topic_list_data/page.rb
+@@ -0,0 +1,107 @@
++# frozen_string_literal: true
++
++module TopicListData
++  class Page
++    EMPTY_HASH = {}.freeze
++    EMPTY_LIST = [].freeze
++
++    attr_reader :db, :viewer, :guardian, :options, :per_page, :more_topics_url, :topics, :ids,
++                :topic_users, :category_users, :categories, :dismissed_topic_ids, :first_posts,
++                :tags_by_topic, :users, :groups, :uploads, :thumbnails_by_upload, :optimized_images,
++                :nested_topic_ids
++
++    def self.load(viewer:, guardian:, options:, more_topics_url:)
++      new(TopicListData.db, viewer, guardian, options, more_topics_url).load
++    end
++
++    def initialize(db, viewer, guardian, options, more_topics_url)
++      raise ArgumentError, "Native Latest requires an authenticated viewer" if viewer.nil?
++      if SiteSetting.content_localization_enabled || (options.compact.keys - %i[page no_definitions]).present?
++        raise ArgumentError, "Native Latest only supports the global untranslated list and page parameter"
++      end
++
++      @db = db
++      @viewer = viewer
++      @guardian = guardian
++      @options = options
++      @per_page = TopicQuery::DEFAULT_PER_PAGE_COUNT
++      @more_topics_url = more_topics_url
++    end
++
++    def load
++      @topics = Topics.load(db, viewer, guardian, options, per_page)
++      @ids = topics.map(&:id)
++      category_ids = topics.filter_map(&:category_id).uniq
++      @topic_users = rows(TopicsQueries::TopicUsers, ids, viewer: viewer.id).index_by(&:topic_id)
++      @dismissed_topic_ids = rows(TopicsQueries::Dismissed, ids, viewer: viewer.id).to_set
++      @first_posts = rows(TopicsQueries::FirstPosts, ids).index_by(&:topic_id)
++      @categories = rows(CategoriesQueries::PageCategories, category_ids).index_by(&:id)
++      @category_users = load_category_users(category_ids)
++      @tags_by_topic = SiteSetting.tagging_enabled ? rows(TopicsQueries::TopicTags, ids).group_by(&:topic_id) : EMPTY_HASH
++      @nested_topic_ids = SiteSetting.nested_replies_enabled ? rows(TopicsQueries::NestedTopicIds, ids).to_set : EMPTY_LIST
++      @extensions = load_extensions
++      load_posters
++      load_media
++      self
++    end
++
++    def category = nil # This source represents the global, not category-specific, list.
++    def nested_topic?(topic) = nested_topic_ids.include?(topic.id)
++    def translated_topic?(_topic) = false # Localized lists are not supported by this source.
++    def group_ids = viewer.belonging_to_group_ids
++
++    def plugin_fields(topic)
++      @extensions.each_with_object({}) do |(extension, by_topic), fields|
++        fields.merge!(extension.loader.fields(self, topic, by_topic[topic.id]))
++      end
++    end
++
++    def poster_user_ids(topic)
++      @extensions.flat_map do |extension, by_topic|
++        if extension.loader.respond_to?(:poster_user_ids)
++          extension.loader.poster_user_ids(by_topic[topic.id]) || EMPTY_LIST
++        else
++          EMPTY_LIST
++        end
++      end
++    end
++
++    private
++
++    def load_extensions
++      return EMPTY_LIST if ids.empty?
++
++      TopicListData.extensions.values.filter_map do |extension|
++        attachments = extension.loader.load(self)
++        [extension, attachments] if attachments
++      end
++    end
++
++    def load_category_users(category_ids)
++      rows(CategoriesQueries::CategoryUsers, category_ids, viewer: viewer.id).index_by(&:category_id)
++    end
++
++    def load_posters
++      user_ids = topics.flat_map do |topic|
++        [topic.user_id, topic.last_post_user_id, topic.featured_user1_id, topic.featured_user2_id,
++         topic.featured_user3_id, topic.featured_user4_id, *poster_user_ids(topic)]
++      end
++      @users = rows(UsersQueries::Posters, user_ids.compact.uniq).index_by(&:id)
++      group_ids = users.values.flat_map { |user| [user.primary_group_id, user.flair_group_id] }.compact.uniq
++      @groups = rows(UsersQueries::PosterGroups, group_ids).index_by(&:id)
++    end
++
++    def load_media
++      topic_upload_ids = topics.filter_map(&:image_upload_id).uniq
++      upload_ids = (topic_upload_ids + groups.values.filter_map(&:flair_upload_id)).uniq
++      @uploads = rows(MediaQueries::Uploads, upload_ids).index_by(&:id)
++      @thumbnails_by_upload = rows(MediaQueries::Thumbnails, topic_upload_ids).group_by(&:upload_id)
++      optimized_ids = thumbnails_by_upload.values.flatten.filter_map(&:optimized_image_id).uniq
++      @optimized_images = rows(MediaQueries::OptimizedImages, optimized_ids).index_by(&:id)
++    end
++
++    def rows(statement, ids, **binds)
++      ids.empty? ? EMPTY_LIST : statement.call(db, ids:, **binds)
++    end
++  end
++end
+diff --git a/lib/topic_list_data/topics.rb b/lib/topic_list_data/topics.rb
+new file mode 100644
+index 00000000000..65526a14618
+--- /dev/null
++++ b/lib/topic_list_data/topics.rb
+@@ -0,0 +1,66 @@
++# frozen_string_literal: true
++
++module TopicListData
++  module Topics
++    def self.load(db, viewer, guardian, options, per_page)
++      statement, binds = statement_and_binds(db, viewer, guardian, options, per_page)
++      statement.call(db, **binds)
++    end
++
++    def self.statement_and_binds(db, viewer, guardian, options, per_page)
++      page = options[:page].to_i
++      parts = []
++      parts << :first_page if page.zero?
++      binds = { viewer: viewer.id, per_page:, page_offset: page * per_page }
++
++      unless guardian.is_admin? && !SiteSetting.suppress_secured_categories_from_admin
++        parts << :restricted_categories
++        binds[:allowed_categories] = guardian.allowed_category_ids
++      end
++      parts << :visible_only if viewer.regular? && !guardian.can_see_unlisted_topics?
++      parts << :no_definitions if options[:no_definitions]
++      if SiteSetting.shared_drafts_category.present?
++        parts << :without_drafts
++        binds[:drafts_category] = SiteSetting.shared_drafts_category.to_i
++      end
++
++      levels = NotificationLevels.all
++      default_level = CategoryUser.default_notification_level
++      query = SiteSetting.max_category_nesting == 3 ? CategoriesQueries::ThreeLevelNotifications : CategoriesQueries::Notifications
++      category_levels = query.call(db, viewer: viewer.id, default_level:)
++      muted_categories = category_levels.filter_map do |row|
++        row.category_id if row.effective_level == levels[:muted] ||
++          (row.notification_level.nil? && default_level == levels[:muted])
++      end
++      watch_precedence = viewer.user_option.watched_precedence_over_muted
++      filter_muted_tags = SiteSetting.tagging_enabled && SiteSetting.remove_muted_tags_from_latest != "never"
++      tag_levels = if filter_muted_tags || (watch_precedence && muted_categories.present?)
++        TopicsQueries::TagNotifications.call(db, viewer: viewer.id)
++      else
++        []
++      end
++
++      if muted_categories.present?
++        binds[:muted_categories] = muted_categories
++        watched = tag_levels.filter_map { |row| row.tag_id if row.notification_level >= levels[:watching] } if watch_precedence
++        if watched.present?
++          parts << :category_mutes_with_watched_tags
++          binds[:watched_tags] = watched
++        else
++          parts << :category_mutes
++        end
++      end
++      if filter_muted_tags
++        muted_tags = tag_levels.filter_map { |row| row.tag_id if row.notification_level == levels[:muted] }
++        if muted_tags.present?
++          parts << (SiteSetting.remove_muted_tags_from_latest == "always" ? :any_muted_tag : :all_muted_tags)
++          binds[:muted_tags] = muted_tags
++          binds[:watched_categories] = watch_precedence ? category_levels.filter_map do |row|
++            row.category_id if row.notification_level && row.notification_level >= levels[:watching]
++          end : []
++        end
++      end
++      [TopicsQueries::VARIANTS.fetch(parts), binds]
++    end
++  end
++end
+diff --git a/lib/topic_list_data/topics_queries.rb b/lib/topic_list_data/topics_queries.rb
+new file mode 100644
+index 00000000000..0076af269cd
+--- /dev/null
++++ b/lib/topic_list_data/topics_queries.rb
+@@ -0,0 +1,131 @@
++# frozen_string_literal: true
++
++module TopicListData
++  module TopicsQueries
++    extend Qsql::Queries
++
++    fragment :pinned, <<~SQL
++      t.pinned_globally AND t.pinned_at IS NOT NULL
++        AND (t.pinned_at > tu.cleared_pinned_at OR tu.cleared_pinned_at IS NULL)
++    SQL
++
++    fragment :viewers_watch_category, <<~SQL
++      OR t.category_id = ANY(:watched_categories)
++    SQL
++
++    # The eligible relation contains only IDs and sort keys. A page hydrates its
++    # projection after the two bounded sorts. Later pages still discount pins.
++    Latest = many <<~SQL
++      WITH eligible AS (
++        SELECT t.id, t.pinned_at, t.bumped_at, ({pinned}) AS pinned
++        FROM topics t
++        LEFT JOIN topic_users tu ON tu.topic_id = t.id AND tu.user_id = :viewer
++        WHERE t.deleted_at IS NULL AND t.archetype <> 'private_message'
++          AND COALESCE(tu.notification_level, 1) > 0
++          /*restricted_categories*/
++          /*visible_only*/
++          /*no_definitions*/
++          /*without_drafts*/
++          /*category_mutes*/
++          /*tag_mutes*/
++      ), pins AS (
++        SELECT id, pinned_at, bumped_at, pinned FROM eligible WHERE pinned
++        ORDER BY pinned_at DESC LIMIT :per_page
++      ), page_ids AS (
++        (SELECT id, pinned_at, bumped_at, pinned FROM eligible WHERE NOT pinned
++         ORDER BY bumped_at DESC LIMIT (:per_page /*first_page_limit*/)
++         OFFSET GREATEST(:page_offset - (SELECT count(*) FROM pins), 0))
++        /*first_page_pins*/
++      )
++      SELECT t.id, t.title, t.slug, t.fancy_title, t.created_at, t.last_posted_at,
++             t.bumped_at, t.views, t.posts_count, t.reply_count, t.like_count,
++             t.user_id, t.last_post_user_id, t.featured_user1_id, t.featured_user2_id,
++             t.featured_user3_id, t.featured_user4_id, t.highest_post_number,
++             t.highest_staff_post_number, t.category_id, t.visible, t.closed, t.archived,
++             t.has_summary, t.archetype, t.subtype, t.pinned_at, t.pinned_globally,
++             t.excerpt, t.featured_link, t.image_upload_id, t.visibility_reason_id, t.locale
++      FROM page_ids p JOIN topics t ON t.id = p.id
++      ORDER BY p.pinned DESC, CASE WHEN p.pinned THEN p.pinned_at ELSE p.bumped_at END DESC
++    SQL
++
++    Latest.optional :restricted_categories, <<~SQL
++      AND (t.category_id = ANY(:allowed_categories) OR NOT EXISTS (
++        SELECT 1 FROM categories c WHERE c.id = t.category_id
++      ))
++    SQL
++    Latest.optional :visible_only, "AND t.visible"
++    Latest.optional :no_definitions, <<~SQL
++      AND NOT EXISTS (SELECT 1 FROM categories c WHERE c.id = t.category_id AND c.topic_id = t.id)
++    SQL
++    Latest.optional :without_drafts, "AND t.category_id <> :drafts_category"
++    Latest.optional :category_mutes, <<~SQL
++      AND (t.category_id IS NULL OR t.category_id <> ALL(:muted_categories) OR tu.notification_level > 1)
++    SQL
++    Latest.optional :category_mutes_with_watched_tags,
++                    category_mutes: <<~SQL
++                      AND (t.category_id IS NULL OR t.category_id <> ALL(:muted_categories)
++                        OR tu.notification_level > 1 OR EXISTS (
++                          SELECT 1 FROM topic_tags tt
++                          WHERE tt.topic_id = t.id AND tt.tag_id = ANY(:watched_tags)
++                        ))
++                    SQL
++
++    Latest.optional :any_muted_tag,
++                    tag_mutes: <<~SQL
++                      AND (NOT EXISTS (
++                        SELECT 1 FROM topic_tags tt WHERE tt.topic_id = t.id AND tt.tag_id = ANY(:muted_tags)
++                      ) {viewers_watch_category})
++                    SQL
++    Latest.optional :all_muted_tags,
++                    tag_mutes: <<~SQL
++                      AND (NOT EXISTS (SELECT 1 FROM topic_tags tt WHERE tt.topic_id = t.id)
++                        OR EXISTS (SELECT 1 FROM topic_tags tt WHERE tt.topic_id = t.id AND tt.tag_id <> ALL(:muted_tags))
++                        {viewers_watch_category})
++                    SQL
++    Latest.optional :first_page,
++                    first_page_limit: "- (SELECT count(*) FROM pins)",
++                    first_page_pins: "UNION ALL SELECT id, pinned_at, bumped_at, pinned FROM pins"
++
++    # Optional states on one axis are mutually exclusive. Declare the product
++    # here so both qsql boot and the standalone schema checker see every plan.
++    VARIANTS =
++      [nil, :first_page].product(
++        [nil, :restricted_categories],
++        [nil, :visible_only],
++        [nil, :no_definitions],
++        [nil, :without_drafts],
++        [nil, :category_mutes, :category_mutes_with_watched_tags],
++        [nil, :any_muted_tag, :all_muted_tags],
++      ).to_h { |parts| [parts.compact.freeze, Latest.variant(*parts.compact)] }.freeze
++
++    TopicUsers = many <<~SQL
++      SELECT topic_id, last_read_post_number, last_visited_at, notification_level,
++             cleared_pinned_at, bookmarked, liked
++      FROM topic_users WHERE user_id = :viewer AND topic_id = ANY(:ids)
++    SQL
++
++    Dismissed = column <<~SQL
++      SELECT topic_id FROM dismissed_topic_users WHERE user_id = :viewer AND topic_id = ANY(:ids)
++    SQL
++
++    FirstPosts = many <<~SQL
++      SELECT id, topic_id, user_id, post_number, post_type, hidden, deleted_at, created_at, like_count
++      FROM posts WHERE topic_id = ANY(:ids) AND post_number = 1 AND deleted_at IS NULL
++    SQL
++
++    NestedTopicIds = column <<~SQL
++      SELECT topic_id FROM nested_topics WHERE topic_id = ANY(:ids)
++    SQL
++
++    TagNotifications = many <<~SQL
++      SELECT tag_id, notification_level FROM tag_users
++      WHERE user_id = :viewer AND (notification_level = 0 OR notification_level >= 3)
++    SQL
++
++    TopicTags = many <<~SQL
++      SELECT tt.topic_id, t.id, t.name, t.slug, t.description, t.description_cooked
++      FROM topic_tags tt JOIN tags t ON t.id = tt.tag_id
++      WHERE tt.topic_id = ANY(:ids)
++    SQL
++  end
++end
+diff --git a/lib/topic_list_data/users_queries.rb b/lib/topic_list_data/users_queries.rb
+new file mode 100644
+index 00000000000..6236f118285
+--- /dev/null
++++ b/lib/topic_list_data/users_queries.rb
+@@ -0,0 +1,18 @@
++# frozen_string_literal: true
++
++module TopicListData
++  module UsersQueries
++    extend Qsql::Queries
++
++    Posters = many <<~SQL
++      SELECT id, username, name, uploaded_avatar_id, primary_group_id, flair_group_id,
++             admin, moderator, trust_level
++      FROM users WHERE id = ANY(:ids)
++    SQL
++
++    PosterGroups = many <<~SQL
++      SELECT id, name, flair_icon, flair_upload_id, flair_bg_color, flair_color
++      FROM groups WHERE id = ANY(:ids)
++    SQL
++  end
++end
+diff --git a/lib/topic_list_responder.rb b/lib/topic_list_responder.rb
+index 52d1e94b6f3..8e5914611bf 100644
+--- a/lib/topic_list_responder.rb
++++ b/lib/topic_list_responder.rb
+@@ -19,7 +19,13 @@ module TopicListResponder
+         )
+         render "list/list"
+       end
+-      format.json { render_serialized(list, TopicListSerializer) }
++      format.json do
++        if list.is_a?(TopicListData::Page)
++          render json: TopicListData::Renderer.dump(list)
++        else
++          render_serialized(list, TopicListSerializer)
++        end
++      end
+       format.md do
+         localize_topic_list_content(list)
+         title =
+-- 
+2.56.1
+

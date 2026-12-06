@@ -1,0 +1,9 @@
+# Phase 3 design
+
+`lib/topic_list_data/` owns the authenticated global Latest read path. `Auth` does token and viewer reads through seams next to cookie auth; `Access` and `Tags` own permission and tag projections; `Topics` selects the page; `Users` and `Categories` load only list fields. `ListController` selects the data source once and `TopicListResponder` uses its JSON renderer. The benchmark plugin alone selects the source/connection by request header and observes timings.
+
+Latest plans are compiled at boot: visibility, authorized categories, category-definition exclusion, muted-category inheritance, watched-tag precedence, muted-tag policy, drafts and first-page pins are optional SQL parts, not boolean binds. Site settings and per-viewer mute/permission data select one entry in a boot-declared 288-shape table; the request supplies only that shape’s binds. Each SQL part may replace multiple named markers and expand an existing fragment. No SQL assembly occurs on requests.
+
+Each plugin registers one loader and its ordered fields using `TopicListData.register(:solved, loader: Solved::Latest, fields: %i[...])`. The loader gets a page (`db`, `viewer`, `guardian`, `topics`, `ids`, `first_posts`) and returns topic-ID-indexed attachments. `Solved::Latest.fields(page, topic, attachment)` returns an ordered hash with absent fields omitted; the renderer inserts those fields in legacy wire order. Candidate implementations use ordered hashes and the same JSON encoder versus direct JSON assembly; keep the faster byte-identical approach.
+
+Parity and statement origin are fail-closed checks, independent of timing. The frozen Phase 2 adapter is loaded only by the benchmark; its timings run with the new path and baseline in one process. No new cross-request result caches; compare plan shapes and total latency before drawing conclusions.
