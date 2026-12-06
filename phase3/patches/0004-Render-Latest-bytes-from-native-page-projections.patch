@@ -1,0 +1,580 @@
+From fb629e713871891a22fca87df1fdfae0a99af063 Mon Sep 17 00:00:00 2001
+From: Jarvis <sam+jarvis@samsaffron.com>
+Date: Sun, 6 Dec 2026 12:59:29 +1100
+Subject: [PATCH 4/8] Render Latest bytes from native page projections
+
+---
+ lib/topic_list_data/categories_queries.rb |   4 +-
+ lib/topic_list_data/media_queries.rb      |   2 +-
+ lib/topic_list_data/page.rb               |   8 +-
+ lib/topic_list_data/renderer.rb           | 236 ++++++++++++++++++++++
+ lib/topic_list_data/renderer/images.rb    |  87 ++++++++
+ lib/topic_list_data/renderer/posters.rb   | 125 ++++++++++++
+ lib/topic_list_data/topics.rb             |   2 +-
+ lib/topic_list_data/topics_queries.rb     |   6 +-
+ 8 files changed, 465 insertions(+), 5 deletions(-)
+ create mode 100644 lib/topic_list_data/renderer.rb
+ create mode 100644 lib/topic_list_data/renderer/images.rb
+ create mode 100644 lib/topic_list_data/renderer/posters.rb
+
+diff --git a/lib/topic_list_data/categories_queries.rb b/lib/topic_list_data/categories_queries.rb
+index f831b7a399f..a0d0c64e1cd 100644
+--- a/lib/topic_list_data/categories_queries.rb
++++ b/lib/topic_list_data/categories_queries.rb
+@@ -5,8 +5,10 @@ module TopicListData
+     extend Qsql::Queries
+ 
+     PageCategories = many <<~SQL
+-      SELECT id, name, slug, color, text_color, parent_category_id, read_restricted
++      SELECT id, name, slug, color, text_color, parent_category_id, read_restricted,
++             style_type, icon, emoji
+       FROM categories WHERE id = ANY(:ids)
++        OR id IN (SELECT parent_category_id FROM categories WHERE id = ANY(:ids))
+     SQL
+ 
+     CategoryUsers = many <<~SQL
+diff --git a/lib/topic_list_data/media_queries.rb b/lib/topic_list_data/media_queries.rb
+index 07811b2f3e1..d6ca5657512 100644
+--- a/lib/topic_list_data/media_queries.rb
++++ b/lib/topic_list_data/media_queries.rb
+@@ -5,7 +5,7 @@ module TopicListData
+     extend Qsql::Queries
+ 
+     Uploads = many <<~SQL
+-      SELECT id, url, width, height, thumbnail_width, thumbnail_height, secure, animated, extension
++      SELECT id, url, width, height, filesize, secure
+       FROM uploads WHERE id = ANY(:ids)
+     SQL
+ 
+diff --git a/lib/topic_list_data/page.rb b/lib/topic_list_data/page.rb
+index 718c5ac3259..8cb2efa1d48 100644
+--- a/lib/topic_list_data/page.rb
++++ b/lib/topic_list_data/page.rb
+@@ -49,6 +49,7 @@ module TopicListData
+     def nested_topic?(topic) = nested_topic_ids.include?(topic.id)
+     def translated_topic?(_topic) = false # Localized lists are not supported by this source.
+     def group_ids = viewer.belonging_to_group_ids
++    def theme_modifiers = guardian.topic_list_theme_modifiers
+ 
+     def plugin_fields(topic)
+       @extensions.each_with_object({}) do |(extension, by_topic), fields|
+@@ -93,7 +94,12 @@ module TopicListData
+ 
+     def load_media
+       topic_upload_ids = topics.filter_map(&:image_upload_id).uniq
+-      upload_ids = (topic_upload_ids + groups.values.filter_map(&:flair_upload_id)).uniq
++      upload_ids = topic_upload_ids + groups.values.filter_map(&:flair_upload_id)
++      if users.key?(Discourse::SYSTEM_USER_ID) && SiteSetting.use_site_small_logo_as_system_avatar
++        logo_id = SiteSetting.current[:logo_small].to_i
++        upload_ids << logo_id if logo_id != Upload::SEEDED_ID_THRESHOLD
++      end
++      upload_ids.uniq!
+       @uploads = rows(MediaQueries::Uploads, upload_ids).index_by(&:id)
+       @thumbnails_by_upload = rows(MediaQueries::Thumbnails, topic_upload_ids).group_by(&:upload_id)
+       optimized_ids = thumbnails_by_upload.values.flatten.filter_map(&:optimized_image_id).uniq
+diff --git a/lib/topic_list_data/renderer.rb b/lib/topic_list_data/renderer.rb
+new file mode 100644
+index 00000000000..b671c57310b
+--- /dev/null
++++ b/lib/topic_list_data/renderer.rb
+@@ -0,0 +1,236 @@
++# frozen_string_literal: true
++
++module TopicListData
++  # Wire format for authenticated global Latest. Keep the attribute order in sync
++  # with TopicListSerializer and TopicListItemSerializer; nil and omission differ.
++  class Renderer
++    def self.dump(page)
++      MultiJson.dump(new(page).as_json)
++    end
++
++    def initialize(page)
++      @page = page
++      @guardian = page.guardian
++      @viewer = page.viewer
++      @posters = Posters.new(page)
++    end
++
++    def as_json
++      ensure_supported!
++      list = { can_create_topic: @guardian.can_create?(Topic), filter: :latest }
++      topics = @page.topics
++      per_page = @page.per_page
++      if @page.more_topics_url.present? && topics.size == per_page
++        list[:more_topics_url] = @page.more_topics_url
++      end
++      list[:per_page] = per_page
++      list[:top_tags] = Tag.top_tags(guardian: @guardian) if Tag.include_tags?
++      list[:topics] = topics.map { |topic| render_topic(topic) }
++      list[:categories] = categories(topics) if @guardian.can_lazy_load_categories?
++
++      # The association sideloads precede the root in the original response.
++      @posters.sideloads.merge!(topic_list: list)
++    end
++
++    private
++
++    # Other list types and these optional projections need extra rows or fields.
++    def ensure_supported!
++      if SiteSetting.content_localization_enabled || SiteSetting.nested_replies_enabled
++        raise ArgumentError, "qsql Latest does not support localized or nested topics"
++      end
++      if theme_modifiers.serialize_topic_op_likes_data ||
++           DiscoursePluginRegistry.apply_modifier(:serialize_topic_op_likes_data, false)
++        raise ArgumentError, "qsql Latest does not support topic OP likes data"
++      end
++    end
++
++    def render_topic(topic)
++      topic_user = @page.topic_users[topic.id]
++      pinned = PinnedCheck.pinned?(topic, topic_user)
++      poster_users, poster_roles, single_poster = @posters.for_topic(topic)
++
++      fields = {}
++      fancy_title =
++        if SiteSetting.title_fancy_entities?
++          topic.fancy_title || Topic.fancy_title(topic.title)
++        else
++          ERB::Util.html_escape(topic.title)
++        end
++      fields[:fancy_title] = fancy_title if fancy_title.present?
++      fields[:id] = topic.id
++      fields[:title] = topic.title
++      fields[:slug] = topic.slug || (topic.title.blank? ? "" : Slug.for(topic.title))
++      fields[:posts_count] = topic.posts_count
++      fields[:reply_count] = topic.reply_count
++      fields[:highest_post_number] = highest_post_number(topic)
++      fields[:image_url] = images.image_url(topic)
++      fields[:created_at] = topic.created_at
++      fields[:last_posted_at] = topic.last_posted_at
++      fields[:bumped] = topic.created_at < topic.bumped_at
++      fields[:bumped_at] = topic.bumped_at
++      fields[:archetype] = topic.archetype
++      fields[:unseen] = unseen?(topic, topic_user)
++      if topic_user
++        unread = Unread.new(topic, topic_user, @guardian).unread_posts
++        fields[:last_read_post_number] = topic_user.last_read_post_number
++        fields[:unread] = 0
++        fields[:new_posts] = unread
++        fields[:unread_posts] = unread
++      end
++      fields[:pinned] = pinned
++      fields[:unpinned] = PinnedCheck.unpinned?(topic, topic_user)
++      fields[:excerpt] = topic.excerpt if pinned || include_excerpts?
++      fields[:visible] = topic.visible
++      fields[:closed] = topic.closed
++      fields[:archived] = topic.archived
++      fields[:is_warning] = true if topic.subtype == TopicSubtype.moderator_warning
++      fields[:notification_level] = topic_user.notification_level if topic_user
++      fields[:bookmarked] = topic_user&.bookmarked
++      fields[:liked] = topic_user&.liked
++      if topic.title.match?(/:[\w\-+]+:/)
++        fields[:unicode_title] = Emoji.gsub_emoji_to_unicode(topic.title)
++      end
++      fields[:thumbnails] = images.thumbnails(topic) if images.include_thumbnails?
++      if topic.visibility_reason_id.present?
++        fields[:visibility_reason_id] = topic.visibility_reason_id
++      end
++
++      append_tags(fields, topic) if @guardian.can_see_tags?(topic)
++      fields[:views] = topic.views
++      fields[:like_count] = topic.like_count
++      fields[:has_summary] = topic.has_summary
++      fields[:last_poster_username] = poster_users
++        .find { |user| user.id == topic.last_post_user_id }
++        &.username
++      fields[:category_id] = topic.category_id
++      fields[:op_like_count] = @page.first_posts[topic.id]&.like_count
++      fields[:pinned_globally] = topic.pinned_globally
++      if SiteSetting.topic_featured_link_enabled
++        link = topic.featured_link
++        fields[:featured_link] = link
++        fields[:featured_link_root_domain] = MiniSuffix.domain(
++          UrlHelper.encode_and_parse(link).hostname,
++        ) if link.present?
++      end
++      fields[:is_hot] = hot_topic_ids.include?(topic.id) if include_hot?
++
++      # Latest never opts into the embedded last_poster association.
++      fields.merge!(@page.plugin_fields(topic))
++      fields[:posters] = @posters.render(
++        poster_users,
++        poster_roles,
++        topic.last_post_user_id,
++        single_poster,
++      )
++      fields
++    end
++
++    def highest_post_number(topic)
++      (whisperer? && topic.highest_staff_post_number) || topic.highest_post_number
++    end
++
++    def whisperer?
++      return @whisperer if defined?(@whisperer)
++      @whisperer = @guardian.is_whisperer?
++    end
++
++    def unseen?(topic, topic_user)
++      return false unless topic_user&.last_read_post_number.nil?
++      return false if @page.dismissed_topic_ids.include?(topic.id)
++      @new_topic_start ||= @viewer.user_option.treat_as_new_topic_start_date
++      topic.created_at >= @new_topic_start
++    end
++
++    def include_excerpts?
++      return @include_excerpts if defined?(@include_excerpts)
++      @include_excerpts =
++        SiteSetting.always_include_topic_excerpts || theme_modifiers.serialize_topic_excerpts
++    end
++
++    def include_hot?
++      return @include_hot if defined?(@include_hot)
++      theme_enabled = theme_modifiers.serialize_topic_is_hot
++      plugin_enabled = DiscoursePluginRegistry.apply_modifier(:serialize_topic_is_hot, false)
++      @include_hot = theme_enabled || plugin_enabled
++    end
++
++    def hot_topic_ids
++      @hot_topic_ids ||= TopicHotScore.hottest_topic_ids
++    end
++
++    def append_tags(fields, topic)
++      tags = @page.tags_by_topic.fetch(topic.id, [])
++      if !tags.empty? && !@guardian.is_admin?
++        visible_ids = @guardian.visible_tag_ids
++        tags = tags.select { |tag| visible_ids.include?(tag.id) }
++      end
++      tags =
++        if SiteSetting.tags_sort_alphabetically
++          tags.sort_by(&:name)
++        else
++          count_column = Tag.topic_count_column(@guardian)
++          tags.sort_by { |tag| tag.public_send(count_column) }.reverse!
++        end
++      descriptions = {}
++      fields[:tags] = tags.map do |tag|
++        descriptions[tag.name] = tag.description&.truncate(TopicTagsMixin::DESCRIPTION_LIMIT)
++        { id: tag.id, name: tag.name, slug: tag.slug.presence || "#{tag.id}-tag" }
++      end
++      descriptions.compact!
++      fields[:tags_descriptions] = descriptions
++    end
++
++    def categories(topics)
++      seen = {}
++      topics.each do |topic|
++        category = @page.categories[topic.category_id]
++        next unless category
++        if (parent = @page.categories[category.parent_category_id])
++          seen[parent.id] ||= category_badge(parent)
++        end
++        seen[category.id] ||= category_badge(category)
++      end
++      seen.values
++    end
++
++    def category_badge(category)
++      id = category.id
++      fields = {
++        id:,
++        name:
++          (
++            if id == SiteSetting.uncategorized_category_id
++              I18n.t("uncategorized_category_name")
++            else
++              category.name
++            end
++          ),
++        slug: category.slug,
++        color: category.color,
++        text_color: category.text_color,
++        style_type: Category.style_types.key(category.style_type),
++        icon: category.icon,
++        emoji: category.emoji,
++        read_restricted: category.read_restricted,
++      }
++      fields[
++        :parent_category_id
++      ] = category.parent_category_id if category.parent_category_id.present?
++      fields
++    end
++
++    def images
++      @images ||= Images.new(@page, theme_modifiers)
++    end
++
++    def theme_modifiers
++      @theme_modifiers ||=
++        if @page.respond_to?(:theme_modifiers)
++          @page.theme_modifiers
++        else
++          ThemeModifierHelper.new(request: @guardian.request)
++        end
++    end
++  end
++end
+diff --git a/lib/topic_list_data/renderer/images.rb b/lib/topic_list_data/renderer/images.rb
+new file mode 100644
+index 00000000000..10e4e58a950
+--- /dev/null
++++ b/lib/topic_list_data/renderer/images.rb
+@@ -0,0 +1,87 @@
++# frozen_string_literal: true
++
++module TopicListData
++  class Renderer
++    class Images
++      def initialize(page, theme_modifiers)
++        @page = page
++        @theme_modifiers = theme_modifiers
++        @share_size = Topic.share_thumbnail_size
++      end
++
++      def include_thumbnails?
++        extra_sizes.present? || DiscoursePluginRegistry.topic_thumbnail_sizes.present?
++      end
++
++      def image_url(topic)
++        upload = @page.uploads[topic.image_upload_id]
++        records = @page.thumbnails_by_upload.fetch(topic.image_upload_id, [])
++        thumbnail =
++          records.find do |record|
++            record.max_width == @share_size[0] && record.max_height == @share_size[1]
++          end
++        enqueue(topic.id, []) if thumbnail.nil? && thumbnailable?(upload)
++
++        optimized = @page.optimized_images[thumbnail.optimized_image_id] if thumbnail
++        raw_url = optimized&.url || upload&.url
++        UrlHelper.cook_url(raw_url, secure: upload&.secure, local: true) if raw_url
++      end
++
++      def thumbnails(topic)
++        upload = @page.uploads[topic.image_upload_id]
++        return unless thumbnailable?(upload)
++
++        infos = [thumbnail_info(nil, nil, upload, upload.secure)]
++        sizes = (@thumbnail_sizes ||= Topic.thumbnail_sizes + extra_sizes)
++        found = 0
++        @page
++          .thumbnails_by_upload
++          .fetch(upload.id, [])
++          .each do |thumbnail|
++            next unless sizes.include?([thumbnail.max_width, thumbnail.max_height])
++            found += 1
++            if (image = @page.optimized_images[thumbnail.optimized_image_id])
++              infos << thumbnail_info(
++                thumbnail.max_width,
++                thumbnail.max_height,
++                image,
++                upload.secure,
++              )
++            end
++          end
++        enqueue(topic.id, extra_sizes, include_extra_sizes: true) if found < sizes.length
++        infos.sort_by! { |info| -info[:width] * info[:height] }
++      end
++
++      private
++
++      def thumbnail_info(max_width, max_height, image, secure)
++        {
++          max_width:,
++          max_height:,
++          width: image.width,
++          height: image.height,
++          url: UrlHelper.cook_url(image.url, secure:, local: true),
++        }
++      end
++
++      def thumbnailable?(upload)
++        upload && upload.filesize < SiteSetting.max_image_size_kb.to_i.kilobytes && upload.width &&
++          upload.height
++      end
++
++      def extra_sizes
++        @extra_sizes ||= @theme_modifiers.topic_thumbnail_sizes
++      end
++
++      def enqueue(topic_id, sizes, include_extra_sizes: false)
++        return unless SiteSetting.create_thumbnails
++        key = "generate_topic_thumbnail_enqueue_#{topic_id}_#{sizes.inspect}"
++        return unless Discourse.redis.set(key, 1, nx: true, ex: 1.minute)
++        args = { topic_id: }
++        args[:extra_sizes] = sizes if include_extra_sizes
++        Jobs.enqueue(:generate_topic_thumbnails, args)
++      end
++    end
++  end
++end
+diff --git a/lib/topic_list_data/renderer/posters.rb b/lib/topic_list_data/renderer/posters.rb
+new file mode 100644
+index 00000000000..2ea16530708
+--- /dev/null
++++ b/lib/topic_list_data/renderer/posters.rb
+@@ -0,0 +1,125 @@
++# frozen_string_literal: true
++
++module TopicListData
++  class Renderer
++    class Posters
++      def initialize(page)
++        @page = page
++        @sideloads = {}
++        @users = {}
++        @primary_groups = {}
++        @flair_groups = {}
++      end
++
++      attr_reader :sideloads
++
++      def for_topic(topic)
++        original = topic.user_id
++        latest = topic.last_post_user_id
++        featured = [
++          topic.featured_user1_id,
++          topic.featured_user2_id,
++          topic.featured_user3_id,
++          topic.featured_user4_id,
++        ]
++        extra = Array(@page.poster_user_ids(topic))
++        ids = [original, *extra, latest, *featured.compact.uniq]
++        users = ids.uniq.filter_map { |id| @page.users[id] }.take(5)
++        if latest != original && !extra.include?(latest)
++          users.reject! { |user| user.id == latest }
++          users << @page.users[latest] if @page.users[latest]
++        end
++
++        roles = Hash.new { |hash, id| hash[id] = [] }
++        translations = (@translations ||= TopicPostersSummary.translations)
++        roles[original] << translations[:original_poster]
++        roles[latest] << translations[:most_recent_poster]
++        recent = featured.last(TopicFeaturedUsers.recent_poster_count)
++        featured.compact.uniq.each do |id|
++          roles[id] << translations[recent.include?(id) ? :recent_poster : :frequent_poster]
++        end
++        extra.each { |id| roles[id] << (@extra_role ||= I18n.t(:accepted_answer)) }
++        [users, roles, ids.uniq.size == 1]
++      end
++
++      def render(users, roles, latest, single_poster)
++        users.map do |user|
++          primary_group = @page.groups[user.primary_group_id]
++          flair_group = @page.groups[user.flair_group_id]
++          sideload(user, primary_group, flair_group)
++          extras = single_poster ? "latest single" : "latest" if latest == user.id
++          {
++            extras:,
++            description: roles[user.id].join(@translations[:joiner]),
++            user_id: user.id,
++            primary_group_id: primary_group&.id,
++            flair_group_id: flair_group&.id,
++          }
++        end
++      end
++
++      private
++
++      def sideload(user, primary_group, flair_group)
++        @sideloads[:users] ||= []
++        @sideloads[:primary_groups] ||= []
++        @sideloads[:flair_groups] ||= []
++
++        unless @users[user.id]
++          @sideloads[:users] << user_fields(user, primary_group, flair_group)
++          @users[user.id] = true
++        end
++        if primary_group && !@primary_groups[primary_group.id]
++          @sideloads[:primary_groups] << { id: primary_group.id, name: primary_group.name }
++          @primary_groups[primary_group.id] = true
++        end
++        if flair_group && !@flair_groups[flair_group.id]
++          @sideloads[:flair_groups] << flair_fields(flair_group)
++          @flair_groups[flair_group.id] = true
++        end
++      end
++
++      def user_fields(user, primary_group, flair_group)
++        fields = { id: user.id, username: user.username }
++        fields[:name] = user.name if SiteSetting.enable_names?
++        fields[:avatar_template] = avatar_template(user)
++        fields[:flair_name] = flair_group.name if flair_group
++        fields[:flair_url] = flair_url(flair_group) if flair_group &&
++          flair_url(flair_group).present?
++        fields[:flair_bg_color] = flair_group.flair_bg_color if flair_group&.flair_bg_color.present?
++        fields[:flair_color] = flair_group.flair_color if flair_group&.flair_color.present?
++        fields[:flair_group_id] = user.flair_group_id if user.flair_group_id.present?
++        fields[:primary_group_name] = primary_group.name if primary_group
++        fields[:admin] = true if user.admin
++        fields[:moderator] = true if user.moderator
++        fields[:trust_level] = user.trust_level
++        fields
++      end
++
++      def avatar_template(user)
++        if user.id == Discourse::SYSTEM_USER_ID && SiteSetting.use_site_small_logo_as_system_avatar
++          logo = @page.uploads[SiteSetting.current[:logo_small].to_i]
++          return Discourse.store.cdn_url(logo.url) if logo
++        end
++        User.avatar_template(user.username, user.uploaded_avatar_id)
++      end
++
++      def flair_fields(group)
++        {
++          id: group.id,
++          name: group.name,
++          flair_url: flair_url(group),
++          flair_bg_color: group.flair_bg_color,
++          flair_color: group.flair_color,
++        }
++      end
++
++      def flair_url(group)
++        return group.flair_icon if group.flair_icon.present?
++        if (upload = @page.uploads[group.flair_upload_id])
++          GlobalPath.upload_cdn_path(upload.url)
++        end
++      end
++    end
++  end
++end
+diff --git a/lib/topic_list_data/topics.rb b/lib/topic_list_data/topics.rb
+index 65526a14618..751174d4851 100644
+--- a/lib/topic_list_data/topics.rb
++++ b/lib/topic_list_data/topics.rb
+@@ -13,7 +13,7 @@ module TopicListData
+       parts << :first_page if page.zero?
+       binds = { viewer: viewer.id, per_page:, page_offset: page * per_page }
+ 
+-      unless guardian.is_admin? && !SiteSetting.suppress_secured_categories_from_admin
++      unless Access.all_categories_allowed?(guardian)
+         parts << :restricted_categories
+         binds[:allowed_categories] = guardian.allowed_category_ids
+       end
+diff --git a/lib/topic_list_data/topics_queries.rb b/lib/topic_list_data/topics_queries.rb
+index 0076af269cd..b25b44c1049 100644
+--- a/lib/topic_list_data/topics_queries.rb
++++ b/lib/topic_list_data/topics_queries.rb
+@@ -48,6 +48,10 @@ module TopicListData
+       ORDER BY p.pinned DESC, CASE WHEN p.pinned THEN p.pinned_at ELSE p.bumped_at END DESC
+     SQL
+ 
++    Latest.row do
++      def private_message? = false # Latest never selects private messages.
++    end
++
+     Latest.optional :restricted_categories, <<~SQL
+       AND (t.category_id = ANY(:allowed_categories) OR NOT EXISTS (
+         SELECT 1 FROM categories c WHERE c.id = t.category_id
+@@ -123,7 +127,7 @@ module TopicListData
+     SQL
+ 
+     TopicTags = many <<~SQL
+-      SELECT tt.topic_id, t.id, t.name, t.slug, t.description, t.description_cooked
++      SELECT tt.topic_id, t.id, t.name, t.slug, t.description, t.staff_topic_count, t.public_topic_count
+       FROM topic_tags tt JOIN tags t ON t.id = tt.tag_id
+       WHERE tt.topic_id = ANY(:ids)
+     SQL
+-- 
+2.56.1
+

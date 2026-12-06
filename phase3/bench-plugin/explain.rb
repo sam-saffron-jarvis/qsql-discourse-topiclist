@@ -23,20 +23,20 @@ module QsqlTopicListPhase3
           raise "Latest statement or binds differ between native modes: #{keys.join('/')}"
         end
       end
-      pg = QsqlTopicListPhase3.open_pg
-      artifact("explain.jsonl") do |file|
-        groups.each_value.with_index do |samples, index|
-          sample = samples.first
-          statement = sample.fetch(:statement)
-          values = statement.params.map { |param| sample.fetch(:binds).fetch(param.name.to_sym) }
-          plans = explain_statement(pg, statement, values, reverse: index.odd?)
-          jsonl(file, sample.slice(:username, :page).merge(
-            label: statement.label, parameters: statement.params.map(&:to_h), plans: plans,
-          ))
+      ActiveRecord::Base.connection_pool.with_connection do |adapter|
+        pg = adapter.raw_connection
+        artifact("explain.jsonl") do |file|
+          groups.each_value.with_index do |samples, index|
+            sample = samples.first
+            statement = sample.fetch(:statement)
+            values = statement.params.map { |param| sample.fetch(:binds).fetch(param.name.to_sym) }
+            plans, repeated, automatic = explain_statement(pg, statement, values, reverse: index.odd?)
+            jsonl(file, sample.slice(:username, :page).merge(
+              label: statement.label, parameters: statement.params.map(&:to_h), plans:, repeated:, automatic:,
+            ))
+          end
         end
       end
-    ensure
-      pg&.finish
     end
 
     def latest_samples(users)
@@ -68,9 +68,8 @@ module QsqlTopicListPhase3
     end
 
     def explain_statement(pg, statement, values, reverse:)
-      # Use the exact compiled SQL and its real parameter values, on a fresh
-      # connection. PostgreSQL chooses the two plan types, not the harness.
-      # Read-only mode and a short timeout bound even the ANALYZE executions.
+      # Use the real Rails session configuration and exact compiled SQL/binds;
+      # all execution, including EXPLAIN ANALYZE, is read-only.
       pg.exec("BEGIN READ ONLY").clear
       pg.exec("SET LOCAL statement_timeout = '5s'").clear
       pg.exec("PREPARE phase3_latest AS #{statement.sql}").clear
@@ -78,19 +77,36 @@ module QsqlTopicListPhase3
       execute = "EXECUTE phase3_latest#{"(#{params})" unless params.empty?}"
       modes = %w[force_generic_plan force_custom_plan]
       modes.reverse! if reverse
-      modes.to_h do |mode|
-        pg.exec("SET LOCAL plan_cache_mode = #{mode}").clear
-        doc = pg.exec("EXPLAIN (ANALYZE, BUFFERS, TIMING OFF, SUMMARY ON, FORMAT JSON) #{execute}") do |result|
-          JSON.parse(result.getvalue(0, 0)).fetch(0)
+      plans = {}
+      repeated = modes.index_with { [] }
+      18.times do |index|
+        modes.rotate(index).each do |mode|
+          pg.exec("SET LOCAL plan_cache_mode = #{mode}").clear
+          doc = pg.exec("EXPLAIN (ANALYZE, BUFFERS, TIMING OFF, SUMMARY ON, FORMAT JSON) #{execute}") do |result|
+            JSON.parse(result.getvalue(0, 0)).fetch(0)
+          end
+          # Discard the first three pairs; retain an entire warmed plan for each mode.
+          next if index < 3
+
+          plans[mode] ||= doc
+          repeated.fetch(mode) << doc.slice("Planning Time", "Execution Time").merge(
+            doc.fetch("Plan").slice("Shared Hit Blocks", "Shared Read Blocks", "Actual Rows"),
+          )
         end
-        [mode, doc]
       end
+      pg.exec("DEALLOCATE phase3_latest").clear
+      pg.exec("SET LOCAL plan_cache_mode = auto").clear
+      pg.exec("PREPARE phase3_latest AS #{statement.sql}").clear
+      12.times { pg.exec(execute).clear }
+      automatic = pg.exec("SELECT generic_plans, custom_plans FROM pg_prepared_statements WHERE name = 'phase3_latest'") do |result|
+        result[0].transform_values(&:to_i)
+      end
+      [plans, repeated, automatic]
     ensure
-      # Deallocation is not implied by rollback. Never mask an EXPLAIN error.
       if pg.transaction_status != PG::PQTRANS_IDLE
         pg.exec("ROLLBACK").clear
-        pg.exec("DEALLOCATE ALL").clear
       end
+      pg.exec("DEALLOCATE phase3_latest").clear unless pg.finished?
     end
 
     def sql_literal(pg, value)

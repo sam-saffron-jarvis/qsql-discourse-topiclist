@@ -1,7 +1,7 @@
 From 51d82e16283c83770d88143c5536e92d5b9d59d9 Mon Sep 17 00:00:00 2001
 From: Jarvis <sam+jarvis@samsaffron.com>
 Date: Sun, 6 Dec 2026 12:57:16 +1100
-Subject: [PATCH 2/2] Port bundled topic list plugin fields to the native page
+Subject: [PATCH 2/8] Port bundled topic list plugin fields to the native page
  API
 
 ---

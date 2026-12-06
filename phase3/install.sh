@@ -36,8 +36,9 @@ tar -C "$work" -cf - discourse.bundle qsql.bundle |
     if [[ ! -d "$qsql/.git" ]]; then
       git clone --no-hardlinks --no-checkout "$dir/vendor/qsql" "$qsql"
     fi
-    git -C "$qsql" fetch --no-tags "$stage/qsql.bundle" refs/heads/topiclist:refs/heads/topiclist
-    git -C "$qsql" switch topiclist
+    git -C "$qsql" fetch --no-tags "$stage/qsql.bundle" refs/heads/topiclist
+    git -C "$qsql" switch topiclist 2>/dev/null || git -C "$qsql" switch -c topiclist FETCH_HEAD
+    git -C "$qsql" merge --ff-only FETCH_HEAD
     [[ $(git -C "$qsql" rev-parse HEAD) == "$3" ]]
     printf "Discourse %s\nqsql %s\n" "$2" "$3"
   ' bash "$base" "$head" "$revision"

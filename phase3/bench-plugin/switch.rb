@@ -15,12 +15,31 @@ module QsqlTopicListPhase3
         return [400, { "Content-Type" => "text/plain" }, ["Unsupported benchmark request"]]
       end
 
-      TopicListData.with_db(QsqlTopicListPhase3.connections.fetch(mode)) { super }
+      # This fixture is single-site. Borrow the same configured pool lease as Rails;
+      # the standard Rails executor releases the lease at the end of the request.
+      TopicListData.with_db(QsqlTopicListPhase3.leased_db(prepare: mode == "native-prepared")) { super }
     end
   end
 
   class << self
-    attr_reader :connections
+    def leased_db(prepare:)
+      pg = ActiveRecord::Base.lease_connection.raw_connection
+      db = if prepare
+        Qsql.connect(pg)
+      else
+        # The same PG lease is reused across arms; qsql.connect deliberately
+        # returns one wrapper per PG connection. An unprepared wrapper keeps
+        # separate type/signature state and creates no prepared statements.
+        @unprepared ||= ObjectSpace::WeakKeyMap.new
+        @unprepared[pg] ||= Qsql::DB.new(pg, prepare: false)
+      end
+      @native_prepared[pg] = db if prepare
+      db
+    end
+
+    def prepared_catalogs
+      [Phase2.connection("prepared"), *@native_prepared.values]
+    end
 
     def open_pg
       config = ActiveRecord::Base.connection_db_config.configuration_hash
@@ -33,11 +52,10 @@ module QsqlTopicListPhase3
     def boot!
       TopicListData.load_queries!
       Phase2.boot! # Includes the dedicated production fixture guard.
-      @connections = {
-        "native-prepared" => Qsql.connect(open_pg, prepare: true),
-        "native-unprepared" => Qsql.connect(open_pg, prepare: false),
-      }.freeze
-      Qsql.boot!(@connections.fetch("native-prepared"))
+      @native_prepared = {}
+      ActiveRecord::Base.connection_pool.with_connection do |adapter|
+        Qsql.boot!(Qsql.connect(adapter.raw_connection))
+      end
       Rails.application.singleton_class.prepend(RequestSwitch)
     end
   end

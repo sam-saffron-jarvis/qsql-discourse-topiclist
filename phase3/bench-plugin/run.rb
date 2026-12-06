@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-# RUBYOPT loads the pinned Phase 3 qsql before Rails loads the plugins. Alias
+# The benchmark launcher loads the pinned Phase 3 qsql before Rails loads the plugins. Alias
 # the frozen adapter's absolute require_relative without loading a second copy.
-abort "Load the Phase 3 qsql with RUBYOPT before booting Rails" unless defined?(Qsql::DB)
+abort "Load the Phase 3 qsql before booting Rails" unless defined?(Qsql::DB)
 frozen_qsql = File.expand_path("../vendor/qsql/lib/qsql.rb", __dir__)
 $LOADED_FEATURES << frozen_qsql unless $LOADED_FEATURES.include?(frozen_qsql)
 
@@ -12,6 +12,7 @@ require_relative "../phase2/measure"
 require_relative "switch"
 require_relative "explain"
 require_relative "inventory"
+require_relative "experiments"
 
 module QsqlTopicListPhase3
   USERS = QsqlTopicListMeasure::USERS
@@ -21,7 +22,7 @@ module QsqlTopicListPhase3
     "native-prepared" => "native-prepared",
     "native-unprepared" => "native-unprepared",
   }.freeze
-  MODES = %w[smoke parity zero-sql timed split explain all].freeze
+  MODES = %w[smoke parity zero-sql timed split explain experiments all].freeze
   WARMUPS = QsqlTopicListMeasure::WARMUPS
   ROUNDS = 16 # Four forward/reverse cycles; four visits to each slot on each page.
   REQUESTS = QsqlTopicListMeasure::REQUESTS
@@ -31,14 +32,15 @@ module QsqlTopicListPhase3
   class Run < QsqlTopicListMeasure::Run
     include Explain
     include Inventory
+    include Experiments
 
     def run
       $stdout.sync = true
       puts "[qsql-phase3] artifacts: #{@output}"
       stage("boot") do
         QsqlTopicListPhase3.boot!
-        @statements = Qsql.queries.flat_map(&:known_statements)
-        @native_statements = @statements.select do |stmt|
+        statements = Qsql.queries.flat_map(&:known_statements)
+        @native_statements = statements.select do |stmt|
           path = stmt.query.location.to_s
           path.match?(%r{(?:\A|/)lib/topic_list_data/}) || path.match?(%r{(?:\A|/)plugins/[^/]+/.*_queries\.rb:\d+})
         end
@@ -47,7 +49,7 @@ module QsqlTopicListPhase3
       end
       users = @mode == "smoke" ? USERS.first(1) : USERS
       stage("login") { login(users) }
-      stage("parity") { parity("parity", users) } unless %w[zero-sql explain].include?(@mode)
+      stage("parity") { parity("parity", users) } unless %w[zero-sql explain experiments].include?(@mode)
       stage("zero-sql") { zero_sql(users) } if %w[smoke zero-sql all].include?(@mode)
       if %w[timed split all].include?(@mode)
         stage("warmup") { warmup }
@@ -56,6 +58,7 @@ module QsqlTopicListPhase3
         stage("parity-after") { parity("parity-after", users) }
       end
       stage("explain") { explain(users) } if @mode == "explain"
+      stage("experiments") { experiments } if @mode == "experiments"
       write_json("success.json", passed: true, mode: @mode)
     end
 
@@ -235,12 +238,27 @@ module QsqlTopicListPhase3
           Phase2.measure(:serialization) { super }
         end
       end
+      query_hook = Module.new do
+        def exec(...)
+          Phase2.measure(:data) { super }
+        end
+      end
+      auth_hook = Module.new do
+        def lookup(...)
+          Phase2.measure(:data) { super }
+        end
+      end
+      native_token = TopicListData::Auth::CookieToken
+      Qsql::DB.prepend(query_hook)
+      native_token.singleton_class.prepend(auth_hook)
       TopicListData::Page.singleton_class.prepend(page_hook)
       TopicListData::Renderer.singleton_class.prepend(renderer_hook)
       time_split
     ensure
       detach(page_hook)
       detach(renderer_hook)
+      detach(query_hook)
+      detach(auth_hook)
     end
 
     def time_split_request(page, arm, path, repeat)

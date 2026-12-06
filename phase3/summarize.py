@@ -74,14 +74,22 @@ def sql_counts(path, run):
         key = (row["username"], row["page"], row["variant"])
         arm = key[2]
         hits[key] += 1
-        executes = [event for event in row["pg"] if event["kind"] in {"execute", "execute_prepared"}]
+        pg = [event for event in row["pg"] if not (
+            event["thread"] != row["rack_thread"] and event["method"] == "query" and event["sql"] == ";"
+            and not event["error_class"]
+            and any("PostgreSQLAdapter#active?" in frame for frame in event["stack"])
+            and any("Scheduler::Deferrable#do_work" in frame for frame in event["stack"])
+        )]
+        executes = [event for event in pg if event["kind"] in {"execute", "execute_prepared"}]
         require(executes and not row["violations"], f"missing or invalid trace: {key}")
         counts[key].add(len(executes))
         if arm == "ar":
             require(row["ar"] and all(event["source"] != "qsql" for event in row["pg"]), f"invalid AR control: {key}")
             continue
         require(not row["ar"] and not row["mini_sql"], f"unexpected AR/MiniSql statement: {key}")
-        for event in row["pg"]:
+        if arm.startswith("native-"):
+            require(not row["ar_instantiations"], f"ActiveRecord model instantiation on native path: {key}")
+        for event in pg:
             require(event["source"] == "qsql" and not event["error_class"], f"unattributed or failed physical call: {key}")
             if event["kind"] in {"execute", "execute_prepared", "prepare"}:
                 label = event["label"]

@@ -1,0 +1,125 @@
+From 031b63bfbeabf0e00d16209d1b969b0a133806a0 Mon Sep 17 00:00:00 2001
+From: Jarvis <sam+jarvis@samsaffron.com>
+Date: Sun, 6 Dec 2026 13:03:23 +1100
+Subject: [PATCH 6/8] Preserve AI gist access and legacy plugin field ordering
+
+---
+ lib/post_action_type_view.rb                     |  2 +-
+ lib/post_action_type_view_queries.rb             | 13 -------------
+ lib/topic_list_data.rb                           |  9 +++++++++
+ lib/topic_list_data/flags_queries.rb             | 15 +++++++++++++++
+ lib/topic_list_data/renderer.rb                  |  5 ++++-
+ plugins/discourse-ai/lib/summarization/latest.rb |  6 +++---
+ 6 files changed, 32 insertions(+), 18 deletions(-)
+ delete mode 100644 lib/post_action_type_view_queries.rb
+ create mode 100644 lib/topic_list_data/flags_queries.rb
+
+diff --git a/lib/post_action_type_view.rb b/lib/post_action_type_view.rb
+index b2934ff637e..0bce3bca45d 100644
+--- a/lib/post_action_type_view.rb
++++ b/lib/post_action_type_view.rb
+@@ -26,7 +26,7 @@ class PostActionTypeView
+         .fetch(PostActionType::POST_ACTION_TYPE_ALL_FLAGS_KEY) do
+           rows =
+             if @db
+-              PostActionTypeViewQueries::AllFlags.call(@db)
++              TopicListData::FlagsQueries::AllFlags.call(@db)
+             else
+               Flag.unscoped.order(:position).pluck(ATTRIBUTE_NAMES)
+             end
+diff --git a/lib/post_action_type_view_queries.rb b/lib/post_action_type_view_queries.rb
+deleted file mode 100644
+index 1dcfec61778..00000000000
+--- a/lib/post_action_type_view_queries.rb
++++ /dev/null
+@@ -1,13 +0,0 @@
+-# frozen_string_literal: true
+-
+-require "qsql"
+-
+-module PostActionTypeViewQueries
+-  extend Qsql::Queries
+-
+-  AllFlags = tuples <<~SQL
+-    SELECT id, name, name_key, description, notify_type, auto_action_type, require_message,
+-           applies_to, position, enabled, score_type
+-    FROM flags ORDER BY position
+-  SQL
+-end
+diff --git a/lib/topic_list_data.rb b/lib/topic_list_data.rb
+index 285b0e042bf..622356038df 100644
+--- a/lib/topic_list_data.rb
++++ b/lib/topic_list_data.rb
+@@ -25,6 +25,15 @@ module TopicListData
+     overlap = extensions.values.reject { |extension| extension.name == name }.flat_map(&:fields) & fields
+     raise ArgumentError, "Topic list fields already registered: #{overlap.join(", ")}" if overlap.present?
+ 
++    @ordered_plugin_fields = nil
+     extensions[name] = Extension.new(name, loader, fields.freeze).freeze
+   end
++  # Serializer metadata determines legacy order once; its methods never run on rows.
++  def self.ordered_plugin_fields
++    @ordered_plugin_fields ||= begin
++      declared = extensions.values.flat_map(&:fields)
++      legacy = TopicListItemSerializer._attributes.keys & declared
++      (legacy | declared).freeze
++    end
++  end
+ end
+diff --git a/lib/topic_list_data/flags_queries.rb b/lib/topic_list_data/flags_queries.rb
+new file mode 100644
+index 00000000000..4b62c8b66f7
+--- /dev/null
++++ b/lib/topic_list_data/flags_queries.rb
+@@ -0,0 +1,15 @@
++# frozen_string_literal: true
++
++require "qsql"
++
++module TopicListData
++  module FlagsQueries
++    extend Qsql::Queries
++
++    AllFlags = tuples <<~SQL
++      SELECT id, name, name_key, description, notify_type, auto_action_type, require_message,
++             applies_to, position, enabled, score_type
++      FROM flags ORDER BY position
++    SQL
++  end
++end
+diff --git a/lib/topic_list_data/renderer.rb b/lib/topic_list_data/renderer.rb
+index b671c57310b..628a92d0ff4 100644
+--- a/lib/topic_list_data/renderer.rb
++++ b/lib/topic_list_data/renderer.rb
+@@ -116,7 +116,10 @@ module TopicListData
+       fields[:is_hot] = hot_topic_ids.include?(topic.id) if include_hot?
+ 
+       # Latest never opts into the embedded last_poster association.
+-      fields.merge!(@page.plugin_fields(topic))
++      plugin_fields = @page.plugin_fields(topic)
++      TopicListData.ordered_plugin_fields.each do |name|
++        fields[name] = plugin_fields[name] if plugin_fields.key?(name)
++      end
+       fields[:posters] = @posters.render(
+         poster_users,
+         poster_roles,
+diff --git a/plugins/discourse-ai/lib/summarization/latest.rb b/plugins/discourse-ai/lib/summarization/latest.rb
+index 15bc0f0989a..b0f1cdec5f2 100644
+--- a/plugins/discourse-ai/lib/summarization/latest.rb
++++ b/plugins/discourse-ai/lib/summarization/latest.rb
+@@ -49,9 +49,9 @@ module DiscourseAi
+       def self.gist_group_ids(page)
+         auto_groups = Group::AUTO_GROUPS
+         ids = page.group_ids.to_a + [auto_groups.fetch(:logged_in_users)]
+-        unless SiteSetting.granular_anonymous_and_logged_in_groups_permissions
+-          ids << auto_groups.fetch(:everyone)
+-        end
++        # AiAgent maps stored everyone to logged-in users when granular groups
++        # are enabled. Both forms therefore authorize this authenticated viewer.
++        ids << auto_groups.fetch(:everyone)
+         if page.viewer.id == Discourse::SYSTEM_USER_ID
+           ids.concat(Group.auto_groups_between(:admins, :trust_level_4))
+         end
+-- 
+2.56.1
+

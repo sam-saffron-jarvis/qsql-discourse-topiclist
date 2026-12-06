@@ -1,23 +1,28 @@
 # Phase 3 benchmark harness
 
-Run these from the task repository **as the parent/integrator**, after `VERIFY-DONE` for staging and Rack runs. The wrappers use the project's mandatory `phase1-exec.sh` lease (the fixture is not rebuilt). The existing `production.env`, `bench.rb`, `phase2/` and benchmark `plugin.rb` must already be staged; `stage` replaces only the four Phase 3 harness files. The Discourse branch and native qsql are staged separately.
+Use the retained production fixture on Jarvis Mini. From the task repository, after `VERIFY-DONE`:
 
 ```bash
-# Set if the pinned Phase 3 qsql checkout is installed anywhere other than this default.
-export QSQL_PHASE3_QSQL=plugins/discourse-qsql-bench/vendor/qsql-phase3
+# Install committed Discourse and qsql (topiclist) sources from local repositories.
+bash phase3/install.sh [DISCOURSE_WORKTREE] [QSQL_REPO]
 bash phase3/run.sh stage
-bash phase3/check.sh                      # standalone qsql check --json, nonzero on failures
-bash phase3/run.sh parity                 # real bytes for all 3 users, both pages, all 4 arms
-bash phase3/run.sh zero-sql               # separately: 0 AR/MiniSql/unlabeled PG on qsql arms
-bash phase3/run.sh explain                # actual Latest variants/binds; forced generic/custom plans
-bash phase3/run.sh all                    # parity + zero-sql gate, warm/timed, split, recheck parity
-# Collect using each basename from the corresponding “artifacts:” line.
+bash phase3/check.sh           # standalone qsql check --json; nonzero on schema/plan failures
+bash phase3/run.sh parity     # real bytes: 3 users × 2 pages × both native modes vs AR, plus frozen Phase 2
+bash phase3/run.sh zero-sql   # separately: zero AR/MiniSql/unlabeled request SQL on alternate arms
+bash phase3/run.sh all        # parity + SQL gate, warm-up, timing, split, and final parity
+bash phase3/run.sh explain    # actual Latest variant/binds, generic/custom/auto plan evidence
+bash phase3/run.sh experiments # actual response encoding alternatives and selector cost
+```
+
+The wrappers use `phase1-exec.sh` for every container call. The original `bench.rb`, benchmark `plugin.rb`, `production.env`, `phase2/` and pinned Phase 2 qsql must already be installed. `stage` adds only the Phase 3 overlay. For install without the original local Discourse worktree, apply `phase3/patches/*.patch` to `ba3bd0d0d4`, then supply that worktree. Reconstruct the local qsql `topiclist` branch from `f1175a7` and `phase3/qsql-topiclist.patch` if needed; the install requires the recorded SHA.
+
+```bash
 bash phase3/collect.sh all-YYYYMMDD-PID-SUFFIX
 bash phase3/collect.sh explain-YYYYMMDD-PID-SUFFIX
-python3 phase3/summarize.py artifacts/phase3/all-YYYYMMDD-PID-SUFFIX \
+python3 -B phase3/summarize.py artifacts/phase3/all-YYYYMMDD-PID-SUFFIX \
   --plans artifacts/phase3/explain-YYYYMMDD-PID-SUFFIX
 ```
 
-`smoke` limits parity and SQL tracing to the member (both pages); `timed` and `split` can also run individually. The runner preloads the same pinned Phase 3 qsql implementation for both qsql versions via `RUBYOPT` in the Bundler environment, while the Phase 2 application code is unchanged. Runtime metadata records the qsql source and file digests. The four arms use no header, `prepared`, `native-prepared`, and `native-unprepared`, respectively. Only the gate sends capture requests with response bytes retained; timed requests still consume and assert Rack responses. Latency spans each Rack client call; process GC/object deltas include harness assertions, not SQL observer overhead. Split figures use exclusive wall-time intervals; native application data is `Page.load` plus applicable reused Phase 2/Rails scopes (the residual includes application work outside those hooks). Driver wall time includes protocol waits, not just execution on PostgreSQL.
+The launcher loads the pinned Phase 3 qsql through Bundler before Rails starts. The frozen Phase 2 application adapter code is unchanged and its qsql execution code is unchanged by the library patch. Only the native arms borrow the Rails PG lease. Modes use no header, `prepared`, `native-prepared`, and `native-unprepared`. Timed requests consume the full Rack response; status/user validation is outside latency but inside process-wide allocations/GC accounting. `smoke`, `timed`, and `split` can be run individually. Full SQL origin and split observation are outside timed rounds. The only excluded physical calls are exact off-thread `;` probes with both Rails driver `active?` and `Scheduler::Deferrable` stack evidence; probes remain in raw output. Native model-instantiation notifications are checked separately.
 
-Never stage `sql-requests.jsonl`, archives containing it, or raw logs with token SQL. The trace omits actual PG bind arguments, but SQL literals can contain authentication-derived values. Collection writes the private raw files directly (no archive in Git); the ignored SQL JSONL is required for local verification by the summary script. The proof checks all observable PG calls during a request, including off-thread calls; if an unrelated idle connection probe overlaps a traced window, leave the failed run intact and rerun rather than dropping its evidence. The explain observer captures only the Latest query binds in memory and does not write the bind hash or instrument timed requests.
+Do not stage `sql-requests.jsonl`, `redis-requests.jsonl` or archives containing either. The trace omits PG bind arguments, but AR SQL literals can contain authentication-derived values. `collect` extracts private captures directly so Git's ignore rules apply. The summary program independently verifies the raw evidence locally.

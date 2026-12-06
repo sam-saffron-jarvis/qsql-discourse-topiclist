@@ -2,13 +2,13 @@
 set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
 mode=${1:-all}
-case "$mode" in stage|smoke|parity|zero-sql|timed|split|explain|all) ;; *) echo 'Usage: phase3/run.sh [stage|smoke|parity|zero-sql|timed|split|explain|all]' >&2; exit 2 ;; esac
+case "$mode" in stage|smoke|parity|zero-sql|timed|split|explain|experiments|all) ;; *) echo 'Usage: phase3/run.sh [stage|smoke|parity|zero-sql|timed|split|explain|experiments|all]' >&2; exit 2 ;; esac
 [[ $# -le 1 ]] || exit 2
 [[ -f VERIFY-DONE ]] || { echo 'Wait for VERIFY-DONE before changing the fixture container.' >&2; exit 1; }
 umask 077
 
 if [[ "$mode" == stage ]]; then
-  files=(explain.rb inventory.rb run.rb switch.rb)
+  files=(explain.rb experiments.rb inventory.rb run.rb switch.rb)
   for file in "${files[@]}"; do ruby -cw "phase3/bench-plugin/$file"; done
   tar -C phase3/bench-plugin -cf - -- "${files[@]}" |
     bash phase1-exec.sh 'stage Phase 3 benchmark harness' -i -u discourse -w /var/www/discourse qsql-topiclist bash -lc '
@@ -30,6 +30,7 @@ bash phase1-exec.sh "Phase 3 $mode" -u discourse -w /var/www/discourse qsql-topi
   [[ -r "$qsql/lib/qsql.rb" ]]
   [[ ! "$qsql" =~ [[:space:]] ]]
   export QSQL_RESTRICTED_CATEGORY_ID=11
+  export QSQL_OUTPUT="$dir/phase3/results"
   umask 077
   bundle exec bash -c '\''
     set -e

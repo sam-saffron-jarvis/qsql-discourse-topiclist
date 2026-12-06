@@ -14,7 +14,7 @@ module QsqlTopicListPhase3
       users.each do |username|
         order(0).each { |_, arm, path| assert_page!(username, path, request(username, path, arm)) }
       end
-      @server_prepared_sql = [Phase2.connection("prepared"), QsqlTopicListPhase3.connections.fetch("native-prepared")].each_with_object({}) do |db, known|
+      @server_prepared_sql = QsqlTopicListPhase3.prepared_catalogs.each_with_object({}) do |db, known|
         db.catalog("SELECT name, statement FROM pg_prepared_statements").each do |name, sql|
           raise "Conflicting prepared statement name #{name}" if known.key?(name) && known[name] != sql
 
@@ -25,6 +25,11 @@ module QsqlTopicListPhase3
       subscriptions = []
       subscriptions << subscribe_sql("sql.active_record", :ar)
       subscriptions << subscribe_sql("sql.mini_sql", :mini_sql)
+      subscriptions << ActiveSupport::Notifications.subscribe("instantiation.active_record") do |*args|
+        if records = Thread.current[:phase3_instantiations]
+          records << args.last.slice(:class_name, :record_count)
+        end
+      end
       write_json("pg-hooks.json", methods: wrapper.instance_methods(false).sort)
       rows = []
       failures = []
@@ -34,16 +39,25 @@ module QsqlTopicListPhase3
           repeats.times do |index|
             order(index).each do |page, arm, path|
               keys = { username: username, page: page, variant: arm, repeat: index + 1 }
-              sql, = observe_request(username, path, arm)
+              records = []
+              Thread.current[:phase3_instantiations] = records
+              begin
+                sql, = observe_request(username, path, arm)
+              ensure
+                Thread.current[:phase3_instantiations] = nil
+              end
+              sql[:ar_instantiations] = records
               pg, ar, mini = sql.values_at(:pg, :ar, :mini_sql)
+              probes, request_pg = pg.partition { |event| background_probe?(event, sql.fetch(:rack_thread)) }
               errors = statement_errors(arm, sql)
               failures.concat(errors.map { |error| "#{username}/#{page}/#{arm} ##{index + 1}: #{error}" })
               jsonl(file, keys.merge(sql).merge(violations: errors))
               rows << keys.merge(
-                pg_executions: pg.count { |event| EXECUTIONS.include?(event[:kind]) },
-                prepared_executions: pg.count { |event| event[:kind] == :execute_prepared },
+                pg_executions: request_pg.count { |event| EXECUTIONS.include?(event[:kind]) },
+                prepared_executions: request_pg.count { |event| event[:kind] == :execute_prepared },
                 ar_events: ar.size, ar_cached_events: ar.count { |event| event[:cached] }, mini_sql_events: mini.size,
                 off_thread_pg_calls: pg.count { |event| event[:thread] != sql.fetch(:rack_thread) },
+                scheduler_health_probes: probes.size,
                 labels: pg.filter_map { |event| event[:label] }.uniq.sort,
                 native_labels: pg.filter_map { |event| @native_sql[event[:sql]] }.uniq.sort,
               )
@@ -54,7 +68,7 @@ module QsqlTopicListPhase3
       write_json(
         "sql-summary.json",
         passed: failures.empty?, violations: failures,
-        accounting: "Warm Rack windows; all observed threads checked, with no exceptions for unlabeled physical calls. Includes cached AR notifications. Prepared SQL is resolved from observed prepares or the live PostgreSQL prepared catalog; captures exclude bind arguments but SQL literals can contain secrets.",
+        accounting: "Warm Rack windows; exclude only Scheduler::Deferrable PostgreSQLAdapter#active? off-thread semicolon health probes (retained in raw capture); all other threads checked. Includes cached AR notifications. Prepared SQL is resolved from observed prepares or the live PostgreSQL prepared catalog; captures exclude bind arguments but SQL literals can contain secrets.",
         by_user: by_user(rows) do |samples|
           numeric_summary(samples, :repeat).merge(
             requests: samples.size, labels: samples.flat_map { |row| row[:labels] }.uniq.sort,
@@ -84,8 +98,16 @@ module QsqlTopicListPhase3
       end
     end
 
+    def background_probe?(event, thread)
+      event[:thread] != thread && event[:method] == :query && event[:sql] == ";" &&
+        !event[:error_class] &&
+        event.fetch(:stack).any? { |frame| frame.include?("PostgreSQLAdapter#active?") } &&
+        event.fetch(:stack).any? { |frame| frame.include?("Scheduler::Deferrable#do_work") }
+    end
+
     def statement_errors(arm, sql)
       pg, ar, mini = sql.values_at(:pg, :ar, :mini_sql)
+      pg = pg.reject { |event| background_probe?(event, sql.fetch(:rack_thread)) }
       executions = pg.select { |event| EXECUTIONS.include?(event[:kind]) }
       errors = []
       errors << "no physical PG executions" if executions.empty?
@@ -95,6 +117,9 @@ module QsqlTopicListPhase3
         return errors
       end
 
+      if arm.start_with?("native-") && sql.fetch(:ar_instantiations).present?
+        errors << "ActiveRecord models instantiated: #{sql.fetch(:ar_instantiations)}"
+      end
       errors << "#{ar.size} ActiveRecord SQL events" unless ar.empty?
       errors << "#{mini.size} MiniSql SQL events" unless mini.empty?
       pg.each_with_index do |event, index|
