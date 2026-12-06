@@ -1,7 +1,7 @@
 From 8a3c7db935099375825a79e106437de31843cfcd Mon Sep 17 00:00:00 2001
 From: Jarvis <sam+jarvis@samsaffron.com>
 Date: Sun, 6 Dec 2026 13:03:49 +1100
-Subject: [PATCH 7/9] Load flag projections through the topic list query
+Subject: [PATCH 07/12] Load flag projections through the topic list query
  registry
 
 ---
@@ -9,17 +9,14 @@ Subject: [PATCH 7/9] Load flag projections through the topic list query
  1 file changed, 1 deletion(-)
 
 diff --git a/plugins/discourse-reactions/plugin.rb b/plugins/discourse-reactions/plugin.rb
-index 5025dad6339..3eb02d57164 100644
+index 5025dad633..3eb02d5716 100644
 --- a/plugins/discourse-reactions/plugin.rb
 +++ b/plugins/discourse-reactions/plugin.rb
 @@ -64,7 +64,6 @@ after_initialize do
- 
+
    if defined?(Qsql)
      require_relative "lib/discourse_reactions/topic_list_queries"
 -    require Rails.root.join("lib/post_action_type_view_queries")
- 
+
      TopicListData.register(
        :reactions,
--- 
-2.56.1
-

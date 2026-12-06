@@ -14,8 +14,8 @@ module QsqlTopicListPhase3
       users.each do |username|
         order(0).each { |_, arm, path| assert_page!(username, path, request(username, path, arm)) }
       end
-      @server_prepared_sql = QsqlTopicListPhase3.prepared_catalogs.each_with_object({}) do |db, known|
-        db.catalog("SELECT name, statement FROM pg_prepared_statements").each do |name, sql|
+      @server_prepared_sql = QsqlTopicListPhase3.prepared_catalogs.each_with_object({}) do |catalog, known|
+        catalog.each do |name, sql|
           raise "Conflicting prepared statement name #{name}" if known.key?(name) && known[name] != sql
 
           known[name] = sql

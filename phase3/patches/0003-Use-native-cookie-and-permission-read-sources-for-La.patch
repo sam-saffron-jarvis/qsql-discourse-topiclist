@@ -1,7 +1,8 @@
 From 11a648d966399949e89f40d849115502fb791119 Mon Sep 17 00:00:00 2001
 From: Jarvis <sam+jarvis@samsaffron.com>
 Date: Sun, 6 Dec 2026 12:58:17 +1100
-Subject: [PATCH 3/9] Use native cookie and permission read sources for Latest
+Subject: [PATCH 03/12] Use native cookie and permission read sources for
+ Latest
 
 ---
  app/models/plugin_store.rb                |  10 +-
@@ -33,12 +34,12 @@ Subject: [PATCH 3/9] Use native cookie and permission read sources for Latest
  create mode 100644 lib/topic_list_data/tags_queries.rb
 
 diff --git a/app/models/plugin_store.rb b/app/models/plugin_store.rb
-index 15504cc857b..a43a54a513d 100644
+index 15504cc857..a43a54a513 100644
 --- a/app/models/plugin_store.rb
 +++ b/app/models/plugin_store.rb
 @@ -25,9 +25,13 @@ class PluginStore
    end
- 
+
    def self.get(plugin_name, key)
 -    if row = PluginStoreRow.find_by(plugin_name: plugin_name, key: key)
 -      cast_value(row.type_name, row.value)
@@ -51,16 +52,16 @@ index 15504cc857b..a43a54a513d 100644
 +      end
 +    cast_value(row.type_name, row.value) if row
    end
- 
+
    def self.get_all(plugin_name, keys)
 diff --git a/app/models/tag.rb b/app/models/tag.rb
-index 3f6fdb0f31a..7e906dcafd7 100644
+index 3f6fdb0f31..7e906dcafd 100644
 --- a/app/models/tag.rb
 +++ b/app/models/tag.rb
 @@ -155,6 +155,10 @@ class Tag < ActiveRecord::Base
- 
+
      return [] if scope_category_ids.empty?
- 
+
 +    if guardian.topic_list_data?
 +      return TopicListData::Tags.top_tags(guardian, scope_category_ids:, limit:)
 +    end
@@ -69,12 +70,12 @@ index 3f6fdb0f31a..7e906dcafd7 100644
      if !guardian.is_admin?
        filter_sql << " AND tags.id IN (#{DiscourseTagging.visible_tags(guardian).select(:id).to_sql})"
 diff --git a/app/models/user.rb b/app/models/user.rb
-index 0df6c012840..4bd86af6391 100644
+index 0df6c01284..4bd86af639 100644
 --- a/app/models/user.rb
 +++ b/app/models/user.rb
 @@ -592,6 +592,10 @@ class User < ActiveRecord::Base
    end
- 
+
    def in_any_groups?(group_ids)
 +    User.in_any_groups?(self, group_ids)
 +  end
@@ -84,7 +85,7 @@ index 0df6c012840..4bd86af6391 100644
      # containing group id 0. This conflates "all logged-in users" with "everyone
      # including anon" and is gated behind the granular pseudogroups upcoming
 @@ -606,7 +610,7 @@ class User < ActiveRecord::Base
- 
+
      # Sometimes the system user doesn't have their auto groups
      # from some strange edge case, this handles it.
 -    if is_system_user? &&
@@ -95,20 +96,20 @@ index 0df6c012840..4bd86af6391 100644
 @@ -616,7 +620,7 @@ class User < ActiveRecord::Base
        return true
      end
- 
+
 -    (group_ids & belonging_to_group_ids).any?
 +    (group_ids & user.belonging_to_group_ids).any?
    end
- 
+
    def belonging_to_group_ids
 diff --git a/app/models/user_auth_token.rb b/app/models/user_auth_token.rb
-index 672d64d1c6f..a32eb2d4903 100644
+index 672d64d1c6..a32eb2d490 100644
 --- a/app/models/user_auth_token.rb
 +++ b/app/models/user_auth_token.rb
 @@ -217,6 +217,10 @@ class UserAuthToken < ActiveRecord::Base
      user_token
    end
- 
+
 +  def self.lookup_for_topic_list(unhashed_token, opts)
 +    TopicListData::Auth::CookieToken.lookup(unhashed_token, opts)
 +  end
@@ -117,13 +118,13 @@ index 672d64d1c6f..a32eb2d4903 100644
      Digest::SHA1.base64digest("#{token}#{GlobalSetting.safe_secret_key_base}")
    end
 diff --git a/app/services/spam_rule/auto_silence.rb b/app/services/spam_rule/auto_silence.rb
-index 3a4c7dc66bd..eaf455ed6a6 100644
+index 3a4c7dc66b..eaf455ed6a 100644
 --- a/app/services/spam_rule/auto_silence.rb
 +++ b/app/services/spam_rule/auto_silence.rb
 @@ -36,6 +36,10 @@ class SpamRule::AutoSilence
        agreed: ReviewableScore.statuses[:agreed],
      }
- 
+
 +    if TopicListData.active?
 +      return @user_spam_stats = TopicListData::AccessQueries::SpamStats.call(TopicListData.db, **params)
 +    end
@@ -132,7 +133,7 @@ index 3a4c7dc66bd..eaf455ed6a6 100644
        SELECT COALESCE(SUM(rs.score), 0) AS total_spam_score,
          COUNT(DISTINCT rs.user_id) AS spam_user_count
 diff --git a/lib/auth/default_current_user_provider.rb b/lib/auth/default_current_user_provider.rb
-index fa1e16ab2f2..d67786e53c9 100644
+index fa1e16ab2f..d67786e53c 100644
 --- a/lib/auth/default_current_user_provider.rb
 +++ b/lib/auth/default_current_user_provider.rb
 @@ -146,7 +146,7 @@ class Auth::DefaultCurrentUserProvider
@@ -145,9 +146,9 @@ index fa1e16ab2f2..d67786e53c9 100644
                seen: true,
                user_agent: @env["HTTP_USER_AGENT"],
 @@ -455,6 +455,14 @@ class Auth::DefaultCurrentUserProvider
- 
+
    private
- 
+
 +  def lookup_cookie_token(auth_token, **info)
 +    if TopicListData.active?
 +      UserAuthToken.lookup_for_topic_list(auth_token, info)
@@ -160,13 +161,13 @@ index fa1e16ab2f2..d67786e53c9 100644
      PARAMETER_API_PATTERNS + DiscoursePluginRegistry.api_parameter_routes
    end
 diff --git a/lib/guardian.rb b/lib/guardian.rb
-index d3c9436d17b..54fb74e83d7 100644
+index d3c9436d17..54fb74e83d 100644
 --- a/lib/guardian.rb
 +++ b/lib/guardian.rb
 @@ -129,6 +129,14 @@ class Guardian
    end
    alias current_user user
- 
+
 +  def topic_list_data?
 +    TopicListData.active? && (anonymous? || @user.is_a?(TopicListData::Auth::Viewer))
 +  end
@@ -181,7 +182,7 @@ index d3c9436d17b..54fb74e83d7 100644
 @@ -161,7 +169,12 @@ class Guardian
    def moderated_category_ids
      return Set.new if !category_group_moderation_allowed?
- 
+
 -    @moderated_category_ids ||= category_group_moderator_scope.pluck(:id).to_set
 +    @moderated_category_ids ||=
 +      if topic_list_data?
@@ -190,7 +191,7 @@ index d3c9436d17b..54fb74e83d7 100644
 +        category_group_moderator_scope.pluck(:id).to_set
 +      end
    end
- 
+
    def is_silenced?
 @@ -171,7 +184,7 @@ class Guardian
    def is_developer?
@@ -204,29 +205,29 @@ index d3c9436d17b..54fb74e83d7 100644
 @@ -637,16 +650,18 @@ class Guardian
    def allow_themes?(theme_ids, include_preview: false)
      return true if theme_ids.blank?
- 
+
 -    if allowed_theme_ids = Theme.allowed_remote_theme_ids
 +    themes = topic_list_data? ? TopicListData::AuthTheme : Theme
 +
 +    if allowed_theme_ids = themes.allowed_remote_theme_ids
        return false if (theme_ids - allowed_theme_ids).present?
      end
- 
+
 -    return true if include_preview && is_staff? && (theme_ids - Theme.theme_ids).blank?
 +    return true if include_preview && is_staff? && (theme_ids - themes.theme_ids).blank?
- 
+
      parent = theme_ids.first
      components = theme_ids[1..-1] || []
- 
+
 -    Theme.user_theme_ids.include?(parent) && (components - Theme.components_for(parent)).empty?
 +    themes.user_theme_ids.include?(parent) && (components - themes.components_for(parent)).empty?
    end
- 
+
    def can_publish_page?(topic)
 @@ -706,6 +721,10 @@ class Guardian
- 
+
    private
- 
+
 +  def developer_ids
 +    topic_list_data? ? TopicListData::Auth.developer_ids : Developer.user_ids
 +  end
@@ -235,7 +236,7 @@ index d3c9436d17b..54fb74e83d7 100644
      return false if anonymous?
      return obj.user_id == @user.id if obj.respond_to?(:user_id) && obj.user_id && @user.id
 diff --git a/lib/guardian/category_guardian.rb b/lib/guardian/category_guardian.rb
-index 0790495b54f..a0646ce641c 100644
+index 0790495b54..a0646ce641 100644
 --- a/lib/guardian/category_guardian.rb
 +++ b/lib/guardian/category_guardian.rb
 @@ -61,7 +61,12 @@ module CategoryGuardian
@@ -253,12 +254,12 @@ index 0790495b54f..a0646ce641c 100644
        end
    end
 diff --git a/lib/guardian/tag_guardian.rb b/lib/guardian/tag_guardian.rb
-index 05df9558a17..e9e91800498 100644
+index 05df9558a1..e9e9180049 100644
 --- a/lib/guardian/tag_guardian.rb
 +++ b/lib/guardian/tag_guardian.rb
 @@ -41,13 +41,22 @@ module TagGuardian
    end
- 
+
    def visible_tag_ids
 -    @visible_tag_ids ||= DiscourseTagging.visible_tags(self).pluck(:id).to_set
 +    @visible_tag_ids ||=
@@ -268,7 +269,7 @@ index 05df9558a17..e9e91800498 100644
 +        DiscourseTagging.visible_tags(self).pluck(:id).to_set
 +      end
    end
- 
+
    def hidden_tag_names
      @hidden_tag_names ||=
        if SiteSetting.tagging_enabled && !is_admin?
@@ -282,7 +283,7 @@ index 05df9558a17..e9e91800498 100644
          []
        end
 diff --git a/lib/guardian/topic_guardian.rb b/lib/guardian/topic_guardian.rb
-index f4fef43866d..a1bb4d915db 100644
+index f4fef43866..a1bb4d915d 100644
 --- a/lib/guardian/topic_guardian.rb
 +++ b/lib/guardian/topic_guardian.rb
 @@ -48,7 +48,7 @@ module TopicGuardian
@@ -293,9 +294,9 @@ index f4fef43866d..a1bb4d915db 100644
 +          can_create_post?(parent) && can_create_topic_in_any_category?
        )
    end
- 
+
 @@ -405,4 +405,12 @@ module TopicGuardian
- 
+
      scope.listable_topics.merge(secured_scope)
    end
 +
@@ -309,7 +310,7 @@ index f4fef43866d..a1bb4d915db 100644
  end
 diff --git a/lib/topic_list_data/access.rb b/lib/topic_list_data/access.rb
 new file mode 100644
-index 00000000000..24a5c87d9f3
+index 0000000000..24a5c87d9f
 --- /dev/null
 +++ b/lib/topic_list_data/access.rb
 @@ -0,0 +1,55 @@
@@ -370,7 +371,7 @@ index 00000000000..24a5c87d9f3
 +end
 diff --git a/lib/topic_list_data/access_queries.rb b/lib/topic_list_data/access_queries.rb
 new file mode 100644
-index 00000000000..e7c2ca48f67
+index 0000000000..e7c2ca48f6
 --- /dev/null
 +++ b/lib/topic_list_data/access_queries.rb
 @@ -0,0 +1,77 @@
@@ -453,7 +454,7 @@ index 00000000000..e7c2ca48f67
 +end
 diff --git a/lib/topic_list_data/auth.rb b/lib/topic_list_data/auth.rb
 new file mode 100644
-index 00000000000..1ef66838001
+index 0000000000..1ef6683800
 --- /dev/null
 +++ b/lib/topic_list_data/auth.rb
 @@ -0,0 +1,296 @@
@@ -755,7 +756,7 @@ index 00000000000..1ef66838001
 +end
 diff --git a/lib/topic_list_data/auth_queries.rb b/lib/topic_list_data/auth_queries.rb
 new file mode 100644
-index 00000000000..1753b712dd8
+index 0000000000..1753b712dd
 --- /dev/null
 +++ b/lib/topic_list_data/auth_queries.rb
 @@ -0,0 +1,81 @@
@@ -842,7 +843,7 @@ index 00000000000..1753b712dd8
 +end
 diff --git a/lib/topic_list_data/auth_theme.rb b/lib/topic_list_data/auth_theme.rb
 new file mode 100644
-index 00000000000..e822ec5f313
+index 0000000000..e822ec5f31
 --- /dev/null
 +++ b/lib/topic_list_data/auth_theme.rb
 @@ -0,0 +1,107 @@
@@ -955,7 +956,7 @@ index 00000000000..e822ec5f313
 +end
 diff --git a/lib/topic_list_data/auth_theme_queries.rb b/lib/topic_list_data/auth_theme_queries.rb
 new file mode 100644
-index 00000000000..6dcef67eccc
+index 0000000000..6dcef67ecc
 --- /dev/null
 +++ b/lib/topic_list_data/auth_theme_queries.rb
 @@ -0,0 +1,51 @@
@@ -1012,7 +1013,7 @@ index 00000000000..6dcef67eccc
 +end
 diff --git a/lib/topic_list_data/tags.rb b/lib/topic_list_data/tags.rb
 new file mode 100644
-index 00000000000..88f41b5e3ec
+index 0000000000..88f41b5e3e
 --- /dev/null
 +++ b/lib/topic_list_data/tags.rb
 @@ -0,0 +1,72 @@
@@ -1090,7 +1091,7 @@ index 00000000000..88f41b5e3ec
 +end
 diff --git a/lib/topic_list_data/tags_queries.rb b/lib/topic_list_data/tags_queries.rb
 new file mode 100644
-index 00000000000..ff2f50da9aa
+index 0000000000..ff2f50da9a
 --- /dev/null
 +++ b/lib/topic_list_data/tags_queries.rb
 @@ -0,0 +1,61 @@
@@ -1155,6 +1156,3 @@ index 00000000000..ff2f50da9aa
 +    end
 +  end
 +end
--- 
-2.56.1
-

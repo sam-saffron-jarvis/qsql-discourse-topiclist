@@ -1,0 +1,6 @@
+9ed52301f2530aa47aed0cfeda1a11f808bff3b69b920525513f92dd545481cd  plugins/discourse-qsql-bench/phase3/explain.rb
+e555e4f052aa3c57c28bc9109919f86af02f09466e885082f090b422ff7849d7  plugins/discourse-qsql-bench/phase3/experiments.rb
+d258bdd7c2d9ef5b7583ee58f22e1da0a80556603f16c3b15bd461e67c905c38  plugins/discourse-qsql-bench/phase3/inventory.rb
+d2b45fbb819d8df33c41d609760284b82505a68d577d06183a6eb5555338aa0a  plugins/discourse-qsql-bench/phase3/regressions.rb
+72ac8ae841821bf922e8f7de767f1628da0c5e1391a5c7a6c67f8218bf455a3c  plugins/discourse-qsql-bench/phase3/run.rb
+6c810b9428a5d3642417215ad3880e350145c6a0ff428c783fb06d40595d4d36  plugins/discourse-qsql-bench/phase3/switch.rb

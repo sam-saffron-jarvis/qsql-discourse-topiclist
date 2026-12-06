@@ -1,7 +1,7 @@
 From 0f0d0e7a1b6e898ce4304e05887deea88b167f87 Mon Sep 17 00:00:00 2001
 From: Jarvis <sam+jarvis@samsaffron.com>
 Date: Sun, 6 Dec 2026 13:07:13 +1100
-Subject: [PATCH 8/9] Honor Rails read-only state for native cookie mutations
+Subject: [PATCH 08/12] Honor Rails read-only state for native cookie mutations
 
 ---
  lib/topic_list_data/AGENTS.md |  2 +-
@@ -10,25 +10,25 @@ Subject: [PATCH 8/9] Honor Rails read-only state for native cookie mutations
  3 files changed, 19 insertions(+), 7 deletions(-)
 
 diff --git a/lib/topic_list_data/AGENTS.md b/lib/topic_list_data/AGENTS.md
-index 392a39b7a15..e6ccfcee8c5 100644
+index 392a39b7a1..e6ccfcee8c 100644
 --- a/lib/topic_list_data/AGENTS.md
 +++ b/lib/topic_list_data/AGENTS.md
 @@ -1,6 +1,6 @@
  # Native Latest
- 
+
 -`ListController` → `Page.load` → `Topics` + page projections + registered plugin loaders → `Renderer.dump`. Queries live in `*_queries.rb`, independent of Rails boot. `TopicsQueries::VARIANTS` lists all SQL shapes; `Topics.statement_and_binds` selects one and supplies its values. No SQL is assembled in requests. Keep AR and native permission decisions together at the Guardian seam.
 +`ListController` → `Page.load` → `Topics` + page projections + registered plugin loaders → `Renderer.dump`. Queries live in `*_queries.rb`, independent of Rails boot. `TopicsQueries::VARIANTS` lists all SQL shapes; `Topics.statement_and_binds` selects one and supplies its values. No SQL is assembled in requests. Use native loaders in place of relation-based `TopicQuery` or `TopicList` preload hooks; the alternate path cannot execute those hooks. Keep AR and native permission decisions together at the Guardian seam.
- 
+
  Add a plugin field in three places:
- 
+
 diff --git a/lib/topic_list_data/auth.rb b/lib/topic_list_data/auth.rb
-index 1ef66838001..c6a021b255e 100644
+index 1ef6683800..c6a021b255 100644
 --- a/lib/topic_list_data/auth.rb
 +++ b/lib/topic_list_data/auth.rb
 @@ -8,6 +8,17 @@ module TopicListData
        end
      end
- 
+
 +    # qsql issues these writes on Rails' lease but does not go through the
 +    # adapter SQL classifier. Honor Rails' logical write-prevention role too.
 +    def self.write(statement, **binds)
@@ -45,7 +45,7 @@ index 1ef66838001..c6a021b255e 100644
          AuthQueries::DeveloperIds.call(TopicListData.db).to_set
 @@ -211,8 +222,8 @@ module TopicListData
        end
- 
+
        def self.log(action, record, token, info)
 -        AuthQueries::TokenLog.call(
 -          TopicListData.db,
@@ -81,7 +81,7 @@ index 1ef66838001..c6a021b255e 100644
              user_agent:,
              client_ip:,
 diff --git a/lib/topic_list_data/page.rb b/lib/topic_list_data/page.rb
-index 8cb2efa1d48..026de82fbdc 100644
+index 8cb2efa1d4..026de82fbd 100644
 --- a/lib/topic_list_data/page.rb
 +++ b/lib/topic_list_data/page.rb
 @@ -35,6 +35,7 @@ module TopicListData
@@ -92,6 +92,3 @@ index 8cb2efa1d48..026de82fbdc 100644
        @categories = rows(CategoriesQueries::PageCategories, category_ids).index_by(&:id)
        @category_users = load_category_users(category_ids)
        @tags_by_topic = SiteSetting.tagging_enabled ? rows(TopicsQueries::TopicTags, ids).group_by(&:topic_id) : EMPTY_HASH
--- 
-2.56.1
-

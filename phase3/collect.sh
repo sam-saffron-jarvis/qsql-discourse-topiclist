@@ -3,7 +3,7 @@ set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
 umask 077
 run=${1:-}
-[[ $# == 1 && "$run" =~ ^(smoke|parity|zero-sql|timed|split|explain|experiments|all)-[0-9]{8}-[0-9]+-[a-z0-9]+$ ]] || {
+[[ $# == 1 && "$run" =~ ^(smoke|parity|zero-sql|regression-ties|regression-hook|regression-shape|timed|retime|split|explain|experiments|all)-[0-9]{8}-[0-9]+-[a-z0-9]+$ ]] || {
   echo 'Usage: phase3/collect.sh RUN-BASENAME (from the runner artifacts line)' >&2
   exit 2
 }

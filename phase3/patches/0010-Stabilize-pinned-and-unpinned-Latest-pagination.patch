@@ -1,0 +1,143 @@
+From aa3a8220e7abdc0ba46cb9bd42438b416df27a92 Mon Sep 17 00:00:00 2001
+From: Jarvis <sam+jarvis@samsaffron.com>
+Date: Sun, 6 Dec 2026 03:06:41 +0000
+Subject: [PATCH 10/12] Stabilize pinned and unpinned Latest pagination
+
+---
+ lib/topic_list_data/topics_queries.rb | 19 +++++++++----------
+ lib/topic_query.rb                    | 11 +++++++++--
+ spec/lib/topic_query_spec.rb          | 21 +++++++++++++++++++++
+ 3 files changed, 39 insertions(+), 12 deletions(-)
+
+diff --git a/lib/topic_list_data/topics_queries.rb b/lib/topic_list_data/topics_queries.rb
+index 4384dedd16..eb5a073cb3 100644
+--- a/lib/topic_list_data/topics_queries.rb
++++ b/lib/topic_list_data/topics_queries.rb
+@@ -31,10 +31,10 @@ module TopicListData
+             /*tag_mutes*/
+         ), pins AS (
+           SELECT id, pinned_at, bumped_at, pinned FROM eligible WHERE pinned
+-          ORDER BY pinned_at DESC LIMIT :per_page
++          ORDER BY pinned_at DESC, id DESC LIMIT :per_page
+         ), page_ids AS (
+           (SELECT id, pinned_at, bumped_at, pinned FROM eligible WHERE NOT pinned
+-           ORDER BY bumped_at DESC LIMIT (:per_page /*first_page_limit*/)
++           ORDER BY bumped_at DESC, id DESC LIMIT (:per_page /*first_page_limit*/)
+            OFFSET GREATEST(:page_offset - (SELECT count(*) FROM pins), 0))
+           /*first_page_pins*/
+         )
+@@ -46,7 +46,7 @@ module TopicListData
+                t.has_summary, t.archetype, t.subtype, t.pinned_at, t.pinned_globally,
+                t.excerpt, t.featured_link, t.image_upload_id, t.visibility_reason_id, t.locale
+         FROM page_ids p JOIN topics t ON t.id = p.id
+-        ORDER BY p.pinned DESC, CASE WHEN p.pinned THEN p.pinned_at ELSE p.bumped_at END DESC
++        ORDER BY p.pinned DESC, CASE WHEN p.pinned THEN p.pinned_at ELSE p.bumped_at END DESC, p.id DESC
+       SQL
+
+       Latest.row do
+@@ -66,8 +66,7 @@ module TopicListData
+       Latest.optional :category_mutes, <<~SQL
+         AND (t.category_id IS NULL OR t.category_id <> ALL(:muted_categories) OR tu.notification_level > 1)
+       SQL
+-      Latest.optional :category_mutes_with_watched_tags,
+-                      category_mutes: <<~SQL
++      Latest.optional :category_mutes_with_watched_tags, category_mutes: <<~SQL
+                         AND (t.category_id IS NULL OR t.category_id <> ALL(:muted_categories)
+                           OR tu.notification_level > 1 OR EXISTS (
+                             SELECT 1 FROM topic_tags tt
+@@ -75,14 +74,12 @@ module TopicListData
+                           ))
+                       SQL
+
+-      Latest.optional :any_muted_tag,
+-                      tag_mutes: <<~SQL
++      Latest.optional :any_muted_tag, tag_mutes: <<~SQL
+                         AND (NOT EXISTS (
+                           SELECT 1 FROM topic_tags tt WHERE tt.topic_id = t.id AND tt.tag_id = ANY(:muted_tags)
+                         ) {viewers_watch_category})
+                       SQL
+-      Latest.optional :all_muted_tags,
+-                      tag_mutes: <<~SQL
++      Latest.optional :all_muted_tags, tag_mutes: <<~SQL
+                         AND (NOT EXISTS (SELECT 1 FROM topic_tags tt WHERE tt.topic_id = t.id)
+                           OR EXISTS (SELECT 1 FROM topic_tags tt WHERE tt.topic_id = t.id AND tt.tag_id <> ALL(:muted_tags))
+                           {viewers_watch_category})
+@@ -101,7 +98,9 @@ module TopicListData
+           [nil, :without_drafts],
+           [nil, :category_mutes, :category_mutes_with_watched_tags],
+           [nil, :any_muted_tag, :all_muted_tags],
+-        ).to_h { |parts| [parts.compact.freeze, Latest.variant(*parts.compact)] }.freeze
++        )
++          .to_h { |parts| [parts.compact.freeze, Latest.variant(*parts.compact)] }
++          .freeze
+
+       TopicUsers = many <<~SQL
+         SELECT topic_id, last_read_post_number, last_visited_at, notification_level,
+diff --git a/lib/topic_query.rb b/lib/topic_query.rb
+index 660b33926b..1f743b8b2b 100644
+--- a/lib/topic_query.rb
++++ b/lib/topic_query.rb
+@@ -543,7 +543,7 @@ class TopicQuery
+     category_scope.or(tag_scope)
+   end
+
+-  def prioritize_pinned_topics(topics, options)
++  def prioritize_pinned_topics(topics, options, stable_order: false)
+     pinned_clause =
+       if options[:category_id]
+         +"topics.category_id = #{options[:category_id].to_i} AND"
+@@ -559,6 +559,11 @@ class TopicQuery
+
+     unpinned_topics = topics.where("NOT ( #{pinned_clause} )")
+     pinned_topics = topics.dup.offset(nil).where(pinned_clause).reorder(pinned_at: :desc)
++    if stable_order
++      # LIMIT and OFFSET must see the same total order on every Latest page.
++      unpinned_topics = unpinned_topics.order(id: :desc)
++      pinned_topics = pinned_topics.order(id: :desc)
++    end
+
+     per_page = options[:per_page]&.to_i || per_page_setting
+     limit = per_page unless options[:limit] == false
+@@ -586,7 +591,9 @@ class TopicQuery
+     apply_pinning &&= %w[activity default].include?(options[:order] || "activity")
+     apply_pinning &&= !options[:unordered] || options[:prioritize_pinned]
+
+-    topics = prioritize_pinned_topics(topics, options) if apply_pinning
++    if apply_pinning
++      topics = prioritize_pinned_topics(topics, options, stable_order: filter == :latest)
++    end
+
+     topics = topics.to_a
+
+diff --git a/spec/lib/topic_query_spec.rb b/spec/lib/topic_query_spec.rb
+index 7eb14d6ff0..293cdd2db5 100644
+--- a/spec/lib/topic_query_spec.rb
++++ b/spec/lib/topic_query_spec.rb
+@@ -44,6 +44,27 @@ RSpec.describe TopicQuery do
+     )
+   end
+
++  describe "#list_latest" do
++    it "paginates tied pins and bump times in descending ID order" do
++      timestamp = 1.day.ago
++      pins =
++        Fabricate.times(
++          2,
++          :topic,
++          bumped_at: timestamp,
++          pinned_at: timestamp,
++          pinned_globally: true,
++        )
++      unpinned = Fabricate.times(5, :topic, bumped_at: timestamp)
++
++      first = TopicQuery.new(user, per_page: 3).list_latest.topics
++      second = TopicQuery.new(user, per_page: 3, page: 1).list_latest.topics
++
++      expect(first.map(&:id)).to eq([*pins.reverse.map(&:id), unpinned.last.id])
++      expect(second.map(&:id)).to eq(unpinned.reverse.drop(1).take(3).map(&:id))
++    end
++  end
++
+   describe "#list_filter" do
+     it "exposes the filter fragments it could not parse" do
+       topic_query = TopicQuery.new(nil, q: "status:nonsense")

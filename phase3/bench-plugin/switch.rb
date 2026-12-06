@@ -15,6 +15,8 @@ module QsqlTopicListPhase3
         return [400, { "Content-Type" => "text/plain" }, ["Unsupported benchmark request"]]
       end
 
+      return super unless TopicListData::Compatibility.supported?
+
       # This fixture is single-site. Borrow the same configured pool lease as Rails;
       # the standard Rails executor releases the lease at the end of the request.
       TopicListData.with_db(QsqlTopicListPhase3.leased_db(prepare: mode == "native-prepared")) { super }
@@ -33,12 +35,15 @@ module QsqlTopicListPhase3
         @unprepared ||= ObjectSpace::WeakKeyMap.new
         @unprepared[pg] ||= Qsql::DB.new(pg, prepare: false)
       end
-      @native_prepared[pg] = db if prepare
       db
     end
 
     def prepared_catalogs
-      [Phase2.connection("prepared"), *@native_prepared.values]
+      sql = "SELECT name, statement FROM pg_prepared_statements"
+      native = ActiveRecord::Base.connection_pool.with_connection do |adapter|
+        adapter.select_rows(sql)
+      end
+      [Phase2.connection("prepared").catalog(sql), native]
     end
 
     def open_pg
@@ -52,10 +57,10 @@ module QsqlTopicListPhase3
     def boot!
       TopicListData.load_queries!
       Phase2.boot! # Includes the dedicated production fixture guard.
-      @native_prepared = {}
       ActiveRecord::Base.connection_pool.with_connection do |adapter|
         Qsql.boot!(Qsql.connect(adapter.raw_connection))
       end
+      TopicListData::Compatibility.prime_theme_cache!
       Rails.application.singleton_class.prepend(RequestSwitch)
     end
   end

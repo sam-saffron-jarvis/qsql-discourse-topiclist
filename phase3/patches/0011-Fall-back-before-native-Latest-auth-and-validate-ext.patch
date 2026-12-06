@@ -1,0 +1,818 @@
+From 9bddcf87a4a72cac951d413502bf14b69bba790e Mon Sep 17 00:00:00 2001
+From: Jarvis <sam+jarvis@samsaffron.com>
+Date: Sun, 6 Dec 2026 03:08:01 +0000
+Subject: [PATCH 11/12] Fall back before native Latest auth and validate
+ extension fields
+
+---
+ app/controllers/list_controller.rb            |  16 +--
+ app/models/theme_modifier_set.rb              |   3 +
+ app/models/topic_list.rb                      |  22 +++-
+ lib/discourse_plugin_registry.rb              |  24 +++-
+ lib/plugin/instance.rb                        |   2 +-
+ lib/topic_list_data.rb                        |  45 +++++--
+ lib/topic_list_data/AGENTS.md                 |  38 +++++-
+ lib/topic_list_data/compatibility.rb          | 117 ++++++++++++++++++
+ lib/topic_list_data/page.rb                   |  83 ++++++++++---
+ lib/topic_list_data/renderer.rb               |  71 +++++++++--
+ plugins/boards/plugin.rb                      |  10 +-
+ .../lib/summarization/entry_point.rb          |   2 +
+ plugins/discourse-assign/plugin.rb            |   4 +-
+ plugins/discourse-reactions/plugin.rb         |   4 +-
+ plugins/discourse-solved/plugin.rb            |   2 +
+ plugins/discourse-topic-voting/plugin.rb      |   5 +-
+ spec/lib/topic_list_data/extension_spec.rb    |  43 +++++++
+ 17 files changed, 424 insertions(+), 67 deletions(-)
+ create mode 100644 lib/topic_list_data/compatibility.rb
+ create mode 100644 spec/lib/topic_list_data/extension_spec.rb
+
+diff --git a/app/controllers/list_controller.rb b/app/controllers/list_controller.rb
+index 19a6e9c05e..baa0dc87aa 100644
+--- a/app/controllers/list_controller.rb
++++ b/app/controllers/list_controller.rb
+@@ -65,13 +65,15 @@ class ListController < ApplicationController
+         list_opts[:no_definitions] = true
+       end
+
+-      if filter == :latest && TopicListData.active?
+-        list = TopicListData::Page.load(
+-          viewer: current_user,
+-          guardian:,
+-          options: list_opts,
+-          more_topics_url: construct_url_with(:next, list_opts),
+-        )
++      if filter == :latest && TopicListData.active? &&
++           TopicListData::Page.supports?(current_user, list_opts)
++        list =
++          TopicListData::Page.load(
++            viewer: current_user,
++            guardian:,
++            options: list_opts,
++            more_topics_url: construct_url_with(:next, list_opts),
++          )
+         return respond_with_list(list)
+       end
+
+diff --git a/app/models/theme_modifier_set.rb b/app/models/theme_modifier_set.rb
+index 8703e14669..202770f3a4 100644
+--- a/app/models/theme_modifier_set.rb
++++ b/app/models/theme_modifier_set.rb
+@@ -33,8 +33,11 @@ class ThemeModifierSet < ActiveRecord::Base
+       ApplicationSerializer.expire_cache_fragment!("user_color_schemes")
+       ApplicationSerializer.expire_cache_fragment!("user_themes")
+     end
++    Theme.clear_cache! if saved_change_to_serialize_topic_op_likes_data?
+   end
+
++  after_destroy { Theme.clear_cache! if serialize_topic_op_likes_data? }
++
+   # Given the ids of multiple active themes / theme components, this function
+   # will combine them into a 'resolved' behavior
+   def self.resolve_modifier_for_themes(theme_ids, modifier_name)
+diff --git a/app/models/topic_list.rb b/app/models/topic_list.rb
+index 8f5beaa95c..8a7525f87b 100644
+--- a/app/models/topic_list.rb
++++ b/app/models/topic_list.rb
+@@ -6,23 +6,33 @@ class TopicList
+   cattr_accessor :preloaded_custom_fields
+   self.preloaded_custom_fields = Set.new
+
+-  def self.on_preload(&blk)
+-    (@preload ||= Set.new) << blk
++  def self.on_preload(plugin: nil, &block)
++    (@preload ||= {})[block] = plugin
++    TopicListData::Compatibility.hooks_changed! if defined?(Qsql)
+   end
+
+   def self.cancel_preload(&blk)
+     if @preload
+       @preload.delete blk
+-      @preload = nil if @preload.length == 0
++      @preload = nil if @preload.empty?
++      TopicListData::Compatibility.hooks_changed! if defined?(Qsql)
+     end
+   end
+
+   def self.preload(topics, object)
+-    @preload.each { |preload| preload.call(topics, object) } if @preload
++    @preload&.each_key { |preload| preload.call(topics, object) }
+   end
+
+-  def self.on_preload_user_ids(enabled: -> { true }, &block)
+-    (@preload_user_ids ||= Set.new) << { block:, enabled: }
++  def self.on_preload_user_ids(enabled: -> { true }, plugin: nil, &block)
++    (@preload_user_ids ||= Set.new) << { block:, enabled:, plugin: }
++    TopicListData::Compatibility.hooks_changed! if defined?(Qsql)
++  end
++
++  def self.each_preload_registration
++    @preload&.each { |block, plugin| yield :topic_list_preload, plugin, block }
++    @preload_user_ids&.each do |registration|
++      yield :topic_list_preload_user_ids, registration[:plugin], registration[:block]
++    end
+   end
+
+   def self.preload_user_ids(topics, user_ids, object)
+diff --git a/lib/discourse_plugin_registry.rb b/lib/discourse_plugin_registry.rb
+index aad07fae35..68df81e975 100644
+--- a/lib/discourse_plugin_registry.rb
++++ b/lib/discourse_plugin_registry.rb
+@@ -97,7 +97,13 @@ class DiscoursePluginRegistry
+   define_filtered_register :group_params
+
+   define_filtered_register :topic_thumbnail_sizes
+-  define_filtered_register :topic_preloader_associations
++  define_filtered_register :topic_preloader_associations do
++    def self.register_topic_preloader_association(value, plugin)
++      result = _raw_topic_preloader_associations << { plugin:, value: }
++      TopicListData::Compatibility.hooks_changed! if defined?(Qsql)
++      result
++    end
++  end
+   define_filtered_register :category_list_topics_preloader_associations
+   define_filtered_register :user_cards_preloaded_custom_fields
+   define_filtered_register :user_cards_preloaders
+@@ -290,12 +296,19 @@ class DiscoursePluginRegistry
+       raise "Clearing modifiers during a plugin spec run will affect all future specs. Use unregister_modifier instead."
+     end
+     @modifiers = nil
++    TopicListData::Compatibility.hooks_changed! if defined?(Qsql)
+   end
+
+   def self.register_modifier(plugin_instance, name, &blk)
+     @modifiers ||= {}
+     modifiers = @modifiers[name] ||= []
+-    modifiers << [plugin_instance, blk]
++    result = modifiers << [plugin_instance, blk]
++    TopicListData::Compatibility.modifier_changed!(name) if defined?(Qsql)
++    result
++  end
++
++  def self.each_modifier_registration(name, &block)
++    @modifiers&.[](name)&.each(&block)
+   end
+
+   def self.unregister_modifier(plugin_instance, name, &blk)
+@@ -307,7 +320,9 @@ class DiscoursePluginRegistry
+     i = modifiers_for_name.find_index { |info| info == [plugin_instance, blk] }
+     raise "no modifier found for that plugin/block combination" if !i
+
+-    modifiers_for_name.delete_at(i)
++    result = modifiers_for_name.delete_at(i)
++    TopicListData::Compatibility.modifier_changed!(name) if defined?(Qsql)
++    result
+   end
+
+   def self.apply_modifier(name, arg, *more_args)
+@@ -339,5 +354,8 @@ class DiscoursePluginRegistry
+     found_register = @@register_names.detect { |name| name == register_name }
+
+     instance_variable_set(:"@#{found_register}", nil) if found_register
++    if register_name == :topic_preloader_associations && defined?(Qsql)
++      TopicListData::Compatibility.hooks_changed!
++    end
+   end
+ end
+diff --git a/lib/plugin/instance.rb b/lib/plugin/instance.rb
+index c87a46d13d..992a1b3530 100644
+--- a/lib/plugin/instance.rb
++++ b/lib/plugin/instance.rb
+@@ -364,7 +364,7 @@ class Plugin::Instance
+   #     user_ids << Discourse::SYSTEM_USER_ID
+   #   end
+   def register_topic_list_preload_user_ids(&block)
+-    TopicList.on_preload_user_ids(enabled: method(:enabled?), &block)
++    TopicList.on_preload_user_ids(enabled: method(:enabled?), plugin: self, &block)
+   end
+
+   # Preloads a user custom field for the users serialized by `/user-cards.json`,
+diff --git a/lib/topic_list_data.rb b/lib/topic_list_data.rb
+index 622356038d..e0dbf25117 100644
+--- a/lib/topic_list_data.rb
++++ b/lib/topic_list_data.rb
+@@ -2,7 +2,7 @@
+
+ # Request-local read source. The caller retains ownership of the connection.
+ module TopicListData
+-  Extension = Struct.new(:name, :loader, :fields)
++  Extension = Struct.new(:name, :loader, :fields, :plugin, :ported_hooks)
+
+   def self.db = Thread.current[:topic_list_data_db]
+   def self.active? = !db.nil?
+@@ -21,19 +21,44 @@ module TopicListData
+
+   def self.extensions = (@extensions ||= {})
+
+-  def self.register(name, loader:, fields:)
+-    overlap = extensions.values.reject { |extension| extension.name == name }.flat_map(&:fields) & fields
+-    raise ArgumentError, "Topic list fields already registered: #{overlap.join(", ")}" if overlap.present?
++  def self.register(name, loader:, fields:, plugin: nil, ported_hooks: [])
++    raise ArgumentError, "Topic list extension names must be symbols" unless name.is_a?(Symbol)
++    raise ArgumentError, "Topic list extension already registered: #{name}" if extensions.key?(name)
++    if !fields.all?(Symbol) || fields.uniq != fields
++      raise ArgumentError, "#{name}: declare unique topic list fields as symbols"
++    end
++    if ported_hooks.any? && plugin.nil?
++      raise ArgumentError, "#{name}: ported topic list hooks require a plugin owner"
++    end
++    overlap = fields & (Renderer::CORE_TOPIC_FIELDS + extensions.values.flat_map(&:fields))
++    raise ArgumentError, "Topic list fields already reserved: #{overlap.join(", ")}" if overlap.any?
+
+     @ordered_plugin_fields = nil
+-    extensions[name] = Extension.new(name, loader, fields.freeze).freeze
++    extensions[name] = Extension.new(
++      name,
++      loader,
++      fields.dup.freeze,
++      plugin,
++      ported_hooks.dup.freeze,
++    ).freeze
++    Compatibility.hooks_changed! if ported_hooks.any?
+   end
++
++  def self.reject_undeclared_field!(name, key)
++    message = "Topic list extension #{name} returned undeclared field #{key.inspect}"
++    raise ArgumentError, message if Rails.env.local?
++
++    @logged_undeclared_fields ||= Set.new
++    Rails.logger.warn(message) if @logged_undeclared_fields.add?([name, key])
++  end
++
+   # Serializer metadata determines legacy order once; its methods never run on rows.
+   def self.ordered_plugin_fields
+-    @ordered_plugin_fields ||= begin
+-      declared = extensions.values.flat_map(&:fields)
+-      legacy = TopicListItemSerializer._attributes.keys & declared
+-      (legacy | declared).freeze
+-    end
++    @ordered_plugin_fields ||=
++      begin
++        declared = extensions.values.flat_map(&:fields)
++        legacy = TopicListItemSerializer._attributes.keys & declared
++        (legacy | declared).freeze
++      end
+   end
+ end
+diff --git a/lib/topic_list_data/AGENTS.md b/lib/topic_list_data/AGENTS.md
+index e6ccfcee8c..d9c2d2eca0 100644
+--- a/lib/topic_list_data/AGENTS.md
++++ b/lib/topic_list_data/AGENTS.md
+@@ -1,11 +1,37 @@
+ # Native Latest
+
+-`ListController` → `Page.load` → `Topics` + page projections + registered plugin loaders → `Renderer.dump`. Queries live in `*_queries.rb`, independent of Rails boot. `TopicsQueries::VARIANTS` lists all SQL shapes; `Topics.statement_and_binds` selects one and supplies its values. No SQL is assembled in requests. Use native loaders in place of relation-based `TopicQuery` or `TopicList` preload hooks; the alternate path cannot execute those hooks. Keep AR and native permission decisions together at the Guardian seam.
++The benchmark Rack selector checks compatibility **before auth**. `ListController` →
++`Page.load` → named queries and plugin loaders → `Renderer.dump`. Unknown legacy
++list/query/preload hooks fall back to AR. Only declare `ported_hooks` for legacy
++hooks the native extension actually replaces; pass the owning plugin instance.
+
+-Add a plugin field in three places:
++## Add a field: Post Voting title length
+
+-1. Define a named query in the plugin's `*_queries.rb`, e.g. `Answered = column("SELECT topic_id FROM discourse_solved_solved_topics WHERE topic_id = ANY(:ids)")`.
+-2. Register `TopicListData.register(:solved, loader: Latest, fields: [:has_accepted_answer])` from the plugin. `Latest.load(page)` calls `Answered.call(page.db, ids: page.ids)` and returns a map like `{ topic_id => true }`. Return `nil` to disable the extension for the whole page.
+-3. `Latest.fields(page, topic, attachment)` returns `{ has_accepted_answer: !!attachment }`. Return an empty hash for a field the AR serializer omits. Preserve the legacy attribute position; do not add an Active Record lookup or build model instances.
++The example emits `verify3_vote_topic_title_length` **only** on post-voting topics.
++All four files live in `plugins/discourse-post-voting/`:
+
+-From the benchmark workspace, run `bash phase3/check.sh`, then `bash phase3/run.sh parity` and `bash phase3/run.sh zero-sql`. Keep byte ordering, omitted vs null fields, and permissions unchanged.
++1. `lib/post_voting/latest_queries.rb`: standalone `PostVoting::LatestQueries`
++   (no Rails dependencies). Inside `if defined?(Qsql)`, `extend Qsql::Queries` and
++   declare `TitleLengths = many("SELECT id, char_length(title) AS title_length FROM topics WHERE id = ANY(:ids)")`.
++   The guard lets ordinary Rails eager loading work without qsql. The checker
++   finds **tracked** `*_queries.rb` files containing `extend Qsql::Queries`; stage
++   a new file before running it.
++2. `lib/post_voting/latest.rb`: `require_relative "latest_queries"` so boot loads
++   the query before qsql compiles it. `load(page)` calls
++   `LatestQueries::TitleLengths.call(page.db, ids: page.ids).index_by(&:id)`, or
++   returns `nil` if disabled. In the existing post-voting branch of
++   `fields(page, topic, attachment)`, return
++   `{ is_post_voting: true, verify3_vote_topic_title_length: attachment.title_length }`;
++   return `{}` in the other branch. Omission is not `nil`. Don't access AR here.
++3. `plugin.rb`: inside the existing `if defined?(Qsql)`, require `latest` and
++   add `verify3_vote_topic_title_length` to `TopicListData.register(:post_voting, …, fields: …)`.
++   Extension names and field ownership must be unique. Only declared keys may be returned.
++4. `extensions/topic_list_item_serializer_extension.rb`: also declare the legacy
++   attribute **after** `:is_post_voting` (`base.attributes :is_post_voting, :verify3_vote_topic_title_length`).
++   Return `object.title.length`; `include_verify3_vote_topic_title_length?` returns
++   `object.is_post_voting?`. The native renderer uses the legacy declaration order,
++   not the order in the loader's hash. Keep the include conditions identical.
++
++The full worked diff is `verify3/scratch.patch` in the benchmark checkout.
++From there run `bash phase3/check.sh`, `bash phase3/run.sh parity`, and
++`bash phase3/run.sh zero-sql`. Check both the field value and omission in the captured JSON.
+diff --git a/lib/topic_list_data/compatibility.rb b/lib/topic_list_data/compatibility.rb
+new file mode 100644
+index 0000000000..b6b62240d8
+--- /dev/null
++++ b/lib/topic_list_data/compatibility.rb
+@@ -0,0 +1,117 @@
++# frozen_string_literal: true
++
++module TopicListData
++  # The Rack selector checks this before leasing a native connection or doing auth.
++  module Compatibility
++    LEGACY_MODIFIERS = %i[topic_query_create_list_topics topic_query_apply_ordering_result].freeze
++    OP_LIKES = :serialize_topic_op_likes_data
++    THEME_CACHE_KEY = "native_latest:op_likes_theme"
++
++    class << self
++      attr_writer :ported_results_filter
++
++      def supported?
++        if SiteSetting.content_localization_enabled || SiteSetting.nested_replies_enabled
++          return false
++        end
++
++        if (hooks = unsupported_hooks).any?
++          hooks.each { |plugin, hook| warn_once(plugin, hook) }
++          return false
++        end
++
++        # Legacy plugins can mutate the public Array directly. The voting port
++        # covers exactly one known Proc; in O(1) we can detect any other entry,
++        # including replacement in place. Don't enumerate it on the hot path.
++        callbacks = TopicQuery.results_filter_callbacks
++        known_callbacks =
++          callbacks.empty? ||
++            (callbacks.length == 1 && callbacks.first.equal?(@ported_results_filter))
++        if !known_callbacks
++          callback = callbacks.first.equal?(@ported_results_filter) ? callbacks[1] : callbacks.first
++          warn_once(source_plugin(callback), :results_filter_callbacks)
++          return false
++        end
++
++        case Theme.cache[THEME_CACHE_KEY]
++        when false
++          true
++        when nil
++          # A cache clear (including in another worker) must not sneak an AR
++          # probe into a native request. Refill now and use AR for this request.
++          prime_theme_cache!
++          false
++        else
++          false
++        end
++      end
++
++      def prime_theme_cache!
++        # Theme selection can depend on the authenticated viewer and components.
++        # Conservatively use AR site-wide if any installed theme opts in.
++        Theme.cache[THEME_CACHE_KEY] = ThemeModifierSet.exists?(serialize_topic_op_likes_data: true)
++      end
++
++      def hooks_changed!
++        @hooks_revision = Object.new
++      end
++
++      def modifier_changed!(name)
++        hooks_changed! if name == OP_LIKES || LEGACY_MODIFIERS.include?(name)
++      end
++
++      private
++
++      def unsupported_hooks
++        revision = @hooks_revision
++        cached = @cached_hooks
++        return cached.last if cached && cached.first.equal?(revision)
++
++        candidates = []
++        # Do not invoke OP-like modifier blocks in preflight, even if their
++        # result might be false. Only the legacy query hooks have native ports.
++        (LEGACY_MODIFIERS + [OP_LIKES]).each do |hook|
++          DiscoursePluginRegistry.each_modifier_registration(hook) do |plugin, block|
++            candidates << [plugin, hook, block]
++          end
++        end
++        DiscoursePluginRegistry._raw_topic_preloader_associations.each do |registration|
++          candidates << [registration[:plugin], :topic_preloader_associations, nil]
++        end
++        TopicList.each_preload_registration do |hook, plugin, block|
++          candidates << [plugin, hook, block]
++        end
++        ports = TopicListData.extensions.values
++        hooks =
++          candidates
++            .filter_map do |plugin, hook, block|
++              if plugin && hook != OP_LIKES &&
++                   ports.any? { |port|
++                     port.plugin.equal?(plugin) && port.ported_hooks.include?(hook)
++                   }
++                next
++              end
++
++              name = plugin.name.presence if plugin.respond_to?(:name)
++              [name || source_plugin(block), hook]
++            end
++            .uniq
++            .freeze
++        @cached_hooks = [revision, hooks].freeze
++        hooks
++      end
++
++      def source_plugin(callback)
++        path, line = callback.source_location if callback.respond_to?(:source_location)
++        path&.[](%r{(?:\A|/)plugins/([^/]+)/}, 1) || (path && "#{path}:#{line}") || "unknown plugin"
++      end
++
++      def warn_once(plugin, hook)
++        @logged_hooks ||= Set.new
++        if @logged_hooks.add?([plugin, hook])
++          Rails.logger.warn("Native Latest falling back to Active Record: #{plugin} (#{hook})")
++        end
++      end
++    end
++  end
++end
+diff --git a/lib/topic_list_data/page.rb b/lib/topic_list_data/page.rb
+index 026de82fbd..b0c2e2bea1 100644
+--- a/lib/topic_list_data/page.rb
++++ b/lib/topic_list_data/page.rb
+@@ -5,21 +5,36 @@ module TopicListData
+     EMPTY_HASH = {}.freeze
+     EMPTY_LIST = [].freeze
+
+-    attr_reader :db, :viewer, :guardian, :options, :per_page, :more_topics_url, :topics, :ids,
+-                :topic_users, :category_users, :categories, :dismissed_topic_ids, :first_posts,
+-                :tags_by_topic, :users, :groups, :uploads, :thumbnails_by_upload, :optimized_images,
++    attr_reader :db,
++                :viewer,
++                :guardian,
++                :options,
++                :per_page,
++                :more_topics_url,
++                :topics,
++                :ids,
++                :topic_users,
++                :category_users,
++                :categories,
++                :dismissed_topic_ids,
++                :first_posts,
++                :tags_by_topic,
++                :users,
++                :groups,
++                :uploads,
++                :thumbnails_by_upload,
++                :optimized_images,
+                 :nested_topic_ids
+
++    def self.supports?(viewer, options)
++      viewer && options.all? { |key, value| value.nil? || key == :page || key == :no_definitions }
++    end
++
+     def self.load(viewer:, guardian:, options:, more_topics_url:)
+       new(TopicListData.db, viewer, guardian, options, more_topics_url).load
+     end
+
+     def initialize(db, viewer, guardian, options, more_topics_url)
+-      raise ArgumentError, "Native Latest requires an authenticated viewer" if viewer.nil?
+-      if SiteSetting.content_localization_enabled || (options.compact.keys - %i[page no_definitions]).present?
+-        raise ArgumentError, "Native Latest only supports the global untranslated list and page parameter"
+-      end
+-
+       @db = db
+       @viewer = viewer
+       @guardian = guardian
+@@ -38,8 +53,22 @@ module TopicListData
+       ids.each { |id| @first_posts[id] = nil unless @first_posts.key?(id) }
+       @categories = rows(CategoriesQueries::PageCategories, category_ids).index_by(&:id)
+       @category_users = load_category_users(category_ids)
+-      @tags_by_topic = SiteSetting.tagging_enabled ? rows(TopicsQueries::TopicTags, ids).group_by(&:topic_id) : EMPTY_HASH
+-      @nested_topic_ids = SiteSetting.nested_replies_enabled ? rows(TopicsQueries::NestedTopicIds, ids).to_set : EMPTY_LIST
++      @tags_by_topic =
++        (
++          if SiteSetting.tagging_enabled
++            rows(TopicsQueries::TopicTags, ids).group_by(&:topic_id)
++          else
++            EMPTY_HASH
++          end
++        )
++      @nested_topic_ids =
++        (
++          if SiteSetting.nested_replies_enabled
++            rows(TopicsQueries::NestedTopicIds, ids).to_set
++          else
++            EMPTY_LIST
++          end
++        )
+       @extensions = load_extensions
+       load_posters
+       load_media
+@@ -54,7 +83,16 @@ module TopicListData
+
+     def plugin_fields(topic)
+       @extensions.each_with_object({}) do |(extension, by_topic), fields|
+-        fields.merge!(extension.loader.fields(self, topic, by_topic[topic.id]))
++        extension
++          .loader
++          .fields(self, topic, by_topic[topic.id])
++          .each_pair do |key, value|
++            if extension.fields.include?(key)
++              fields[key] = value
++            else
++              TopicListData.reject_undeclared_field!(extension.name, key)
++            end
++          end
+       end
+     end
+
+@@ -80,16 +118,27 @@ module TopicListData
+     end
+
+     def load_category_users(category_ids)
+-      rows(CategoriesQueries::CategoryUsers, category_ids, viewer: viewer.id).index_by(&:category_id)
++      rows(CategoriesQueries::CategoryUsers, category_ids, viewer: viewer.id).index_by(
++        &:category_id
++      )
+     end
+
+     def load_posters
+-      user_ids = topics.flat_map do |topic|
+-        [topic.user_id, topic.last_post_user_id, topic.featured_user1_id, topic.featured_user2_id,
+-         topic.featured_user3_id, topic.featured_user4_id, *poster_user_ids(topic)]
+-      end
++      user_ids =
++        topics.flat_map do |topic|
++          [
++            topic.user_id,
++            topic.last_post_user_id,
++            topic.featured_user1_id,
++            topic.featured_user2_id,
++            topic.featured_user3_id,
++            topic.featured_user4_id,
++            *poster_user_ids(topic),
++          ]
++        end
+       @users = rows(UsersQueries::Posters, user_ids.compact.uniq).index_by(&:id)
+-      group_ids = users.values.flat_map { |user| [user.primary_group_id, user.flair_group_id] }.compact.uniq
++      group_ids =
++        users.values.flat_map { |user| [user.primary_group_id, user.flair_group_id] }.compact.uniq
+       @groups = rows(UsersQueries::PosterGroups, group_ids).index_by(&:id)
+     end
+
+diff --git a/lib/topic_list_data/renderer.rb b/lib/topic_list_data/renderer.rb
+index 628a92d0ff..11a35b9fd8 100644
+--- a/lib/topic_list_data/renderer.rb
++++ b/lib/topic_list_data/renderer.rb
+@@ -4,6 +4,65 @@ module TopicListData
+   # Wire format for authenticated global Latest. Keep the attribute order in sync
+   # with TopicListSerializer and TopicListItemSerializer; nil and omission differ.
+   class Renderer
++    # Reserved even when a core attribute or association is omitted by Latest.
++    CORE_TOPIC_FIELDS = %i[
++      id
++      title
++      fancy_title
++      slug
++      posts_count
++      reply_count
++      highest_post_number
++      image_url
++      created_at
++      last_posted_at
++      bumped
++      bumped_at
++      archetype
++      unseen
++      last_read_post_number
++      unread
++      new_posts
++      unread_posts
++      pinned
++      unpinned
++      excerpt
++      visible
++      closed
++      archived
++      is_warning
++      notification_level
++      bookmarked
++      liked
++      unicode_title
++      unread_by_group_member
++      thumbnails
++      visibility_reason_id
++      last_poster
++      tags
++      tags_descriptions
++      views
++      like_count
++      has_summary
++      last_poster_username
++      category_id
++      op_like_count
++      op_can_like
++      op_liked
++      first_post_id
++      pinned_globally
++      liked_post_numbers
++      featured_link
++      featured_link_root_domain
++      allowed_user_count
++      participant_groups
++      is_hot
++      is_nested_view
++      has_new_replies
++      posters
++      participants
++    ].freeze
++
+     def self.dump(page)
+       MultiJson.dump(new(page).as_json)
+     end
+@@ -16,7 +75,6 @@ module TopicListData
+     end
+
+     def as_json
+-      ensure_supported!
+       list = { can_create_topic: @guardian.can_create?(Topic), filter: :latest }
+       topics = @page.topics
+       per_page = @page.per_page
+@@ -34,17 +92,6 @@ module TopicListData
+
+     private
+
+-    # Other list types and these optional projections need extra rows or fields.
+-    def ensure_supported!
+-      if SiteSetting.content_localization_enabled || SiteSetting.nested_replies_enabled
+-        raise ArgumentError, "qsql Latest does not support localized or nested topics"
+-      end
+-      if theme_modifiers.serialize_topic_op_likes_data ||
+-           DiscoursePluginRegistry.apply_modifier(:serialize_topic_op_likes_data, false)
+-        raise ArgumentError, "qsql Latest does not support topic OP likes data"
+-      end
+-    end
+-
+     def render_topic(topic)
+       topic_user = @page.topic_users[topic.id]
+       pinned = PinnedCheck.pinned?(topic, topic_user)
+diff --git a/plugins/boards/plugin.rb b/plugins/boards/plugin.rb
+index e5088ba732..26bf641817 100644
+--- a/plugins/boards/plugin.rb
++++ b/plugins/boards/plugin.rb
+@@ -58,7 +58,13 @@ after_initialize do
+
+   if defined?(Qsql)
+     require_relative "lib/boards/latest"
+-    TopicListData.register(:boards, loader: Boards::Latest, fields: %i[board_memberships])
++    TopicListData.register(
++      :boards,
++      loader: Boards::Latest,
++      fields: %i[board_memberships],
++      plugin: self,
++      ported_hooks: %i[topic_list_preload],
++    )
+   end
+
+   # Column icons are picked by admins, so the sprite has to be told about whichever
+@@ -96,7 +102,7 @@ after_initialize do
+   add_to_class(:topic, :board_cards_map) { @board_cards_map }
+   add_to_class(:topic, :board_cards_map=) { |cards| @board_cards_map = cards }
+
+-  TopicList.on_preload do |topics, topic_list|
++  TopicList.on_preload(plugin: self) do |topics, topic_list|
+     next unless SiteSetting.boards_enabled
+
+     guardian = topic_list.current_user.present? ? topic_list.current_user.guardian : Guardian.new
+diff --git a/plugins/discourse-ai/lib/summarization/entry_point.rb b/plugins/discourse-ai/lib/summarization/entry_point.rb
+index a839cf5193..52a7c54c3d 100644
+--- a/plugins/discourse-ai/lib/summarization/entry_point.rb
++++ b/plugins/discourse-ai/lib/summarization/entry_point.rb
+@@ -8,6 +8,8 @@ module DiscourseAi
+           require_relative "latest"
+           TopicListData.register(
+             :ai_gists,
++            plugin:,
++            ported_hooks: %i[topic_query_create_list_topics],
+             loader: Summarization::Latest,
+             fields: %i[ai_topic_gist],
+           )
+diff --git a/plugins/discourse-assign/plugin.rb b/plugins/discourse-assign/plugin.rb
+index d8988f1d2e..6a8f3ff506 100644
+--- a/plugins/discourse-assign/plugin.rb
++++ b/plugins/discourse-assign/plugin.rb
+@@ -42,6 +42,8 @@ after_initialize do
+
+     TopicListData.register(
+       :assign,
++      plugin: self,
++      ported_hooks: %i[topic_list_preload],
+       loader: DiscourseAssign::Helpers::TopicList,
+       fields: %i[
+         can_assign
+@@ -212,7 +214,7 @@ after_initialize do
+     end
+   end
+
+-  TopicList.on_preload do |topics, topic_list|
++  TopicList.on_preload(plugin: self) do |topics, topic_list|
+     next unless SiteSetting.assign_enabled?
+
+     can_assign = topic_list.current_user&.can_assign?
+diff --git a/plugins/discourse-reactions/plugin.rb b/plugins/discourse-reactions/plugin.rb
+index 3eb02d5716..62dec2cdfb 100644
+--- a/plugins/discourse-reactions/plugin.rb
++++ b/plugins/discourse-reactions/plugin.rb
+@@ -67,6 +67,8 @@ after_initialize do
+
+     TopicListData.register(
+       :reactions,
++      plugin: self,
++      ported_hooks: %i[topic_list_preload],
+       loader: DiscourseReactions::ReactionsSerializerHelpers::TopicList,
+       fields: %i[op_reactions_data],
+     )
+@@ -110,7 +112,7 @@ after_initialize do
+     topic_view.set_preloaded_post_data(:reaction_users_count, preloaded[:reaction_users_count])
+   end
+
+-  TopicList.on_preload do |topics, topic_list|
++  TopicList.on_preload(plugin: self) do |topics, topic_list|
+     next unless SiteSetting.discourse_reactions_enabled
+     next if topics.blank?
+
+diff --git a/plugins/discourse-solved/plugin.rb b/plugins/discourse-solved/plugin.rb
+index cfb1f18f5c..fbd5e237e5 100644
+--- a/plugins/discourse-solved/plugin.rb
++++ b/plugins/discourse-solved/plugin.rb
+@@ -53,6 +53,8 @@ after_initialize do
+     require_relative "lib/discourse_solved/latest"
+     TopicListData.register(
+       :solved,
++      plugin: self,
++      ported_hooks: %i[topic_preloader_associations topic_list_preload_user_ids],
+       loader: DiscourseSolved::Latest,
+       fields: %i[has_accepted_answer can_have_answer],
+     )
+diff --git a/plugins/discourse-topic-voting/plugin.rb b/plugins/discourse-topic-voting/plugin.rb
+index c7ade94fbb..c7d2df4bfc 100755
+--- a/plugins/discourse-topic-voting/plugin.rb
++++ b/plugins/discourse-topic-voting/plugin.rb
+@@ -73,7 +73,7 @@ after_initialize do
+     scope.user ? object.topic.user_voted?(scope.user) : false
+   end
+
+-  TopicQuery.results_filter_callbacks << ->(_type, result, user, options) do
++  voting_filter = ->(_type, result, user, options) do
+     return result unless SiteSetting.topic_voting_enabled
+
+     result = result.preload(:topic_vote_count)
+@@ -105,6 +105,9 @@ after_initialize do
+     result
+   end
+
++  TopicQuery.results_filter_callbacks << voting_filter
++  TopicListData::Compatibility.ported_results_filter = voting_filter if defined?(Qsql)
++
+   register_category_custom_field_type(DiscourseTopicVoting::ENABLE_TOPIC_VOTING_SETTING, :boolean)
+   register_preloaded_category_custom_fields DiscourseTopicVoting::ENABLE_TOPIC_VOTING_SETTING
+
+diff --git a/spec/lib/topic_list_data/extension_spec.rb b/spec/lib/topic_list_data/extension_spec.rb
+new file mode 100644
+index 0000000000..c6a99f1505
+--- /dev/null
++++ b/spec/lib/topic_list_data/extension_spec.rb
+@@ -0,0 +1,43 @@
++# frozen_string_literal: true
++
++RSpec.describe TopicListData do
++  let(:loader) { Module.new }
++
++  before { allow(described_class).to receive(:extensions).and_return({}) }
++
++  it "rejects duplicate extension names at registration" do
++    described_class.register(:first, loader:, fields: [:plugin_field])
++    expect { described_class.register(:first, loader:, fields: [:other_field]) }.to raise_error(
++      ArgumentError,
++      /extension already registered: first/,
++    )
++  end
++
++  it "reserves core fields even when they are not on every Latest response" do
++    expect { described_class.register(:first, loader:, fields: [:op_liked]) }.to raise_error(
++      ArgumentError,
++      /fields already reserved: op_liked/,
++    )
++  end
++
++  it "rejects a field owned by another extension" do
++    described_class.register(:first, loader:, fields: [:plugin_field])
++    expect { described_class.register(:second, loader:, fields: [:plugin_field]) }.to raise_error(
++      ArgumentError,
++      /fields already reserved: plugin_field/,
++    )
++  end
++
++  it "raises when an extension returns a field it does not own" do
++    allow(loader).to receive(:fields).and_return(other_field: true)
++    described_class.register(:first, loader:, fields: [:plugin_field])
++    extension = described_class.extensions.fetch(:first)
++    page = TopicListData::Page.new(nil, nil, nil, {}, nil)
++    page.instance_variable_set(:@extensions, [[extension, {}]])
++
++    expect { page.plugin_fields(Struct.new(:id).new(1)) }.to raise_error(
++      ArgumentError,
++      /extension first returned undeclared field :other_field/,
++    )
++  end
++end

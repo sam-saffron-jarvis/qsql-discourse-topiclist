@@ -13,6 +13,7 @@ require_relative "switch"
 require_relative "explain"
 require_relative "inventory"
 require_relative "experiments"
+require_relative "regressions"
 
 module QsqlTopicListPhase3
   USERS = QsqlTopicListMeasure::USERS
@@ -22,7 +23,22 @@ module QsqlTopicListPhase3
     "native-prepared" => "native-prepared",
     "native-unprepared" => "native-unprepared",
   }.freeze
-  MODES = %w[smoke parity zero-sql timed split explain experiments all].freeze
+  REGRESSIONS = %w[regression-ties regression-hook regression-shape].freeze
+  MODES = (%w[smoke parity zero-sql timed retime split explain experiments all] + REGRESSIONS).freeze
+  RETIME_ARMS = %w[ar native-prepared].freeze
+  RETIME_ROUNDS = 8
+
+  class RackClient < QsqlTopicListBench::RackClient
+    def login!
+      latest_ip = @ip
+      # Give synthetic logins their own loopback limiter buckets. Latest stays
+      # on the standard address; do not flush or disable rate limiting.
+      @ip = [127, *SecureRandom.random_bytes(3).bytes].join(".")
+      super
+    ensure
+      @ip = latest_ip
+    end
+  end
   WARMUPS = QsqlTopicListMeasure::WARMUPS
   ROUNDS = 16 # Four forward/reverse cycles; four visits to each slot on each page.
   REQUESTS = QsqlTopicListMeasure::REQUESTS
@@ -33,6 +49,7 @@ module QsqlTopicListPhase3
     include Explain
     include Inventory
     include Experiments
+    include Regressions
 
     def run
       $stdout.sync = true
@@ -47,13 +64,19 @@ module QsqlTopicListPhase3
         @native_sql = @native_statements.to_h { |stmt| [stmt.sql, stmt.label] }
         raise "No Phase 3 statements loaded at boot" if @native_sql.empty?
       end
-      users = @mode == "smoke" ? USERS.first(1) : USERS
+      member_only = %w[smoke retime].include?(@mode) || REGRESSIONS.include?(@mode)
+      users = member_only ? USERS.first(1) : USERS
       stage("login") { login(users) }
+      if REGRESSIONS.include?(@mode)
+        stage(@mode) { regression }
+        write_json("success.json", passed: true, mode: @mode)
+        return
+      end
       stage("parity") { parity("parity", users) } unless %w[zero-sql explain experiments].include?(@mode)
       stage("zero-sql") { zero_sql(users) } if %w[smoke zero-sql all].include?(@mode)
-      if %w[timed split all].include?(@mode)
+      if %w[timed retime split all].include?(@mode)
         stage("warmup") { warmup }
-        stage("timed") { timed } if %w[timed all].include?(@mode)
+        stage("timed") { timed } if %w[timed retime all].include?(@mode)
         stage("split") { split } if %w[split all].include?(@mode)
         stage("parity-after") { parity("parity-after", users) }
       end
@@ -82,7 +105,7 @@ module QsqlTopicListPhase3
         [username, { id: user.id, admin: user.admin?, staff: user.staff?, trust_level: user.trust_level }]
       end
       @clients = users.to_h do |username|
-        client = @bench::RackClient.new(@base_url, username: username)
+        client = RackClient.new(@base_url, username: username)
         client.login!
         [username, client]
       end
@@ -104,8 +127,8 @@ module QsqlTopicListPhase3
         plugins_enabled: Discourse.plugins.select(&:enabled?).map(&:name).sort,
         users: fixtures, restricted_category_ids: @restricted_ids, paths: @pages, variant_headers: ARMS,
         timed_user: USERS.first, page_size: @bench::PAGE_SIZE, warmups_per_variant_per_page: WARMUPS,
-        rounds: ROUNDS, requests_per_variant_per_page_per_round: REQUESTS,
-        timed_order: ROUNDS.times.map { |index| order(index).map { |page, arm, _| [page, arm] } },
+        rounds: timed_rounds, requests_per_variant_per_page_per_round: REQUESTS,
+        timed_order: timed_rounds.times.map { |index| order(index, arms: timed_arms).map { |page, arm, _| [page, arm] } },
         split_repeats: QsqlTopicListMeasure::INVENTORY_REPEATS, inventory_repeats: Inventory::REPEATS,
         native_statement_labels: @native_statements.map(&:label).sort,
       )
@@ -188,8 +211,21 @@ module QsqlTopicListPhase3
       fail_gate!(stage_name, errors)
     end
 
-    def order(index)
-      arms = ARMS.keys.rotate((index / 2) % ARMS.size)
+    def timed_arms = @mode == "retime" ? RETIME_ARMS : ARMS.keys
+    def timed_rounds = @mode == "retime" ? RETIME_ROUNDS : ROUNDS
+
+    def warmup
+      return super unless @mode == "retime"
+
+      WARMUPS.times do |index|
+        order(index, arms: timed_arms).each do |_, arm, path|
+          assert_page!(USERS.first, path, request(USERS.first, path, arm))
+        end
+      end
+    end
+
+    def order(index, arms: ARMS.keys)
+      arms = arms.rotate((index / 2) % arms.size)
       arms.reverse! if index.odd?
       pages = @pages.to_a
       pages.reverse! if index.odd? != (index / 8).odd?
@@ -206,9 +242,9 @@ module QsqlTopicListPhase3
 
       artifact("timed-rounds.jsonl") do |file|
         artifact("timed-round-environment.jsonl") do |env_file|
-          ROUNDS.times do |index|
+          timed_rounds.times do |index|
             before = snapshot
-            order(index).each_with_index do |(page, arm, path), slot|
+            order(index, arms: timed_arms).each_with_index do |(page, arm, path), slot|
               samples = Array.new(REQUESTS)
               gc_before = GC.stat
               REQUESTS.times do |i|
@@ -218,7 +254,7 @@ module QsqlTopicListPhase3
                 assert_page!(USERS.first, path, response)
               end
               gc_after = GC.stat
-              jsonl(file, round: index + 1, position: slot + 1, position_on_page: slot % ARMS.size + 1,
+              jsonl(file, round: index + 1, position: slot + 1, position_on_page: slot % timed_arms.size + 1,
                     page: page, variant: arm, request_ns: samples, gc_before: gc_before, gc_after: gc_after)
             end
             jsonl(env_file, round: index + 1, before: before, after: snapshot)
