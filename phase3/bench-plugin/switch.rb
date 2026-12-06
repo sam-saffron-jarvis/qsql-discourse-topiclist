@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module QsqlTopicListPhase3
-  # The full parity/perturbation suite used 46 names on one Rails connection.
-  # 64 leaves room for more plugin queries and other hot Latest variants.
-  MAX_PREPARED = Integer(ENV.fetch("QSQL_PHASE3_MAX_PREPARED", "64"))
+  # qsql's default (1000, like Rails' statement_limit). The full parity/perturbation
+  # suite used 46 names on one connection; override only to force eviction.
+  MAX_PREPARED = Integer(ENV.fetch("QSQL_PHASE3_MAX_PREPARED", Qsql::DB::MAX_PREPARED.to_s))
 
   # Runner-only switch, before authentication. The frozen Phase 2 switch still
   # handles `prepared`, and no header still runs the original Rails path.
