@@ -1,0 +1,2219 @@
+{
+  "passed": true,
+  "violations": [],
+  "accounting": "Warm Rack windows; exclude only Scheduler::Deferrable PostgreSQLAdapter#active? off-thread semicolon health probes (retained in raw capture); all other threads checked. Includes cached AR notifications. Prepared SQL is resolved from observed prepares on the same physical connection; captures exclude bind arguments but SQL literals can contain secrets.",
+  "by_user": {
+    "qsql_viewer": {
+      "P1": {
+        "ar": {
+          "pg_executions": {
+            "min": 61,
+            "max": 61,
+            "median": 61.0,
+            "p90": 61
+          },
+          "prepared_executions": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_events": {
+            "min": 63,
+            "max": 63,
+            "median": 63.0,
+            "p90": 63
+          },
+          "ar_cached_events": {
+            "min": 5,
+            "max": 5,
+            "median": 5.0,
+            "p90": 5
+          },
+          "mini_sql_events": {
+            "min": 3,
+            "max": 3,
+            "median": 3.0,
+            "p90": 3
+          },
+          "off_thread_pg_calls": {
+            "min": 0,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "scheduler_health_probes": {
+            "min": 0,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "requests": 3,
+          "labels": [],
+          "native_labels": []
+        },
+        "phase2-prepared": {
+          "pg_executions": {
+            "min": 46,
+            "max": 46,
+            "median": 46.0,
+            "p90": 46
+          },
+          "prepared_executions": {
+            "min": 46,
+            "max": 46,
+            "median": 46.0,
+            "p90": 46
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "off_thread_pg_calls": {
+            "min": 0,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "scheduler_health_probes": {
+            "min": 0,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "requests": 3,
+          "labels": [
+            "Phase2::Access::CanPost",
+            "Phase2::Access::Groups",
+            "Phase2::Access::PublicCategories",
+            "Phase2::Access::SecureCategories",
+            "Phase2::Access::TopTagsRestricted",
+            "Phase2::Access::VisibleTags",
+            "Phase2::AuthData::ActingUser",
+            "Phase2::AuthData::Token",
+            "Phase2::AuthData::UserOptions",
+            "Phase2::PluginData::AnswerAuthors",
+            "Phase2::PluginData::AssignedGroups",
+            "Phase2::PluginData::AssignedUsers",
+            "Phase2::PluginData::AssignmentGroupIds",
+            "Phase2::PluginData::Assignments",
+            "Phase2::PluginData::CardBoards",
+            "Phase2::PluginData::CardColumns",
+            "Phase2::PluginData::IgnoredUsers",
+            "Phase2::PluginData::PlainLikeCounts",
+            "Phase2::PluginData::PostActionsWithReactionUsers",
+            "Phase2::PluginData::ReactionPostActions",
+            "Phase2::PluginData::ReactionUserCounts",
+            "Phase2::PluginData::ReactionUsers",
+            "Phase2::PluginData::Reactions",
+            "Phase2::PluginData::ReadableBoardIds",
+            "Phase2::PluginData::SolvedAnswers",
+            "Phase2::PluginData::SolvedCategoryFields",
+            "Phase2::PluginData::SolvedTopics",
+            "Phase2::PluginData::TopicCards",
+            "Phase2::PluginData::TopicFields",
+            "Phase2::PluginData::UsersForReactions",
+            "Phase2::TopicData::Categories",
+            "Phase2::TopicData::CategoryUsers",
+            "Phase2::TopicData::DismissedTopics",
+            "Phase2::TopicData::FirstPosts",
+            "Phase2::TopicData::GistSummaries",
+            "Phase2::TopicData::LatestTopics",
+            "Phase2::TopicData::OptimizedImages",
+            "Phase2::TopicData::PosterUsers",
+            "Phase2::TopicData::Tags",
+            "Phase2::TopicData::Thumbnails",
+            "Phase2::TopicData::TopicTags",
+            "Phase2::TopicData::TopicUsers",
+            "Phase2::TopicData::Uploads",
+            "Phase2::TopicData::VoteCounts"
+          ],
+          "native_labels": []
+        },
+        "native-prepared": {
+          "pg_executions": {
+            "min": 32,
+            "max": 32,
+            "median": 32.0,
+            "p90": 32
+          },
+          "prepared_executions": {
+            "min": 32,
+            "max": 32,
+            "median": 32.0,
+            "p90": 32
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "off_thread_pg_calls": {
+            "min": 0,
+            "max": 1,
+            "median": 0.0,
+            "p90": 1
+          },
+          "scheduler_health_probes": {
+            "min": 0,
+            "max": 1,
+            "median": 0.0,
+            "p90": 1
+          },
+          "requests": 3,
+          "labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::CanCreateTopic[uncategorized]",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AccessQueries::SecureCategoryIds",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags[visibility_filter]",
+            "TopicListData::TagsQueries::VisibleTagIds",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ],
+          "native_labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::CanCreateTopic[uncategorized]",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AccessQueries::SecureCategoryIds",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags[visibility_filter]",
+            "TopicListData::TagsQueries::VisibleTagIds",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ]
+        },
+        "native-unprepared": {
+          "pg_executions": {
+            "min": 32,
+            "max": 32,
+            "median": 32.0,
+            "p90": 32
+          },
+          "prepared_executions": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "off_thread_pg_calls": {
+            "min": 1,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "scheduler_health_probes": {
+            "min": 1,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "requests": 3,
+          "labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::CanCreateTopic[uncategorized]",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AccessQueries::SecureCategoryIds",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags[visibility_filter]",
+            "TopicListData::TagsQueries::VisibleTagIds",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ],
+          "native_labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::CanCreateTopic[uncategorized]",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AccessQueries::SecureCategoryIds",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags[visibility_filter]",
+            "TopicListData::TagsQueries::VisibleTagIds",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ]
+        }
+      },
+      "P2": {
+        "native-unprepared": {
+          "pg_executions": {
+            "min": 32,
+            "max": 32,
+            "median": 32.0,
+            "p90": 32
+          },
+          "prepared_executions": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "off_thread_pg_calls": {
+            "min": 0,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "scheduler_health_probes": {
+            "min": 0,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "requests": 3,
+          "labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::CanCreateTopic[uncategorized]",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AccessQueries::SecureCategoryIds",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags[visibility_filter]",
+            "TopicListData::TagsQueries::VisibleTagIds",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ],
+          "native_labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::CanCreateTopic[uncategorized]",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AccessQueries::SecureCategoryIds",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags[visibility_filter]",
+            "TopicListData::TagsQueries::VisibleTagIds",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ]
+        },
+        "native-prepared": {
+          "pg_executions": {
+            "min": 32,
+            "max": 32,
+            "median": 32.0,
+            "p90": 32
+          },
+          "prepared_executions": {
+            "min": 32,
+            "max": 32,
+            "median": 32.0,
+            "p90": 32
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "off_thread_pg_calls": {
+            "min": 1,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "scheduler_health_probes": {
+            "min": 1,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "requests": 3,
+          "labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::CanCreateTopic[uncategorized]",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AccessQueries::SecureCategoryIds",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags[visibility_filter]",
+            "TopicListData::TagsQueries::VisibleTagIds",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ],
+          "native_labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::CanCreateTopic[uncategorized]",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AccessQueries::SecureCategoryIds",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags[visibility_filter]",
+            "TopicListData::TagsQueries::VisibleTagIds",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ]
+        },
+        "phase2-prepared": {
+          "pg_executions": {
+            "min": 46,
+            "max": 46,
+            "median": 46.0,
+            "p90": 46
+          },
+          "prepared_executions": {
+            "min": 46,
+            "max": 46,
+            "median": 46.0,
+            "p90": 46
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "off_thread_pg_calls": {
+            "min": 0,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "scheduler_health_probes": {
+            "min": 0,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "requests": 3,
+          "labels": [
+            "Phase2::Access::CanPost",
+            "Phase2::Access::Groups",
+            "Phase2::Access::PublicCategories",
+            "Phase2::Access::SecureCategories",
+            "Phase2::Access::TopTagsRestricted",
+            "Phase2::Access::VisibleTags",
+            "Phase2::AuthData::ActingUser",
+            "Phase2::AuthData::Token",
+            "Phase2::AuthData::UserOptions",
+            "Phase2::PluginData::AnswerAuthors",
+            "Phase2::PluginData::AssignedGroups",
+            "Phase2::PluginData::AssignedUsers",
+            "Phase2::PluginData::AssignmentGroupIds",
+            "Phase2::PluginData::Assignments",
+            "Phase2::PluginData::CardBoards",
+            "Phase2::PluginData::CardColumns",
+            "Phase2::PluginData::IgnoredUsers",
+            "Phase2::PluginData::PlainLikeCounts",
+            "Phase2::PluginData::PostActionsWithReactionUsers",
+            "Phase2::PluginData::ReactionPostActions",
+            "Phase2::PluginData::ReactionUserCounts",
+            "Phase2::PluginData::ReactionUsers",
+            "Phase2::PluginData::Reactions",
+            "Phase2::PluginData::ReadableBoardIds",
+            "Phase2::PluginData::SolvedAnswers",
+            "Phase2::PluginData::SolvedCategoryFields",
+            "Phase2::PluginData::SolvedTopics",
+            "Phase2::PluginData::TopicCards",
+            "Phase2::PluginData::TopicFields",
+            "Phase2::PluginData::UsersForReactions",
+            "Phase2::TopicData::Categories",
+            "Phase2::TopicData::CategoryUsers",
+            "Phase2::TopicData::DismissedTopics",
+            "Phase2::TopicData::FirstPosts",
+            "Phase2::TopicData::GistSummaries",
+            "Phase2::TopicData::LatestTopics",
+            "Phase2::TopicData::OptimizedImages",
+            "Phase2::TopicData::PosterUsers",
+            "Phase2::TopicData::Tags",
+            "Phase2::TopicData::Thumbnails",
+            "Phase2::TopicData::TopicTags",
+            "Phase2::TopicData::TopicUsers",
+            "Phase2::TopicData::Uploads",
+            "Phase2::TopicData::VoteCounts"
+          ],
+          "native_labels": []
+        },
+        "ar": {
+          "pg_executions": {
+            "min": 60,
+            "max": 60,
+            "median": 60.0,
+            "p90": 60
+          },
+          "prepared_executions": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_events": {
+            "min": 61,
+            "max": 61,
+            "median": 61.0,
+            "p90": 61
+          },
+          "ar_cached_events": {
+            "min": 4,
+            "max": 4,
+            "median": 4.0,
+            "p90": 4
+          },
+          "mini_sql_events": {
+            "min": 3,
+            "max": 3,
+            "median": 3.0,
+            "p90": 3
+          },
+          "off_thread_pg_calls": {
+            "min": 0,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "scheduler_health_probes": {
+            "min": 0,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "requests": 3,
+          "labels": [],
+          "native_labels": []
+        }
+      }
+    },
+    "qsql_steward": {
+      "P1": {
+        "ar": {
+          "pg_executions": {
+            "min": 59,
+            "max": 59,
+            "median": 59.0,
+            "p90": 59
+          },
+          "prepared_executions": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_events": {
+            "min": 58,
+            "max": 58,
+            "median": 58.0,
+            "p90": 58
+          },
+          "ar_cached_events": {
+            "min": 2,
+            "max": 2,
+            "median": 2.0,
+            "p90": 2
+          },
+          "mini_sql_events": {
+            "min": 3,
+            "max": 3,
+            "median": 3.0,
+            "p90": 3
+          },
+          "off_thread_pg_calls": {
+            "min": 0,
+            "max": 1,
+            "median": 0.0,
+            "p90": 1
+          },
+          "scheduler_health_probes": {
+            "min": 0,
+            "max": 1,
+            "median": 0.0,
+            "p90": 1
+          },
+          "requests": 3,
+          "labels": [],
+          "native_labels": []
+        },
+        "phase2-prepared": {
+          "pg_executions": {
+            "min": 41,
+            "max": 41,
+            "median": 41.0,
+            "p90": 41
+          },
+          "prepared_executions": {
+            "min": 41,
+            "max": 41,
+            "median": 41.0,
+            "p90": 41
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "off_thread_pg_calls": {
+            "min": 0,
+            "max": 1,
+            "median": 0.0,
+            "p90": 1
+          },
+          "scheduler_health_probes": {
+            "min": 0,
+            "max": 1,
+            "median": 0.0,
+            "p90": 1
+          },
+          "requests": 3,
+          "labels": [
+            "Phase2::Access::AdminSecureCategories",
+            "Phase2::Access::Groups",
+            "Phase2::Access::PublicCategories",
+            "Phase2::Access::TopTags",
+            "Phase2::AuthData::ActingUser",
+            "Phase2::AuthData::Token",
+            "Phase2::AuthData::UserOptions",
+            "Phase2::PluginData::AnswerAuthors",
+            "Phase2::PluginData::AssignedGroups",
+            "Phase2::PluginData::AssignedUsers",
+            "Phase2::PluginData::Assignments",
+            "Phase2::PluginData::CardBoards",
+            "Phase2::PluginData::CardColumns",
+            "Phase2::PluginData::IgnoredUsers",
+            "Phase2::PluginData::PlainLikeCounts",
+            "Phase2::PluginData::PostActionsWithReactionUsers",
+            "Phase2::PluginData::ReactionPostActions",
+            "Phase2::PluginData::ReactionUserCounts",
+            "Phase2::PluginData::ReactionUsers",
+            "Phase2::PluginData::Reactions",
+            "Phase2::PluginData::ReadableBoardIds",
+            "Phase2::PluginData::SolvedAnswers",
+            "Phase2::PluginData::SolvedCategoryFields",
+            "Phase2::PluginData::SolvedTopics",
+            "Phase2::PluginData::TopicCards",
+            "Phase2::PluginData::TopicFields",
+            "Phase2::PluginData::UsersForReactions",
+            "Phase2::TopicData::Categories",
+            "Phase2::TopicData::CategoryUsers",
+            "Phase2::TopicData::DismissedTopics",
+            "Phase2::TopicData::FirstPosts",
+            "Phase2::TopicData::GistSummaries",
+            "Phase2::TopicData::LatestTopics",
+            "Phase2::TopicData::OptimizedImages",
+            "Phase2::TopicData::PosterUsers",
+            "Phase2::TopicData::Tags",
+            "Phase2::TopicData::Thumbnails",
+            "Phase2::TopicData::TopicTags",
+            "Phase2::TopicData::TopicUsers",
+            "Phase2::TopicData::Uploads",
+            "Phase2::TopicData::VoteCounts"
+          ],
+          "native_labels": []
+        },
+        "native-prepared": {
+          "pg_executions": {
+            "min": 30,
+            "max": 30,
+            "median": 30.0,
+            "p90": 30
+          },
+          "prepared_executions": {
+            "min": 30,
+            "max": 30,
+            "median": 30.0,
+            "p90": 30
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "off_thread_pg_calls": {
+            "min": 0,
+            "max": 1,
+            "median": 0.0,
+            "p90": 1
+          },
+          "scheduler_health_probes": {
+            "min": 0,
+            "max": 1,
+            "median": 0.0,
+            "p90": 1
+          },
+          "requests": 3,
+          "labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::AdminSecureCategoryIds",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[first_page,no_definitions]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ],
+          "native_labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::AdminSecureCategoryIds",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[first_page,no_definitions]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ]
+        },
+        "native-unprepared": {
+          "pg_executions": {
+            "min": 30,
+            "max": 30,
+            "median": 30.0,
+            "p90": 30
+          },
+          "prepared_executions": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "off_thread_pg_calls": {
+            "min": 1,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "scheduler_health_probes": {
+            "min": 1,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "requests": 3,
+          "labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::AdminSecureCategoryIds",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[first_page,no_definitions]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ],
+          "native_labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::AdminSecureCategoryIds",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[first_page,no_definitions]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ]
+        }
+      },
+      "P2": {
+        "native-unprepared": {
+          "pg_executions": {
+            "min": 30,
+            "max": 30,
+            "median": 30.0,
+            "p90": 30
+          },
+          "prepared_executions": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "off_thread_pg_calls": {
+            "min": 0,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "scheduler_health_probes": {
+            "min": 0,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "requests": 3,
+          "labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::AdminSecureCategoryIds",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[no_definitions]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ],
+          "native_labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::AdminSecureCategoryIds",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[no_definitions]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ]
+        },
+        "native-prepared": {
+          "pg_executions": {
+            "min": 30,
+            "max": 30,
+            "median": 30.0,
+            "p90": 30
+          },
+          "prepared_executions": {
+            "min": 30,
+            "max": 30,
+            "median": 30.0,
+            "p90": 30
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "off_thread_pg_calls": {
+            "min": 0,
+            "max": 1,
+            "median": 0.0,
+            "p90": 1
+          },
+          "scheduler_health_probes": {
+            "min": 0,
+            "max": 1,
+            "median": 0.0,
+            "p90": 1
+          },
+          "requests": 3,
+          "labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::AdminSecureCategoryIds",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[no_definitions]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ],
+          "native_labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::AdminSecureCategoryIds",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[no_definitions]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ]
+        },
+        "phase2-prepared": {
+          "pg_executions": {
+            "min": 41,
+            "max": 41,
+            "median": 41.0,
+            "p90": 41
+          },
+          "prepared_executions": {
+            "min": 41,
+            "max": 41,
+            "median": 41.0,
+            "p90": 41
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "off_thread_pg_calls": {
+            "min": 0,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "scheduler_health_probes": {
+            "min": 0,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "requests": 3,
+          "labels": [
+            "Phase2::Access::AdminSecureCategories",
+            "Phase2::Access::Groups",
+            "Phase2::Access::PublicCategories",
+            "Phase2::Access::TopTags",
+            "Phase2::AuthData::ActingUser",
+            "Phase2::AuthData::Token",
+            "Phase2::AuthData::UserOptions",
+            "Phase2::PluginData::AnswerAuthors",
+            "Phase2::PluginData::AssignedGroups",
+            "Phase2::PluginData::AssignedUsers",
+            "Phase2::PluginData::Assignments",
+            "Phase2::PluginData::CardBoards",
+            "Phase2::PluginData::CardColumns",
+            "Phase2::PluginData::IgnoredUsers",
+            "Phase2::PluginData::PlainLikeCounts",
+            "Phase2::PluginData::PostActionsWithReactionUsers",
+            "Phase2::PluginData::ReactionPostActions",
+            "Phase2::PluginData::ReactionUserCounts",
+            "Phase2::PluginData::ReactionUsers",
+            "Phase2::PluginData::Reactions",
+            "Phase2::PluginData::ReadableBoardIds",
+            "Phase2::PluginData::SolvedAnswers",
+            "Phase2::PluginData::SolvedCategoryFields",
+            "Phase2::PluginData::SolvedTopics",
+            "Phase2::PluginData::TopicCards",
+            "Phase2::PluginData::TopicFields",
+            "Phase2::PluginData::UsersForReactions",
+            "Phase2::TopicData::Categories",
+            "Phase2::TopicData::CategoryUsers",
+            "Phase2::TopicData::DismissedTopics",
+            "Phase2::TopicData::FirstPosts",
+            "Phase2::TopicData::GistSummaries",
+            "Phase2::TopicData::LatestTopics",
+            "Phase2::TopicData::OptimizedImages",
+            "Phase2::TopicData::PosterUsers",
+            "Phase2::TopicData::Tags",
+            "Phase2::TopicData::Thumbnails",
+            "Phase2::TopicData::TopicTags",
+            "Phase2::TopicData::TopicUsers",
+            "Phase2::TopicData::Uploads",
+            "Phase2::TopicData::VoteCounts"
+          ],
+          "native_labels": []
+        },
+        "ar": {
+          "pg_executions": {
+            "min": 57,
+            "max": 58,
+            "median": 57.0,
+            "p90": 58
+          },
+          "prepared_executions": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_events": {
+            "min": 54,
+            "max": 55,
+            "median": 54.0,
+            "p90": 55
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 3,
+            "max": 3,
+            "median": 3.0,
+            "p90": 3
+          },
+          "off_thread_pg_calls": {
+            "min": 0,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "scheduler_health_probes": {
+            "min": 0,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "requests": 3,
+          "labels": [],
+          "native_labels": []
+        }
+      }
+    },
+    "qsql_newcomer": {
+      "P1": {
+        "ar": {
+          "pg_executions": {
+            "min": 68,
+            "max": 68,
+            "median": 68.0,
+            "p90": 68
+          },
+          "prepared_executions": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_events": {
+            "min": 70,
+            "max": 70,
+            "median": 70.0,
+            "p90": 70
+          },
+          "ar_cached_events": {
+            "min": 6,
+            "max": 6,
+            "median": 6.0,
+            "p90": 6
+          },
+          "mini_sql_events": {
+            "min": 4,
+            "max": 4,
+            "median": 4.0,
+            "p90": 4
+          },
+          "off_thread_pg_calls": {
+            "min": 0,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "scheduler_health_probes": {
+            "min": 0,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "requests": 3,
+          "labels": [],
+          "native_labels": []
+        },
+        "phase2-prepared": {
+          "pg_executions": {
+            "min": 54,
+            "max": 54,
+            "median": 54.0,
+            "p90": 54
+          },
+          "prepared_executions": {
+            "min": 54,
+            "max": 54,
+            "median": 54.0,
+            "p90": 54
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "off_thread_pg_calls": {
+            "min": 0,
+            "max": 1,
+            "median": 0.0,
+            "p90": 1
+          },
+          "scheduler_health_probes": {
+            "min": 0,
+            "max": 1,
+            "median": 0.0,
+            "p90": 1
+          },
+          "requests": 3,
+          "labels": [
+            "Phase2::Access::CanPost",
+            "Phase2::Access::Groups",
+            "Phase2::Access::PublicCategories",
+            "Phase2::Access::SecureCategories",
+            "Phase2::Access::SpamStats",
+            "Phase2::Access::StoreValue",
+            "Phase2::Access::TopTagsRestricted",
+            "Phase2::Access::VisibleTags",
+            "Phase2::AuthData::ActingUser",
+            "Phase2::AuthData::Token",
+            "Phase2::AuthData::UserOptions",
+            "Phase2::PluginData::AnswerAuthors",
+            "Phase2::PluginData::AssignedGroups",
+            "Phase2::PluginData::AssignedUsers",
+            "Phase2::PluginData::AssignmentGroupIds",
+            "Phase2::PluginData::Assignments",
+            "Phase2::PluginData::CategoryAssignmentGroups",
+            "Phase2::PluginData::IgnoredUsers",
+            "Phase2::PluginData::PlainLikeCounts",
+            "Phase2::PluginData::PostActionsWithReactionUsers",
+            "Phase2::PluginData::ReactionPostActions",
+            "Phase2::PluginData::ReactionUserCounts",
+            "Phase2::PluginData::ReactionUsers",
+            "Phase2::PluginData::Reactions",
+            "Phase2::PluginData::ReadableBoardIds",
+            "Phase2::PluginData::ScopedAssignmentGroups",
+            "Phase2::PluginData::SolvedAnswers",
+            "Phase2::PluginData::SolvedCategoryFields",
+            "Phase2::PluginData::SolvedTopics",
+            "Phase2::PluginData::TopicFields",
+            "Phase2::PluginData::UsersForReactions",
+            "Phase2::TopicData::Categories",
+            "Phase2::TopicData::CategoryUsers",
+            "Phase2::TopicData::DismissedTopics",
+            "Phase2::TopicData::FirstPosts",
+            "Phase2::TopicData::GistSummaries",
+            "Phase2::TopicData::LatestTopics",
+            "Phase2::TopicData::OptimizedImages",
+            "Phase2::TopicData::PosterUsers",
+            "Phase2::TopicData::Tags",
+            "Phase2::TopicData::Thumbnails",
+            "Phase2::TopicData::TopicTags",
+            "Phase2::TopicData::TopicUsers",
+            "Phase2::TopicData::Uploads",
+            "Phase2::TopicData::VoteCounts"
+          ],
+          "native_labels": []
+        },
+        "native-prepared": {
+          "pg_executions": {
+            "min": 36,
+            "max": 36,
+            "median": 36.0,
+            "p90": 36
+          },
+          "prepared_executions": {
+            "min": 36,
+            "max": 36,
+            "median": 36.0,
+            "p90": 36
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "off_thread_pg_calls": {
+            "min": 0,
+            "max": 1,
+            "median": 0.0,
+            "p90": 1
+          },
+          "scheduler_health_probes": {
+            "min": 0,
+            "max": 1,
+            "median": 0.0,
+            "p90": 1
+          },
+          "requests": 3,
+          "labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseAssign::TopicListQueries::CategoryAssignGroups",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::CanCreateTopic[uncategorized]",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PluginValue",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AccessQueries::SecureCategoryIds",
+            "TopicListData::AccessQueries::SpamStats",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags[visibility_filter]",
+            "TopicListData::TagsQueries::VisibleTagIds",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ],
+          "native_labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseAssign::TopicListQueries::CategoryAssignGroups",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::CanCreateTopic[uncategorized]",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PluginValue",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AccessQueries::SecureCategoryIds",
+            "TopicListData::AccessQueries::SpamStats",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags[visibility_filter]",
+            "TopicListData::TagsQueries::VisibleTagIds",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ]
+        },
+        "native-unprepared": {
+          "pg_executions": {
+            "min": 36,
+            "max": 36,
+            "median": 36.0,
+            "p90": 36
+          },
+          "prepared_executions": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "off_thread_pg_calls": {
+            "min": 1,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "scheduler_health_probes": {
+            "min": 1,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "requests": 3,
+          "labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseAssign::TopicListQueries::CategoryAssignGroups",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::CanCreateTopic[uncategorized]",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PluginValue",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AccessQueries::SecureCategoryIds",
+            "TopicListData::AccessQueries::SpamStats",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags[visibility_filter]",
+            "TopicListData::TagsQueries::VisibleTagIds",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ],
+          "native_labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseAssign::TopicListQueries::CategoryAssignGroups",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::CanCreateTopic[uncategorized]",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PluginValue",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AccessQueries::SecureCategoryIds",
+            "TopicListData::AccessQueries::SpamStats",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags[visibility_filter]",
+            "TopicListData::TagsQueries::VisibleTagIds",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ]
+        }
+      },
+      "P2": {
+        "native-unprepared": {
+          "pg_executions": {
+            "min": 36,
+            "max": 36,
+            "median": 36.0,
+            "p90": 36
+          },
+          "prepared_executions": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "off_thread_pg_calls": {
+            "min": 0,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "scheduler_health_probes": {
+            "min": 0,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "requests": 3,
+          "labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseAssign::TopicListQueries::CategoryAssignGroups",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::CanCreateTopic[uncategorized]",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PluginValue",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AccessQueries::SecureCategoryIds",
+            "TopicListData::AccessQueries::SpamStats",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags[visibility_filter]",
+            "TopicListData::TagsQueries::VisibleTagIds",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ],
+          "native_labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseAssign::TopicListQueries::CategoryAssignGroups",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::CanCreateTopic[uncategorized]",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PluginValue",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AccessQueries::SecureCategoryIds",
+            "TopicListData::AccessQueries::SpamStats",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags[visibility_filter]",
+            "TopicListData::TagsQueries::VisibleTagIds",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ]
+        },
+        "native-prepared": {
+          "pg_executions": {
+            "min": 36,
+            "max": 36,
+            "median": 36.0,
+            "p90": 36
+          },
+          "prepared_executions": {
+            "min": 36,
+            "max": 36,
+            "median": 36.0,
+            "p90": 36
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "off_thread_pg_calls": {
+            "min": 0,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "scheduler_health_probes": {
+            "min": 0,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "requests": 3,
+          "labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseAssign::TopicListQueries::CategoryAssignGroups",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::CanCreateTopic[uncategorized]",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PluginValue",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AccessQueries::SecureCategoryIds",
+            "TopicListData::AccessQueries::SpamStats",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags[visibility_filter]",
+            "TopicListData::TagsQueries::VisibleTagIds",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ],
+          "native_labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseAssign::TopicListQueries::CategoryAssignGroups",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::CanCreateTopic[uncategorized]",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PluginValue",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AccessQueries::SecureCategoryIds",
+            "TopicListData::AccessQueries::SpamStats",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags[visibility_filter]",
+            "TopicListData::TagsQueries::VisibleTagIds",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ]
+        },
+        "phase2-prepared": {
+          "pg_executions": {
+            "min": 53,
+            "max": 53,
+            "median": 53.0,
+            "p90": 53
+          },
+          "prepared_executions": {
+            "min": 53,
+            "max": 53,
+            "median": 53.0,
+            "p90": 53
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "off_thread_pg_calls": {
+            "min": 0,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "scheduler_health_probes": {
+            "min": 0,
+            "max": 1,
+            "median": 1.0,
+            "p90": 1
+          },
+          "requests": 3,
+          "labels": [
+            "Phase2::Access::CanPost",
+            "Phase2::Access::Groups",
+            "Phase2::Access::PublicCategories",
+            "Phase2::Access::SecureCategories",
+            "Phase2::Access::SpamStats",
+            "Phase2::Access::StoreValue",
+            "Phase2::Access::TopTagsRestricted",
+            "Phase2::Access::VisibleTags",
+            "Phase2::AuthData::ActingUser",
+            "Phase2::AuthData::Token",
+            "Phase2::AuthData::UserOptions",
+            "Phase2::PluginData::AnswerAuthors",
+            "Phase2::PluginData::AssignedGroups",
+            "Phase2::PluginData::AssignedUsers",
+            "Phase2::PluginData::AssignmentGroupIds",
+            "Phase2::PluginData::Assignments",
+            "Phase2::PluginData::CategoryAssignmentGroups",
+            "Phase2::PluginData::IgnoredUsers",
+            "Phase2::PluginData::PlainLikeCounts",
+            "Phase2::PluginData::PostActionsWithReactionUsers",
+            "Phase2::PluginData::ReactionPostActions",
+            "Phase2::PluginData::ReactionUserCounts",
+            "Phase2::PluginData::ReactionUsers",
+            "Phase2::PluginData::Reactions",
+            "Phase2::PluginData::ReadableBoardIds",
+            "Phase2::PluginData::ScopedAssignmentGroups",
+            "Phase2::PluginData::SolvedAnswers",
+            "Phase2::PluginData::SolvedCategoryFields",
+            "Phase2::PluginData::SolvedTopics",
+            "Phase2::PluginData::TopicFields",
+            "Phase2::PluginData::UsersForReactions",
+            "Phase2::TopicData::Categories",
+            "Phase2::TopicData::CategoryUsers",
+            "Phase2::TopicData::DismissedTopics",
+            "Phase2::TopicData::FirstPosts",
+            "Phase2::TopicData::GistSummaries",
+            "Phase2::TopicData::LatestTopics",
+            "Phase2::TopicData::OptimizedImages",
+            "Phase2::TopicData::PosterUsers",
+            "Phase2::TopicData::Tags",
+            "Phase2::TopicData::Thumbnails",
+            "Phase2::TopicData::TopicTags",
+            "Phase2::TopicData::TopicUsers",
+            "Phase2::TopicData::Uploads",
+            "Phase2::TopicData::VoteCounts"
+          ],
+          "native_labels": []
+        },
+        "ar": {
+          "pg_executions": {
+            "min": 66,
+            "max": 66,
+            "median": 66.0,
+            "p90": 66
+          },
+          "prepared_executions": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_events": {
+            "min": 66,
+            "max": 66,
+            "median": 66.0,
+            "p90": 66
+          },
+          "ar_cached_events": {
+            "min": 4,
+            "max": 4,
+            "median": 4.0,
+            "p90": 4
+          },
+          "mini_sql_events": {
+            "min": 4,
+            "max": 4,
+            "median": 4.0,
+            "p90": 4
+          },
+          "off_thread_pg_calls": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "scheduler_health_probes": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "requests": 3,
+          "labels": [],
+          "native_labels": []
+        }
+      }
+    }
+  }
+}

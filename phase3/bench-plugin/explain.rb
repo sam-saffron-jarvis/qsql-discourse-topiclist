@@ -12,7 +12,7 @@ module QsqlTopicListPhase3
       variants = queries.flat_map(&:known_statements).map(&:label).sort
       hits = seen.map { |sample| sample.fetch(:statement).label }.uniq.sort
       write_json(
-        "variants.json", declared_variant_count: variants.size, declared_variants: variants, hit_variants: hits,
+        "variants.json", compiled_statement_count: variants.size, compiled_statements: variants, hit_variants: hits,
         requests: seen.map { |sample| sample.slice(:username, :page, :variant).merge(label: sample.fetch(:statement).label) },
       )
       # Both arms must choose the same SQL for a given user and page. Use one
@@ -57,7 +57,7 @@ module QsqlTopicListPhase3
             raise "Expected one Latest selection for #{username}/#{page}/#{arm}, found #{selected.size}" unless selected.one?
 
             statement, binds = selected.first
-            raise "Latest selection not compiled at boot: #{statement.label}" unless @native_sql.key?(statement.sql)
+            raise "Latest selection did not compile during the request: #{statement.label}" unless statement.compiled?
 
             { username: username, page: page, variant: arm, statement: statement, binds: binds }
           end

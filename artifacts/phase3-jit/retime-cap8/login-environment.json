@@ -1,0 +1,19 @@
+{
+  "before": {
+    "at_utc": "2026-12-06T04:07:08.911149Z",
+    "loadavg": "1.02 0.53 0.28 2/611 32693",
+    "cgroup_v2": "/",
+    "cpu_cgroup_dir": "/sys/fs/cgroup/",
+    "cpu_max": "600000 100000",
+    "cpu_stat": "usage_usec 3027613487\nuser_usec 2838342412\nsystem_usec 189271074\nnice_usec 58940443\ncore_sched.force_idle_usec 0\nnr_periods 86408\nnr_throttled 120\nthrottled_usec 73865263\nnr_bursts 0\nburst_usec 0"
+  },
+  "after": {
+    "at_utc": "2026-12-06T04:07:09.733957Z",
+    "loadavg": "1.02 0.53 0.28 1/616 32709",
+    "cgroup_v2": "/",
+    "cpu_cgroup_dir": "/sys/fs/cgroup/",
+    "cpu_max": "600000 100000",
+    "cpu_stat": "usage_usec 3028449617\nuser_usec 2839104044\nsystem_usec 189345573\nnice_usec 58940443\ncore_sched.force_idle_usec 0\nnr_periods 86417\nnr_throttled 120\nthrottled_usec 73865263\nnr_bursts 0\nburst_usec 0"
+  },
+  "completed": true
+}

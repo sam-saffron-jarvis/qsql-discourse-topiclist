@@ -9,19 +9,14 @@ module QsqlTopicListPhase3
     private
 
     def zero_sql(users)
-      # Check warm requests like the timed runs, with any one-off Rails schema
-      # cache and qsql first-execution preparation populated before observing.
-      users.each do |username|
-        order(0).each { |_, arm, path| assert_page!(username, path, request(username, path, arm)) }
-      end
-      @server_prepared_sql = QsqlTopicListPhase3.prepared_catalogs.each_with_object({}) do |catalog, known|
-        catalog.each do |name, sql|
-          raise "Conflicting prepared statement name #{name}" if known.key?(name) && known[name] != sql
-
-          known[name] = sql
-        end
-      end
+      # Observe the warmup, but don't count it in the gate. This lets the driver
+      # tracer learn the actual prepared SQL on every backend the pool uses.
       wrapper = @bench::PhysicalPG.install
+      users.each do |username|
+        order(0).each { |_, arm, path| observe_request(username, path, arm) }
+      end
+      refresh_native_statements # Includes the variants compiled by the warmup.
+      write_json("inventory-native-labels.json", @native_statements.map(&:label).sort)
       subscriptions = []
       subscriptions << subscribe_sql("sql.active_record", :ar)
       subscriptions << subscribe_sql("sql.mini_sql", :mini_sql)
@@ -68,7 +63,7 @@ module QsqlTopicListPhase3
       write_json(
         "sql-summary.json",
         passed: failures.empty?, violations: failures,
-        accounting: "Warm Rack windows; exclude only Scheduler::Deferrable PostgreSQLAdapter#active? off-thread semicolon health probes (retained in raw capture); all other threads checked. Includes cached AR notifications. Prepared SQL is resolved from observed prepares or the live PostgreSQL prepared catalog; captures exclude bind arguments but SQL literals can contain secrets.",
+        accounting: "Warm Rack windows; exclude only Scheduler::Deferrable PostgreSQLAdapter#active? off-thread semicolon health probes (retained in raw capture); all other threads checked. Includes cached AR notifications. Prepared SQL is resolved from observed prepares on the same physical connection; captures exclude bind arguments but SQL literals can contain secrets.",
         by_user: by_user(rows) do |samples|
           numeric_summary(samples, :repeat).merge(
             requests: samples.size, labels: samples.flat_map { |row| row[:labels] }.uniq.sort,
@@ -83,18 +78,13 @@ module QsqlTopicListPhase3
     end
 
     def annotate_sql(sql)
-      # Phase 2's classifier knows how to correlate Rails notifications with
-      # wire calls. Preserve actual text already observed by its PG hook. Do
-      # not credit a registry-only guess for any unobserved prepared name.
       super
+      # A registry guess isn't evidence that a server prepared this SQL.
       sql.fetch(:pg).each do |event|
         next unless event[:kind] == :execute_prepared
         next if event[:sql_source] == "connection prepared map"
 
-        event[:sql] = @server_prepared_sql[event[:statement_name]]
-        event[:sql_source] = "pg_prepared_statements" if event[:sql]
-        event[:sql_source] = nil unless event[:sql]
-        event[:label] = event[:sql]&.match(LABEL)&.[](1)
+        event[:sql] = event[:sql_source] = event[:label] = nil
       end
     end
 

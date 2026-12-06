@@ -5,18 +5,16 @@ cd -- "$(dirname -- "$0")/.."
 [[ -f VERIFY-DONE ]] || { echo 'Waiting for VERIFY-DONE; container unchanged.' >&2; exit 1; }
 base=ba3bd0d0d47622cf8a9d216d1d935cf93aaec41d
 checkout=${1:-../qsql-topiclist-core-p3}
-qsql=${2:-../../source/qsql}
+[[ $# -le 1 ]] || { echo "Usage: phase3/install.sh [DISCOURSE_WORKTREE]" >&2; exit 2; }
 revision=$(cat phase3/QSQL_REV)
-[[ $(git -C "$qsql" rev-parse topiclist) == "$revision" ]]
 head=$(git -C "$checkout" rev-parse HEAD)
 git -C "$checkout" merge-base --is-ancestor "$base" "$head"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-# The fixture already has both bases; bundles carry only local commits.
+# The fixture already has the Discourse base; the bundle carries only local commits.
 git -C "$checkout" bundle create "$work/discourse.bundle" "$base..HEAD"
-git -C "$qsql" bundle create "$work/qsql.bundle" topiclist ^f1175a740c546ea8dd504e84a0c6027bb53a2403
 
-tar -C "$work" -cf - discourse.bundle qsql.bundle |
+tar -C "$work" -cf - discourse.bundle |
   bash phase1-exec.sh 'install pinned Phase 3 sources' -i -u discourse -w /var/www/discourse qsql-topiclist bash -lc '
     set -euo pipefail
     dir=$PWD/plugins/discourse-qsql-bench
@@ -36,9 +34,10 @@ tar -C "$work" -cf - discourse.bundle qsql.bundle |
     if [[ ! -d "$qsql/.git" ]]; then
       git clone --no-hardlinks --no-checkout "$dir/vendor/qsql" "$qsql"
     fi
-    git -C "$qsql" fetch --no-tags "$stage/qsql.bundle" refs/heads/topiclist
-    git -C "$qsql" switch topiclist 2>/dev/null || git -C "$qsql" switch -c topiclist FETCH_HEAD
-    git -C "$qsql" merge --ff-only FETCH_HEAD
+    git -C "$qsql" diff --quiet && git -C "$qsql" diff --cached --quiet
+    git -C "$qsql" fetch --no-tags https://github.com/sam-saffron-jarvis/qsql.git "$3"
+    [[ $(git -C "$qsql" rev-parse FETCH_HEAD) == "$3" ]]
+    git -C "$qsql" switch --detach "$3"
     [[ $(git -C "$qsql" rev-parse HEAD) == "$3" ]]
     printf "Discourse %s\nqsql %s\n" "$2" "$3"
   ' bash "$base" "$head" "$revision"

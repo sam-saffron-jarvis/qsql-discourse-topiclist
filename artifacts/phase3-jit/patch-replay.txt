@@ -1,0 +1,14 @@
+Applying: Add native Latest page source and compile optional topic statements
+Applying: Port bundled topic list plugin fields to the native page API
+Applying: Use native cookie and permission read sources for Latest
+Applying: Render Latest bytes from native page projections
+Applying: Port Assign and Reactions to native topic list rows
+Applying: Preserve AI gist access and legacy plugin field ordering
+Applying: Load flag projections through the topic list query registry
+Applying: Honor Rails read-only state for native cookie mutations
+Applying: Keep normal Rails eager loading independent of optional qsql
+Applying: Stabilize pinned and unpinned Latest pagination
+Applying: Fall back before native Latest auth and validate extension fields
+Applying: Preserve pinned helper calling conventions
+Applying: Compile native Latest variants on first use
+Replayed tree matches container: 1e2e11407f71a262e3a54d4856da0f0fe688ed3b

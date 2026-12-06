@@ -1,0 +1,98 @@
+{
+  "compiled_statement_count": 13,
+  "compiled_statements": [
+    "TopicListData::TopicsQueries::Latest",
+    "TopicListData::TopicsQueries::Latest[all_muted_tags]",
+    "TopicListData::TopicsQueries::Latest[any_muted_tag]",
+    "TopicListData::TopicsQueries::Latest[category_mutes]",
+    "TopicListData::TopicsQueries::Latest[category_mutes_with_watched_tags]",
+    "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+    "TopicListData::TopicsQueries::Latest[first_page,no_definitions]",
+    "TopicListData::TopicsQueries::Latest[first_page]",
+    "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+    "TopicListData::TopicsQueries::Latest[no_definitions]",
+    "TopicListData::TopicsQueries::Latest[restricted_categories]",
+    "TopicListData::TopicsQueries::Latest[visible_only]",
+    "TopicListData::TopicsQueries::Latest[without_drafts]"
+  ],
+  "hit_variants": [
+    "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+    "TopicListData::TopicsQueries::Latest[first_page,no_definitions]",
+    "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+    "TopicListData::TopicsQueries::Latest[no_definitions]"
+  ],
+  "requests": [
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "native-prepared",
+      "label": "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]"
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "native-unprepared",
+      "label": "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]"
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "native-prepared",
+      "label": "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]"
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "native-unprepared",
+      "label": "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]"
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "native-prepared",
+      "label": "TopicListData::TopicsQueries::Latest[first_page,no_definitions]"
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "native-unprepared",
+      "label": "TopicListData::TopicsQueries::Latest[first_page,no_definitions]"
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "native-prepared",
+      "label": "TopicListData::TopicsQueries::Latest[no_definitions]"
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "native-unprepared",
+      "label": "TopicListData::TopicsQueries::Latest[no_definitions]"
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "native-prepared",
+      "label": "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]"
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "native-unprepared",
+      "label": "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]"
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "native-prepared",
+      "label": "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]"
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "native-unprepared",
+      "label": "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]"
+    }
+  ]
+}

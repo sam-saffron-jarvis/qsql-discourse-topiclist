@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 module QsqlTopicListPhase3
+  # The full parity/perturbation suite used 46 names on one Rails connection.
+  # 64 leaves room for more plugin queries and other hot Latest variants.
+  MAX_PREPARED = Integer(ENV.fetch("QSQL_PHASE3_MAX_PREPARED", "64"))
+
   # Runner-only switch, before authentication. The frozen Phase 2 switch still
   # handles `prepared`, and no header still runs the original Rails path.
   module RequestSwitch
@@ -27,7 +31,7 @@ module QsqlTopicListPhase3
     def leased_db(prepare:)
       pg = ActiveRecord::Base.lease_connection.raw_connection
       db = if prepare
-        Qsql.connect(pg)
+        Qsql.connect(pg, max_prepared: MAX_PREPARED)
       else
         # The same PG lease is reused across arms; qsql.connect deliberately
         # returns one wrapper per PG connection. An unprepared wrapper keeps
@@ -36,14 +40,6 @@ module QsqlTopicListPhase3
         @unprepared[pg] ||= Qsql::DB.new(pg, prepare: false)
       end
       db
-    end
-
-    def prepared_catalogs
-      sql = "SELECT name, statement FROM pg_prepared_statements"
-      native = ActiveRecord::Base.connection_pool.with_connection do |adapter|
-        adapter.select_rows(sql)
-      end
-      [Phase2.connection("prepared").catalog(sql), native]
     end
 
     def open_pg
@@ -58,7 +54,7 @@ module QsqlTopicListPhase3
       TopicListData.load_queries!
       Phase2.boot! # Includes the dedicated production fixture guard.
       ActiveRecord::Base.connection_pool.with_connection do |adapter|
-        Qsql.boot!(Qsql.connect(adapter.raw_connection))
+        Qsql.boot!(Qsql.connect(adapter.raw_connection, max_prepared: MAX_PREPARED))
       end
       TopicListData::Compatibility.prime_theme_cache!
       Rails.application.singleton_class.prepend(RequestSwitch)

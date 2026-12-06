@@ -1,0 +1,139 @@
+From d176082b9908328157a15f20cd058a6daa53f081 Mon Sep 17 00:00:00 2001
+From: Jarvis <sam+jarvis@samsaffron.com>
+Date: Sun, 6 Dec 2026 04:10:52 +0000
+Subject: [PATCH 13/13] Compile native Latest variants on first use
+
+---
+ lib/topic_list_data/AGENTS.md         |  3 ++
+ lib/topic_list_data/topics.rb         | 62 +++++++++++++++++++--------
+ lib/topic_list_data/topics_queries.rb | 14 ------
+ 3 files changed, 47 insertions(+), 32 deletions(-)
+
+diff --git a/lib/topic_list_data/AGENTS.md b/lib/topic_list_data/AGENTS.md
+index d9c2d2eca0..6d6a8ce667 100644
+--- a/lib/topic_list_data/AGENTS.md
++++ b/lib/topic_list_data/AGENTS.md
+@@ -5,6 +5,9 @@ The benchmark Rack selector checks compatibility **before auth**. `ListControlle
+ list/query/preload hooks fall back to AR. Only declare `ported_hooks` for legacy
+ hooks the native extension actually replaces; pass the owning plugin instance.
+
++`Latest.variant(*parts)` selects the statement on each request. Unseen variants
++compile on first use; `qsql check` covers every valid combination independently.
++
+ ## Add a field: Post Voting title length
+
+ The example emits `verify3_vote_topic_title_length` **only** on post-voting topics.
+diff --git a/lib/topic_list_data/topics.rb b/lib/topic_list_data/topics.rb
+index 751174d485..d8d7c3f0ee 100644
+--- a/lib/topic_list_data/topics.rb
++++ b/lib/topic_list_data/topics.rb
+@@ -26,23 +26,38 @@ module TopicListData
+
+       levels = NotificationLevels.all
+       default_level = CategoryUser.default_notification_level
+-      query = SiteSetting.max_category_nesting == 3 ? CategoriesQueries::ThreeLevelNotifications : CategoriesQueries::Notifications
++      query =
++        (
++          if SiteSetting.max_category_nesting == 3
++            CategoriesQueries::ThreeLevelNotifications
++          else
++            CategoriesQueries::Notifications
++          end
++        )
+       category_levels = query.call(db, viewer: viewer.id, default_level:)
+-      muted_categories = category_levels.filter_map do |row|
+-        row.category_id if row.effective_level == levels[:muted] ||
+-          (row.notification_level.nil? && default_level == levels[:muted])
+-      end
++      muted_categories =
++        category_levels.filter_map do |row|
++          if row.effective_level == levels[:muted] ||
++               (row.notification_level.nil? && default_level == levels[:muted])
++            row.category_id
++          end
++        end
+       watch_precedence = viewer.user_option.watched_precedence_over_muted
+-      filter_muted_tags = SiteSetting.tagging_enabled && SiteSetting.remove_muted_tags_from_latest != "never"
+-      tag_levels = if filter_muted_tags || (watch_precedence && muted_categories.present?)
+-        TopicsQueries::TagNotifications.call(db, viewer: viewer.id)
+-      else
+-        []
+-      end
++      filter_muted_tags =
++        SiteSetting.tagging_enabled && SiteSetting.remove_muted_tags_from_latest != "never"
++      tag_levels =
++        if filter_muted_tags || (watch_precedence && muted_categories.present?)
++          TopicsQueries::TagNotifications.call(db, viewer: viewer.id)
++        else
++          []
++        end
+
+       if muted_categories.present?
+         binds[:muted_categories] = muted_categories
+-        watched = tag_levels.filter_map { |row| row.tag_id if row.notification_level >= levels[:watching] } if watch_precedence
++        watched =
++          tag_levels.filter_map do |row|
++            row.tag_id if row.notification_level >= levels[:watching]
++          end if watch_precedence
+         if watched.present?
+           parts << :category_mutes_with_watched_tags
+           binds[:watched_tags] = watched
+@@ -51,16 +66,27 @@ module TopicListData
+         end
+       end
+       if filter_muted_tags
+-        muted_tags = tag_levels.filter_map { |row| row.tag_id if row.notification_level == levels[:muted] }
++        muted_tags =
++          tag_levels.filter_map { |row| row.tag_id if row.notification_level == levels[:muted] }
+         if muted_tags.present?
+-          parts << (SiteSetting.remove_muted_tags_from_latest == "always" ? :any_muted_tag : :all_muted_tags)
++          parts << (
++            SiteSetting.remove_muted_tags_from_latest == "always" ? :any_muted_tag : :all_muted_tags
++          )
+           binds[:muted_tags] = muted_tags
+-          binds[:watched_categories] = watch_precedence ? category_levels.filter_map do |row|
+-            row.category_id if row.notification_level && row.notification_level >= levels[:watching]
+-          end : []
++          binds[:watched_categories] = (
++            if watch_precedence
++              category_levels.filter_map do |row|
++                if row.notification_level && row.notification_level >= levels[:watching]
++                  row.category_id
++                end
++              end
++            else
++              []
++            end
++          )
+         end
+       end
+-      [TopicsQueries::VARIANTS.fetch(parts), binds]
++      [TopicsQueries::Latest.variant(*parts), binds]
+     end
+   end
+ end
+diff --git a/lib/topic_list_data/topics_queries.rb b/lib/topic_list_data/topics_queries.rb
+index eb5a073cb3..efbc5cfd08 100644
+--- a/lib/topic_list_data/topics_queries.rb
++++ b/lib/topic_list_data/topics_queries.rb
+@@ -88,20 +88,6 @@ module TopicListData
+                       first_page_limit: "- (SELECT count(*) FROM pins)",
+                       first_page_pins: "UNION ALL SELECT id, pinned_at, bumped_at, pinned FROM pins"
+
+-      # Optional states on one axis are mutually exclusive. Declare the product
+-      # here so both qsql boot and the standalone schema checker see every plan.
+-      VARIANTS =
+-        [nil, :first_page].product(
+-          [nil, :restricted_categories],
+-          [nil, :visible_only],
+-          [nil, :no_definitions],
+-          [nil, :without_drafts],
+-          [nil, :category_mutes, :category_mutes_with_watched_tags],
+-          [nil, :any_muted_tag, :all_muted_tags],
+-        )
+-          .to_h { |parts| [parts.compact.freeze, Latest.variant(*parts.compact)] }
+-          .freeze
+-
+       TopicUsers = many <<~SQL
+         SELECT topic_id, last_read_post_number, last_visited_at, notification_level,
+                cleared_pinned_at, bookmarked, liked

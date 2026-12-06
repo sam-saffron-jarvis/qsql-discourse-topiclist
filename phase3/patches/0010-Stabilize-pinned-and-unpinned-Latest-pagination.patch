@@ -1,7 +1,7 @@
 From aa3a8220e7abdc0ba46cb9bd42438b416df27a92 Mon Sep 17 00:00:00 2001
 From: Jarvis <sam+jarvis@samsaffron.com>
 Date: Sun, 6 Dec 2026 03:06:41 +0000
-Subject: [PATCH 10/12] Stabilize pinned and unpinned Latest pagination
+Subject: [PATCH 10/13] Stabilize pinned and unpinned Latest pagination
 
 ---
  lib/topic_list_data/topics_queries.rb | 19 +++++++++----------

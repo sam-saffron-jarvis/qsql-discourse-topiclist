@@ -1,0 +1,8 @@
+lib/topic_list_data/topics.rb 6ms
+All files matched expected format.
+[qsql-topic-list d176082b99] Compile native Latest variants on first use
+ 3 files changed, 47 insertions(+), 32 deletions(-)
+HEAD d176082b9908328157a15f20cd058a6daa53f081
+Parent edd4f0137dfc1532664efcbf7b241a20880055ba
+Tree 1e2e11407f71a262e3a54d4856da0f0fe688ed3b
+a024efe4d905a54100b5428c6c52415a657b3669

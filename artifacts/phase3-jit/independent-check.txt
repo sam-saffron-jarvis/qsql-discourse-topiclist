@@ -1,0 +1,20 @@
+Byte parity passed before and after timing: three users × two pages × three alternate arms.
+baseline {'distinct_named': 46, 'peak_resident': 46, 'prepares': 46, 'closes': 0, 'libpq': 180006} final 46 native/whole boot ms 347.262387 437.663927
+Byte parity passed before and after timing: three users × two pages × three alternate arms.
+production-workload {'distinct_named': 46, 'peak_resident': 46, 'prepares': 46, 'closes': 0, 'libpq': 180006} final 46 native/whole boot ms 42.875586 135.462384
+Byte parity passed before and after timing: three users × two pages × three alternate arms.
+eviction-workload {'distinct_named': 46, 'peak_resident': 8, 'prepares': 2186, 'closes': 2178, 'libpq': 180006} final 8 native/whole boot ms 42.818515 128.879081
+Statement origin passed: 72 requests, 90 qsql labels, no AR/MiniSql or unlabeled physical SQL on qsql arms.
+native executions 1176
+| 64 | P1 | ar | 33.41 | 40.19 | 32.30–37.12 | 63,222 | 85.00 |
+| 64 | P1 | native-prepared | 3.88 | 4.92 | 3.74–4.05 | 9,627 | 18.75 |
+| 64 | P2 | ar | 33.84 | 40.33 | 32.50–36.17 | 64,206 | 92.50 |
+| 64 | P2 | native-prepared | 3.90 | 4.78 | 3.79–4.00 | 10,137 | 16.25 |
+retime-cap64 warmup 0.51/0.30/0.19 0.81/0.38/0.22
+retime-cap64 timed 0.81/0.38/0.22 1.11/0.54/0.29
+| 8 | P1 | ar | 32.51 | 38.07 | 32.02–34.01 | 63,255 | 125.00 |
+| 8 | P1 | native-prepared | 8.71 | 10.13 | 8.44–9.83 | 10,070 | 28.75 |
+| 8 | P2 | ar | 34.45 | 39.99 | 32.21–36.58 | 64,238 | 133.75 |
+| 8 | P2 | native-prepared | 8.67 | 9.98 | 8.52–8.94 | 10,591 | 27.50 |
+retime-cap8 warmup 1.02/0.54/0.29 0.94/0.55/0.29
+retime-cap8 timed 0.94/0.55/0.29 0.92/0.63/0.35

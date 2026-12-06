@@ -69,7 +69,8 @@ def sql_counts(path, run):
     counts = defaultdict(set)
     hits = Counter()
     labels = set()
-    native_labels = set(run["native_statement_labels"])
+    inventory_labels = path / "inventory-native-labels.json"
+    native_labels = set(read(path, inventory_labels.name) if inventory_labels.exists() else run["native_statement_labels"])
     for row in lines(path, "sql-requests.jsonl"):
         key = (row["username"], row["page"], row["variant"])
         arm = key[2]
@@ -166,7 +167,7 @@ def plans(path):
     variants = read(path, "variants.json")
     samples = lines(path, "explain.jsonl")
     require(read(path, "success.json")["passed"] and len(samples) == len(USERS) * len(PAGES), "incomplete plan samples")
-    print(f"\nLatest: {len(variants['hit_variants'])} exercised / {variants['declared_variant_count']} compiled variant(s).")
+    print(f"\nLatest: {len(variants['hit_variants'])} exercised / {variants.get('compiled_statement_count', variants.get('declared_variant_count'))} compiled variant(s).")
     print("| User | Page | Variant | Generic planning / execution ms | Custom planning / execution ms | Buffers G/C | Auto generic/custom |")
     print("| --- | --- | --- | ---: | ---: | ---: | ---: |")
     for row in samples:

@@ -14,6 +14,7 @@ require_relative "explain"
 require_relative "inventory"
 require_relative "experiments"
 require_relative "regressions"
+require_relative "prepared_workload"
 
 module QsqlTopicListPhase3
   USERS = QsqlTopicListMeasure::USERS
@@ -24,7 +25,7 @@ module QsqlTopicListPhase3
     "native-unprepared" => "native-unprepared",
   }.freeze
   REGRESSIONS = %w[regression-ties regression-hook regression-shape].freeze
-  MODES = (%w[smoke parity zero-sql timed retime split explain experiments all] + REGRESSIONS).freeze
+  MODES = (%w[smoke parity zero-sql timed retime split explain experiments prepared-workload all] + REGRESSIONS).freeze
   RETIME_ARMS = %w[ar native-prepared].freeze
   RETIME_ROUNDS = 8
 
@@ -50,30 +51,31 @@ module QsqlTopicListPhase3
     include Inventory
     include Experiments
     include Regressions
+    include PreparedWorkload
 
     def run
       $stdout.sync = true
       puts "[qsql-phase3] artifacts: #{@output}"
       stage("boot") do
-        QsqlTopicListPhase3.boot!
-        statements = Qsql.queries.flat_map(&:known_statements)
-        @native_statements = statements.select do |stmt|
-          path = stmt.query.location.to_s
-          path.match?(%r{(?:\A|/)lib/topic_list_data/}) || path.match?(%r{(?:\A|/)plugins/[^/]+/.*_queries\.rb:\d+})
-        end
-        @native_sql = @native_statements.to_h { |stmt| [stmt.sql, stmt.label] }
+        @mode == "prepared-workload" ? audit_boot : QsqlTopicListPhase3.boot!
+        refresh_native_statements
         raise "No Phase 3 statements loaded at boot" if @native_sql.empty?
       end
       member_only = %w[smoke retime].include?(@mode) || REGRESSIONS.include?(@mode)
       users = member_only ? USERS.first(1) : USERS
       stage("login") { login(users) }
+      if @mode == "prepared-workload"
+        stage(@mode) { prepared_workload }
+        write_json("success.json", passed: true, mode: @mode)
+        return
+      end
       if REGRESSIONS.include?(@mode)
         stage(@mode) { regression }
         write_json("success.json", passed: true, mode: @mode)
         return
       end
-      stage("parity") { parity("parity", users) } unless %w[zero-sql explain experiments].include?(@mode)
       stage("zero-sql") { zero_sql(users) } if %w[smoke zero-sql all].include?(@mode)
+      stage("parity") { parity("parity", users) } unless %w[zero-sql explain experiments].include?(@mode)
       if %w[timed retime split all].include?(@mode)
         stage("warmup") { warmup }
         stage("timed") { timed } if %w[timed retime all].include?(@mode)
@@ -86,6 +88,15 @@ module QsqlTopicListPhase3
     end
 
     private
+
+    def refresh_native_statements
+      @native_statements = Qsql.queries.flat_map(&:known_statements).select do |stmt|
+        path = stmt.query.location.to_s
+        stmt.compiled? &&
+          (path.match?(%r{(?:\A|/)lib/topic_list_data/}) || path.match?(%r{(?:\A|/)plugins/[^/]+/.*_queries\.rb:\d+}))
+      end
+      @native_sql = @native_statements.to_h { |stmt| [stmt.sql, stmt.label] }
+    end
 
     def login(users)
       restricted = Category.where(read_restricted: true)
@@ -120,7 +131,7 @@ module QsqlTopicListPhase3
         eager_load: Rails.application.config.eager_load,
         middleware: Rails.application.middleware.map { |entry| entry.klass.to_s },
         ar_database: pool.db_config.configuration_hash.slice(:adapter, :database, :socket, :host, :port, :pool, :prepared_statements),
-        ar_prepared_statements_effective: ar_prepared,
+        ar_prepared_statements_effective: ar_prepared, native_max_prepared: MAX_PREPARED,
         gems: %w[activerecord pg qsql mini_sql rack redis redis-client].to_h { |name| [name, Gem.loaded_specs[name]&.version&.to_s] },
         qsql_db_source: Qsql::DB.instance_method(:exec).source_location.fetch(0), qsql_version: Qsql::VERSION,
         qsql_file_digests: qsql_file_digests,

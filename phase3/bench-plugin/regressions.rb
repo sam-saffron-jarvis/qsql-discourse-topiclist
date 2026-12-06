@@ -10,33 +10,37 @@ module QsqlTopicListPhase3
     private
 
     def regression
-      initial = regression_capture("initial", native: true)
+      write_json("regression.json", passed: true, **regression_case(@mode))
+    end
+
+    def regression_case(mode, prefix: "")
+      initial = regression_capture("#{prefix}initial", native: true)
       first = initial.fetch("ar").values.first.fetch(:ids).first
       evidence =
-        case @mode
+        case mode
         when "regression-ties"
-          tied_bumps(initial)
+          tied_bumps(initial, prefix:)
         when "regression-hook"
           with_regression_modifier("qsql-regression-filter", :topic_query_create_list_topics,
             ->(relation, *_) { relation.where.not(topics: { id: first }) }) do
-            rows = regression_capture("legacy-filter", native: false)
+            rows = regression_capture("#{prefix}legacy-filter", native: false)
             raise "Legacy filter did not exclude the fixture topic" if rows.fetch("ar").values.any? { |row| row[:ids].include?(first) }
             { excluded_topic_id: first, responses: rows }
           end
         when "regression-shape"
           with_regression_modifier("qsql-regression-op-likes", :serialize_topic_op_likes_data,
             ->(*) { true }) do
-            rows = regression_capture("op-likes", native: false)
+            rows = regression_capture("#{prefix}op-likes", native: false)
             unless rows.fetch("ar").values.all? { |row| row.fetch(:op_likes_fields) }
               raise "OP-like shape did not reach the legacy serializer"
             end
             { responses: rows }
           end
         end
-      write_json("regression.json", passed: true, initial:, **evidence)
+      { initial:, **evidence }
     end
 
-    def tied_bumps(initial)
+    def tied_bumps(initial, prefix:)
       # Same perturbation as verify3: tie the first 42 existing topic IDs by
       # assigning the maximum bumped_at across the two original pages.
       ids = initial.fetch("ar").values.flat_map { |row| row.fetch(:ids) }.first(42)
@@ -49,13 +53,13 @@ module QsqlTopicListPhase3
       timestamp = scope.maximum(:bumped_at)
       Topic.transaction do
         scope.update_all(bumped_at: timestamp)
-        rows = regression_capture("equal-bumps", native: true)
+        rows = regression_capture("#{prefix}equal-bumps", native: true)
         p1, p2 = rows.fetch("ar").values
         raise "Ties did not straddle the page boundary" unless p1[:bumps].last == p2[:bumps].first
         raise ActiveRecord::Rollback
       end
       raise "Tie perturbation did not roll back" unless persisted.pluck(:id, :bumped_at) == before
-      restored = regression_capture("restored", native: true)
+      restored = regression_capture("#{prefix}restored", native: true)
       raise "Restored response hashes differ" unless hashes(restored) == hashes(initial)
 
       { tied_topic_ids: ids, tied_bumped_at: timestamp, restored: true, responses: rows }
@@ -69,18 +73,23 @@ module QsqlTopicListPhase3
       output = StringIO.new
       logger = ActiveSupport::Logger.new(output)
       Rails.logger.broadcast_to(logger)
-      DiscoursePluginRegistry.register_modifier(Plugin.new(name), hook, &modifier)
+      plugin = Plugin.new(name)
+      registrations = DiscoursePluginRegistry.register_modifier(plugin, hook, &modifier)
       evidence = yield
       lines = output.string.lines.grep(/Native Latest falling back to Active Record: #{name} \(#{hook}\)/)
       raise "Expected exactly one fallback log for #{name}/#{hook}: #{lines.size}" unless lines.one?
       evidence.merge(fallback_log: lines.first.strip)
     ensure
+      if registrations
+        # Production does not expose unregister_modifier. Remove only our own
+        # process-local registration from the array returned by register_modifier.
+        registrations.delete([plugin, modifier])
+        TopicListData::Compatibility.modifier_changed!(hook)
+      end
       Rails.logger.stop_broadcasting_to(logger)
-      # The registry is process-local. This scenario is the last stage of a
-      # dedicated production runner; no modifier is installed on disk.
     end
 
-    def regression_capture(label, native:)
+    def regression_capture(label, native:, username: USERS.first)
       Dir.mkdir(File.join(@output, label), 0o700)
       auth = Module.new do
         def lookup(...)
@@ -102,7 +111,6 @@ module QsqlTopicListPhase3
         end
       end
 
-      username = USERS.first
       original = {}
       ARMS.to_h do |arm|
         pages = @pages.to_h do |page, path|
