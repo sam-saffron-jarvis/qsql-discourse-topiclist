@@ -1,1 +1,15 @@
-2026-12-06T13:00:58+11:00
+Verifier finished 2026-12-06 13:00 AEDT. You may now change the container (lease runner only).
+
+READ THIS BEFORE YOUR FIRST CONTAINER CHANGE (parent instructions):
+1. Read REPORT-verify.md, especially "Hidden work and semantic differences". Phase 3 is an integration, so close those gaps:
+   - Keep, or give a qsql equivalent through your plugin extension API for, the TopicQuery modifiers
+     :topic_query_apply_ordering_result, :topic_query_create_list_topics, results_filter_callbacks,
+     and TopicList's registry-driven preload dispatch.
+   - Set user.impersonation_expires_at on impersonation, as the original does.
+   - Log the same token hash the original logs on the previous-cookie branch.
+   - Run qsql on the connection ActiveRecord has leased (lease_connection.raw_connection), not separate PG sessions,
+     so transactions, read-only handling and session settings match.
+   List any gap you cannot close in REPORT-phase3.md.
+2. Baseline for your report (verifier, P1 medians): original AR 39.52 ms; same rewritten SQL via AR 28.18;
+   Phase 2 qsql unprepared 25.77; prepared 20.54. The query rewrite was ~60% of the gain. Report Phase 3 against all of these.
+3. Housekeeping: phase3/*-worktree/ is now in .gitignore (they were embedded repos). Export patches to phase3/patches. git pull before committing.
