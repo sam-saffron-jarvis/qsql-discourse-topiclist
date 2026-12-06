@@ -1,0 +1,63 @@
+### Parity per role
+qsql_viewer P1: 63567 bytes, 2 restricted, c24c936bd0c74ce3b48279c35c92cb2c43ee5a863b6a18b5afdd3bb003b121a5
+qsql_viewer P2: 64113 bytes, 3 restricted, fbb05566fba786c09dbed03bc06a0db7905def854cb3ac5b843818121dd92fbe
+qsql_steward P1: 61439 bytes, 2 restricted, 2795ca2c23db12c56f5a2e095abf160f3051549f9af90a5cbbdf700e44f3aee3
+qsql_steward P2: 63076 bytes, 3 restricted, b97ca5b7bae583486f6f7ed81b5d8199e35338db0591146083fc6a81315754ad
+qsql_newcomer P1: 60060 bytes, 0 restricted, cd508d23fc0814348607f16239d8354295a4a8c4ce32e3a37bfd6a364ed8459c
+qsql_newcomer P2: 60528 bytes, 0 restricted, 730bf375482d2a87b4a7d213aabb06a9031bdf0a659ff0a95d65ec35fe414485
+
+4058 warm labelled qsql executions; 50 labels; 3 background connection checks
+
+### Physical statements per request
+
+qsql_viewer P1 [61] [46] [46]
+qsql_viewer P2 [60] [46] [46]
+qsql_steward P1 [59] [41] [41]
+qsql_steward P2 [57] [41] [41]
+qsql_newcomer P1 [68] [54] [54]
+qsql_newcomer P2 [66] [53] [53]
+
+### Redis reads per request
+
+qsql_viewer P1 {'EXISTS': 1.0, 'GET': 79.0, 'LLEN': 1.0}
+qsql_viewer P2 {'EXISTS': 1.0, 'GET': 82.0, 'LLEN': 1.0}
+qsql_steward P1 {'EXISTS': 1.0, 'GET': 67.0, 'LLEN': 1.0}
+qsql_steward P2 {'EXISTS': 1.0, 'GET': 70.0, 'LLEN': 1.0}
+qsql_newcomer P1 {'EXISTS': 1.0, 'GET': 72.0, 'LLEN': 1.0}
+qsql_newcomer P2 {'EXISTS': 1.0, 'GET': 73.0, 'LLEN': 1.0}
+
+### Timed request results
+
+| Page | Path | Median | p90 | Round median min–max (spread) | Objects/request | GC/1k | SQL |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| P1 | Active Record + MiniSql | 41.35 | 49.07 | 37.93–47.30 (9.37) | 63,128 | 117.33 | 61 |
+| P1 | qsql prepared | 21.80 | 27.57 | 19.26–26.57 (7.30) | 45,736 | 96.67 | 46 |
+| P1 | qsql `prepare: false` | 27.69 | 32.75 | 25.26–31.70 (6.44) | 45,736 | 93.33 | 46 |
+| P2 | Active Record + MiniSql | 40.90 | 50.28 | 37.09–45.64 (8.55) | 64,115 | 118.67 | 60 |
+| P2 | qsql prepared | 21.24 | 27.10 | 19.13–27.97 (8.84) | 47,140 | 98.67 | 46 |
+| P2 | qsql `prepare: false` | 26.54 | 31.59 | 23.91–30.27 (6.36) | 47,140 | 94.67 | 46 |
+
+### Instrumented time split (all medians in ms)
+
+| Page | Path | Data access (PG + app) | PG only | Serialization + JSON | Other | Instrumented total |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| P1 | Active Record + MiniSql | 24.00 | 10.56 | 12.73 | 1.63 | 38.39 |
+| P1 | qsql prepared | 8.08 | 3.18 | 10.34 | 1.62 | 20.65 |
+| P1 | qsql `prepare: false` | 13.06 | 8.05 | 10.42 | 1.53 | 25.15 |
+| P2 | Active Record + MiniSql | 24.34 | 10.44 | 12.23 | 1.84 | 38.70 |
+| P2 | qsql prepared | 7.59 | 3.18 | 10.31 | 1.61 | 19.62 |
+| P2 | qsql `prepare: false` | 12.84 | 8.01 | 10.82 | 1.76 | 25.74 |
+
+Time-split count outliers retained (page, path, repeat, calls): [('P2', 'ar', 1, 61)]
+
+### Mini load before → after
+
+| boot | 2.96 / 3.67 / 3.62 → 2.96 / 3.67 / 3.62 |
+| inventory | 2.38 / 3.44 / 3.55 → 2.17 / 3.36 / 3.52 |
+| login | 2.96 / 3.67 / 3.62 → 2.96 / 3.67 / 3.62 |
+| parity-after | 3.89 / 3.84 / 3.71 → 3.89 / 3.84 / 3.71 |
+| parity | 2.96 / 3.67 / 3.62 → 2.96 / 3.67 / 3.62 |
+| parity-pre-timed | 2.08 / 3.32 / 3.50 → 2.08 / 3.32 / 3.50 |
+| time-split | 2.17 / 3.36 / 3.52 → 2.08 / 3.32 / 3.50 |
+| timed | 2.08 / 3.32 / 3.50 → 3.89 / 3.84 / 3.71 |
+| warmup | 2.96 / 3.67 / 3.62 → 2.38 / 3.44 / 3.55 |

@@ -1,0 +1,8 @@
+[qsql-phase2] artifacts: /var/www/discourse/plugins/discourse-qsql-bench/phase2/results/inventory-20261206-21351-2n5dzf
+[qsql-phase2] boot
+[qsql-phase2] login
+[qsql-phase2] parity
+[qsql-phase2] warmup
+[qsql-phase2] inventory
+[qsql-phase2] time-split
+[qsql-phase2] parity-after

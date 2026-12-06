@@ -1,0 +1,360 @@
+{
+  "viewer_id": 1,
+  "admin_id": 2,
+  "newcomer_id": 30,
+  "restricted_category_id": 11,
+  "category_ids": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "first_post_ids": [
+    15,
+    55,
+    56,
+    64,
+    68,
+    73,
+    80,
+    85,
+    95,
+    104,
+    107,
+    115,
+    121,
+    133,
+    134,
+    139,
+    145,
+    150,
+    163,
+    169,
+    173,
+    177,
+    182,
+    185,
+    186,
+    188,
+    190,
+    191,
+    193,
+    199,
+    203,
+    210,
+    212,
+    240,
+    247,
+    251,
+    264,
+    271,
+    279,
+    281,
+    283,
+    290,
+    295,
+    305,
+    313,
+    319,
+    321,
+    324,
+    331,
+    355,
+    360,
+    383,
+    392,
+    394,
+    422,
+    454,
+    469,
+    479,
+    491,
+    492,
+    506,
+    508,
+    510,
+    516,
+    526,
+    533,
+    537,
+    542,
+    546,
+    552,
+    553,
+    556,
+    566,
+    571,
+    581,
+    600,
+    601,
+    610,
+    613,
+    615,
+    620,
+    630,
+    638,
+    652,
+    656,
+    665,
+    667,
+    668,
+    684,
+    690,
+    691,
+    695,
+    697,
+    712,
+    754,
+    764,
+    768,
+    776,
+    789,
+    793
+  ],
+  "fixtures": {
+    "topics": 100,
+    "users": 30,
+    "posts": 780,
+    "min_posts": 1,
+    "max_posts": 42,
+    "like_actions": 589,
+    "restricted_topics": 9,
+    "tagged_topics": 100,
+    "tags": 14,
+    "image_topics": 21,
+    "thumbnail_rows": 12,
+    "globally_pinned": 2,
+    "pinned": 3,
+    "viewer_topic_user_rows": 91,
+    "viewer_notification_levels": {
+      "0": 17,
+      "1": 32,
+      "2": 25,
+      "3": 17
+    },
+    "bookmarks": 15,
+    "solved": 25,
+    "assignments": 25,
+    "topic_votes": 176,
+    "post_votes": 8,
+    "reactions": 34,
+    "polls": 7,
+    "poll_votes": 21,
+    "events": 9,
+    "policy_posts": 4,
+    "gists": 20,
+    "board_cards": 12
+  },
+  "plugin_states": {
+    "automation": {
+      "directory": "automation",
+      "enabled": true
+    },
+    "blog": {
+      "directory": "blog",
+      "enabled": true
+    },
+    "boards": {
+      "directory": "boards",
+      "enabled": true
+    },
+    "chat": {
+      "directory": "chat",
+      "enabled": true
+    },
+    "checklist": {
+      "directory": "checklist",
+      "enabled": true
+    },
+    "discourse-adplugin": {
+      "directory": "discourse-adplugin",
+      "enabled": true
+    },
+    "discourse-affiliate": {
+      "directory": "discourse-affiliate",
+      "enabled": true
+    },
+    "discourse-ai": {
+      "directory": "discourse-ai",
+      "enabled": true
+    },
+    "discourse-apple-auth": {
+      "directory": "discourse-apple-auth",
+      "enabled": false
+    },
+    "discourse-assign": {
+      "directory": "discourse-assign",
+      "enabled": true
+    },
+    "discourse-cakeday": {
+      "directory": "discourse-cakeday",
+      "enabled": true
+    },
+    "discourse-captcha": {
+      "directory": "discourse-captcha",
+      "enabled": false
+    },
+    "discourse-chat-integration": {
+      "directory": "discourse-chat-integration",
+      "enabled": true
+    },
+    "discourse-data-explorer": {
+      "directory": "discourse-data-explorer",
+      "enabled": true
+    },
+    "discourse-details": {
+      "directory": "discourse-details",
+      "enabled": true
+    },
+    "discourse-events": {
+      "directory": "discourse-events",
+      "enabled": true
+    },
+    "discourse-gamification": {
+      "directory": "discourse-gamification",
+      "enabled": true
+    },
+    "discourse-github": {
+      "directory": "discourse-github",
+      "enabled": false
+    },
+    "discourse-graphviz": {
+      "directory": "discourse-graphviz",
+      "enabled": true
+    },
+    "discourse-lazy-videos": {
+      "directory": "discourse-lazy-videos",
+      "enabled": true
+    },
+    "discourse-local-dates": {
+      "directory": "discourse-local-dates",
+      "enabled": true
+    },
+    "discourse-login-with-amazon": {
+      "directory": "discourse-login-with-amazon",
+      "enabled": false
+    },
+    "discourse-lti": {
+      "directory": "discourse-lti",
+      "enabled": false
+    },
+    "discourse-math": {
+      "directory": "discourse-math",
+      "enabled": true
+    },
+    "discourse-microsoft-auth": {
+      "directory": "discourse-microsoft-auth",
+      "enabled": false
+    },
+    "discourse-narrative-bot": {
+      "directory": "discourse-narrative-bot",
+      "enabled": true
+    },
+    "discourse-oauth2-basic": {
+      "directory": "discourse-oauth2-basic",
+      "enabled": false
+    },
+    "discourse-openid-connect": {
+      "directory": "discourse-openid-connect",
+      "enabled": false
+    },
+    "discourse-patreon": {
+      "directory": "discourse-patreon",
+      "enabled": false
+    },
+    "discourse-policy": {
+      "directory": "discourse-policy",
+      "enabled": true
+    },
+    "discourse-post-voting": {
+      "directory": "discourse-post-voting",
+      "enabled": true
+    },
+    "discourse-presence": {
+      "directory": "discourse-presence",
+      "enabled": true
+    },
+    "discourse-qsql-bench": {
+      "directory": "discourse-qsql-bench",
+      "enabled": true
+    },
+    "discourse-reactions": {
+      "directory": "discourse-reactions",
+      "enabled": true
+    },
+    "discourse-rewind": {
+      "directory": "discourse-rewind",
+      "enabled": true
+    },
+    "discourse-rss-polling": {
+      "directory": "discourse-rss-polling",
+      "enabled": true
+    },
+    "discourse-solved": {
+      "directory": "discourse-solved",
+      "enabled": true
+    },
+    "discourse-subscriptions": {
+      "directory": "discourse-subscriptions",
+      "enabled": false
+    },
+    "discourse-templates": {
+      "directory": "discourse-templates",
+      "enabled": true
+    },
+    "discourse-topic-voting": {
+      "directory": "discourse-topic-voting",
+      "enabled": true
+    },
+    "discourse-user-notes": {
+      "directory": "discourse-user-notes",
+      "enabled": true
+    },
+    "discourse-workflows": {
+      "directory": "discourse-workflows",
+      "enabled": true
+    },
+    "discourse-zendesk-plugin": {
+      "directory": "discourse-zendesk-plugin",
+      "enabled": false
+    },
+    "footnote": {
+      "directory": "footnote",
+      "enabled": true
+    },
+    "live": {
+      "directory": "live",
+      "enabled": true
+    },
+    "poll": {
+      "directory": "poll",
+      "enabled": true
+    },
+    "spoiler-alert": {
+      "directory": "spoiler-alert",
+      "enabled": true
+    },
+    "styleguide": {
+      "directory": "styleguide",
+      "enabled": false
+    }
+  },
+  "theme": {
+    "id": -1,
+    "name": "Foundation",
+    "thumbnail_sizes": [
+      [
+        320,
+        180
+      ],
+      [
+        640,
+        360
+      ]
+    ],
+    "excerpts": true
+  }
+}

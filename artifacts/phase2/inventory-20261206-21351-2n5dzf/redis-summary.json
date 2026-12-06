@@ -1,0 +1,1918 @@
+{
+  "passed": true,
+  "accounting": "Request-fiber command multisets keyed by command, call site, and SHA256 of actual read key arguments. Normalizes only Phase2::PluginData::FlagCache#all_flags to the stock PostActionTypeView#all_flags site; its actual caller remains in raw events. No command values or raw Redis keys recorded. Ordering and pipelining are not part of equality.",
+  "by_user": {
+    "qsql_viewer": {
+      "P1": {
+        "ar": {
+          "requests": 20,
+          "redis_ns": {
+            "min": 1085929,
+            "max": 3322121,
+            "median": 1481410.0,
+            "p90": 1997359
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 20
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "app/models/emoji.rb",
+                "line": 47,
+                "method": "Emoji.denied"
+              },
+              "read_key_fingerprint": "d73563f200709b19dfd68711b3124d458346edd96b8ffa4ef2d7b7b0c2b99f3a",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/post_action_type_view.rb",
+                "line": 22,
+                "method": "PostActionTypeView#all_flags"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 1520
+            }
+          ]
+        },
+        "prepared": {
+          "requests": 20,
+          "redis_ns": {
+            "min": 1088961,
+            "max": 2146273,
+            "median": 1340881.5,
+            "p90": 1913880
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 20
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "app/models/emoji.rb",
+                "line": 47,
+                "method": "Emoji.denied"
+              },
+              "read_key_fingerprint": "d73563f200709b19dfd68711b3124d458346edd96b8ffa4ef2d7b7b0c2b99f3a",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/post_action_type_view.rb",
+                "line": 22,
+                "method": "PostActionTypeView#all_flags"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 1520
+            }
+          ]
+        },
+        "unprepared": {
+          "requests": 20,
+          "redis_ns": {
+            "min": 1093210,
+            "max": 2654446,
+            "median": 1367270.0,
+            "p90": 2316726
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 20
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "app/models/emoji.rb",
+                "line": 47,
+                "method": "Emoji.denied"
+              },
+              "read_key_fingerprint": "d73563f200709b19dfd68711b3124d458346edd96b8ffa4ef2d7b7b0c2b99f3a",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/post_action_type_view.rb",
+                "line": 22,
+                "method": "PostActionTypeView#all_flags"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 1520
+            }
+          ]
+        }
+      },
+      "P2": {
+        "unprepared": {
+          "requests": 20,
+          "redis_ns": {
+            "min": 1006167,
+            "max": 4333161,
+            "median": 1594220.5,
+            "p90": 3782875
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 20
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/post_action_type_view.rb",
+                "line": 22,
+                "method": "PostActionTypeView#all_flags"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 1600
+            }
+          ]
+        },
+        "prepared": {
+          "requests": 20,
+          "redis_ns": {
+            "min": 1072160,
+            "max": 2050320,
+            "median": 1262091.5,
+            "p90": 1643537
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 20
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/post_action_type_view.rb",
+                "line": 22,
+                "method": "PostActionTypeView#all_flags"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 1600
+            }
+          ]
+        },
+        "ar": {
+          "requests": 20,
+          "redis_ns": {
+            "min": 1125961,
+            "max": 4337708,
+            "median": 1487059.0,
+            "p90": 2967666
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 20
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/post_action_type_view.rb",
+                "line": 22,
+                "method": "PostActionTypeView#all_flags"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 1600
+            }
+          ]
+        }
+      }
+    },
+    "qsql_steward": {
+      "P1": {
+        "ar": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1261956,
+            "max": 1261956,
+            "median": 1261956.0,
+            "p90": 1261956
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "app/models/emoji.rb",
+                "line": 47,
+                "method": "Emoji.denied"
+              },
+              "read_key_fingerprint": "d73563f200709b19dfd68711b3124d458346edd96b8ffa4ef2d7b7b0c2b99f3a",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/post_action_type_view.rb",
+                "line": 22,
+                "method": "PostActionTypeView#all_flags"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 64
+            }
+          ]
+        },
+        "prepared": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1118058,
+            "max": 1118058,
+            "median": 1118058.0,
+            "p90": 1118058
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "app/models/emoji.rb",
+                "line": 47,
+                "method": "Emoji.denied"
+              },
+              "read_key_fingerprint": "d73563f200709b19dfd68711b3124d458346edd96b8ffa4ef2d7b7b0c2b99f3a",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/post_action_type_view.rb",
+                "line": 22,
+                "method": "PostActionTypeView#all_flags"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 64
+            }
+          ]
+        },
+        "unprepared": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1064553,
+            "max": 1064553,
+            "median": 1064553.0,
+            "p90": 1064553
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "app/models/emoji.rb",
+                "line": 47,
+                "method": "Emoji.denied"
+              },
+              "read_key_fingerprint": "d73563f200709b19dfd68711b3124d458346edd96b8ffa4ef2d7b7b0c2b99f3a",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/post_action_type_view.rb",
+                "line": 22,
+                "method": "PostActionTypeView#all_flags"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 64
+            }
+          ]
+        }
+      },
+      "P2": {
+        "unprepared": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 994378,
+            "max": 994378,
+            "median": 994378.0,
+            "p90": 994378
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/post_action_type_view.rb",
+                "line": 22,
+                "method": "PostActionTypeView#all_flags"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 68
+            }
+          ]
+        },
+        "prepared": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1004872,
+            "max": 1004872,
+            "median": 1004872.0,
+            "p90": 1004872
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/post_action_type_view.rb",
+                "line": 22,
+                "method": "PostActionTypeView#all_flags"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 68
+            }
+          ]
+        },
+        "ar": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1252658,
+            "max": 1252658,
+            "median": 1252658.0,
+            "p90": 1252658
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/post_action_type_view.rb",
+                "line": 22,
+                "method": "PostActionTypeView#all_flags"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 68
+            }
+          ]
+        }
+      }
+    },
+    "qsql_newcomer": {
+      "P1": {
+        "ar": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1608921,
+            "max": 1608921,
+            "median": 1608921.0,
+            "p90": 1608921
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/post_action_type_view.rb",
+                "line": 22,
+                "method": "PostActionTypeView#all_flags"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 69
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "app/models/emoji.rb",
+                "line": 47,
+                "method": "Emoji.denied"
+              },
+              "read_key_fingerprint": "d73563f200709b19dfd68711b3124d458346edd96b8ffa4ef2d7b7b0c2b99f3a",
+              "count": 1
+            }
+          ]
+        },
+        "prepared": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1136862,
+            "max": 1136862,
+            "median": 1136862.0,
+            "p90": 1136862
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/post_action_type_view.rb",
+                "line": 22,
+                "method": "PostActionTypeView#all_flags"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 69
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "app/models/emoji.rb",
+                "line": 47,
+                "method": "Emoji.denied"
+              },
+              "read_key_fingerprint": "d73563f200709b19dfd68711b3124d458346edd96b8ffa4ef2d7b7b0c2b99f3a",
+              "count": 1
+            }
+          ]
+        },
+        "unprepared": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1063621,
+            "max": 1063621,
+            "median": 1063621.0,
+            "p90": 1063621
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/post_action_type_view.rb",
+                "line": 22,
+                "method": "PostActionTypeView#all_flags"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 69
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "app/models/emoji.rb",
+                "line": 47,
+                "method": "Emoji.denied"
+              },
+              "read_key_fingerprint": "d73563f200709b19dfd68711b3124d458346edd96b8ffa4ef2d7b7b0c2b99f3a",
+              "count": 1
+            }
+          ]
+        }
+      },
+      "P2": {
+        "unprepared": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1088563,
+            "max": 1088563,
+            "median": 1088563.0,
+            "p90": 1088563
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/post_action_type_view.rb",
+                "line": 22,
+                "method": "PostActionTypeView#all_flags"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 71
+            }
+          ]
+        },
+        "prepared": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1119830,
+            "max": 1119830,
+            "median": 1119830.0,
+            "p90": 1119830
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/post_action_type_view.rb",
+                "line": 22,
+                "method": "PostActionTypeView#all_flags"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 71
+            }
+          ]
+        },
+        "ar": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1261803,
+            "max": 1261803,
+            "median": 1261803.0,
+            "p90": 1261803
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/post_action_type_view.rb",
+                "line": 22,
+                "method": "PostActionTypeView#all_flags"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 71
+            }
+          ]
+        }
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 1,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 1,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 1,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 1,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 2,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 2,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 2,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 2,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 3,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 3,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 3,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 3,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 4,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 4,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 4,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 4,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 5,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 5,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 5,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 5,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 6,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 6,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 6,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 6,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 7,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 7,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 7,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 7,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 8,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 8,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 8,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 8,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 9,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 9,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 9,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 9,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 10,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 10,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 10,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 10,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 11,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 11,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 11,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 11,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 12,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 12,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 12,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 12,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 13,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 13,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 13,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 13,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 14,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 14,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 14,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 14,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 15,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 15,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 15,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 15,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 16,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 16,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 16,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 16,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 17,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 17,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 17,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 17,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 18,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 18,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 18,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 18,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 19,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 19,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 19,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 19,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 20,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 20,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 20,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 20,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "repeat": 1,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "repeat": 1,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "repeat": 1,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "repeat": 1,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "repeat": 1,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "repeat": 1,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "repeat": 1,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "repeat": 1,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    }
+  ]
+}

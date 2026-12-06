@@ -1,0 +1,16 @@
+{
+  "redis_middleware_registered": true,
+  "coverage": "Request-fiber Redis commands and Rails cache notifications; excludes uninstrumented process-local lookups. No keys, command arguments, or cache values recorded.",
+  "counts": {
+    "P1": {
+      "EXISTS": 20,
+      "GET": 1580,
+      "LLEN": 20
+    },
+    "P2": {
+      "EXISTS": 20,
+      "GET": 1640,
+      "LLEN": 20
+    }
+  }
+}

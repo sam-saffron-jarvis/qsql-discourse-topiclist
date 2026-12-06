@@ -1,0 +1,1918 @@
+{
+  "passed": true,
+  "accounting": "Request-fiber command multisets keyed by command, call site, and SHA256 of actual read key arguments. Normalizes only Phase2::PluginData::FlagCache#all_flags to the stock PostActionTypeView#all_flags site; its actual caller remains in raw events. No command values or raw Redis keys recorded. Ordering and pipelining are not part of equality.",
+  "by_user": {
+    "qsql_viewer": {
+      "P1": {
+        "ar": {
+          "requests": 20,
+          "redis_ns": {
+            "min": 1087538,
+            "max": 2505223,
+            "median": 1318070.0,
+            "p90": 1612066
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 20
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d73563f200709b19dfd68711b3124d458346edd96b8ffa4ef2d7b7b0c2b99f3a",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 1520
+            }
+          ]
+        },
+        "prepared": {
+          "requests": 20,
+          "redis_ns": {
+            "min": 988710,
+            "max": 1348828,
+            "median": 1110055.0,
+            "p90": 1323626
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 20
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d73563f200709b19dfd68711b3124d458346edd96b8ffa4ef2d7b7b0c2b99f3a",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 1520
+            }
+          ]
+        },
+        "unprepared": {
+          "requests": 20,
+          "redis_ns": {
+            "min": 979163,
+            "max": 2779104,
+            "median": 1268570.5,
+            "p90": 1418250
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 20
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d73563f200709b19dfd68711b3124d458346edd96b8ffa4ef2d7b7b0c2b99f3a",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 1520
+            }
+          ]
+        }
+      },
+      "P2": {
+        "unprepared": {
+          "requests": 20,
+          "redis_ns": {
+            "min": 1015265,
+            "max": 2964886,
+            "median": 1295861.5,
+            "p90": 1840183
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 20
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 1600
+            }
+          ]
+        },
+        "prepared": {
+          "requests": 20,
+          "redis_ns": {
+            "min": 989228,
+            "max": 3702182,
+            "median": 1167868.5,
+            "p90": 2524201
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 20
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 1600
+            }
+          ]
+        },
+        "ar": {
+          "requests": 20,
+          "redis_ns": {
+            "min": 1059932,
+            "max": 7579901,
+            "median": 1357766.0,
+            "p90": 1779140
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 20
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 1600
+            }
+          ]
+        }
+      }
+    },
+    "qsql_steward": {
+      "P1": {
+        "ar": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1224846,
+            "max": 1224846,
+            "median": 1224846.0,
+            "p90": 1224846
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d73563f200709b19dfd68711b3124d458346edd96b8ffa4ef2d7b7b0c2b99f3a",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 64
+            }
+          ]
+        },
+        "prepared": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 897397,
+            "max": 897397,
+            "median": 897397.0,
+            "p90": 897397
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d73563f200709b19dfd68711b3124d458346edd96b8ffa4ef2d7b7b0c2b99f3a",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 64
+            }
+          ]
+        },
+        "unprepared": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 965932,
+            "max": 965932,
+            "median": 965932.0,
+            "p90": 965932
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d73563f200709b19dfd68711b3124d458346edd96b8ffa4ef2d7b7b0c2b99f3a",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 64
+            }
+          ]
+        }
+      },
+      "P2": {
+        "unprepared": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 990558,
+            "max": 990558,
+            "median": 990558.0,
+            "p90": 990558
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 68
+            }
+          ]
+        },
+        "prepared": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 996993,
+            "max": 996993,
+            "median": 996993.0,
+            "p90": 996993
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 68
+            }
+          ]
+        },
+        "ar": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1345361,
+            "max": 1345361,
+            "median": 1345361.0,
+            "p90": 1345361
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 68
+            }
+          ]
+        }
+      }
+    },
+    "qsql_newcomer": {
+      "P1": {
+        "ar": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 3421513,
+            "max": 3421513,
+            "median": 3421513.0,
+            "p90": 3421513
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 69
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d73563f200709b19dfd68711b3124d458346edd96b8ffa4ef2d7b7b0c2b99f3a",
+              "count": 1
+            }
+          ]
+        },
+        "prepared": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1029053,
+            "max": 1029053,
+            "median": 1029053.0,
+            "p90": 1029053
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 69
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d73563f200709b19dfd68711b3124d458346edd96b8ffa4ef2d7b7b0c2b99f3a",
+              "count": 1
+            }
+          ]
+        },
+        "unprepared": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1027321,
+            "max": 1027321,
+            "median": 1027321.0,
+            "p90": 1027321
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 69
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d73563f200709b19dfd68711b3124d458346edd96b8ffa4ef2d7b7b0c2b99f3a",
+              "count": 1
+            }
+          ]
+        }
+      },
+      "P2": {
+        "unprepared": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1411249,
+            "max": 1411249,
+            "median": 1411249.0,
+            "p90": 1411249
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 71
+            }
+          ]
+        },
+        "prepared": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1078843,
+            "max": 1078843,
+            "median": 1078843.0,
+            "p90": 1078843
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 71
+            }
+          ]
+        },
+        "ar": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1273015,
+            "max": 1273015,
+            "median": 1273015.0,
+            "p90": 1273015
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "d1d7835004d11def5a69b30bb319338fc952b56884ee279ef3cd6dbfc7e52981",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "2180ec1bf0ab34b59816aac445857bb8b76ce23a417ae788b1efb8af597bd78d",
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "9535004c0e565801d33e75233f862fdc7c6197ef1fccfae3459164e40cc8d009",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "dcf008c88f771da09956be5dd8fa3355c4d8f22ef369d58a4d1b12b00e06b4c4",
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/redis_proof.rb",
+                "line": 10,
+                "method": "Phase2RedisProof::Recorder#redis_record"
+              },
+              "read_key_fingerprint": "fe73eb54e3ff0ae0539934d8f602ee864d920b472fff63c404c24c2575aa16ab",
+              "count": 71
+            }
+          ]
+        }
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 1,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 1,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 1,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 1,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 2,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 2,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 2,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 2,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 3,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 3,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 3,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 3,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 4,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 4,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 4,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 4,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 5,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 5,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 5,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 5,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 6,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 6,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 6,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 6,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 7,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 7,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 7,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 7,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 8,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 8,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 8,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 8,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 9,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 9,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 9,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 9,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 10,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 10,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 10,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 10,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 11,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 11,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 11,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 11,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 12,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 12,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 12,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 12,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 13,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 13,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 13,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 13,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 14,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 14,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 14,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 14,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 15,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 15,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 15,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 15,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 16,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 16,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 16,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 16,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 17,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 17,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 17,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 17,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 18,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 18,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 18,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 18,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 19,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 19,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 19,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 19,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 20,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 20,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 20,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 20,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "repeat": 1,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "repeat": 1,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "repeat": 1,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "repeat": 1,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "repeat": 1,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "repeat": 1,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "repeat": 1,
+      "variant": "prepared",
+      "differences": [],
+      "equal": true
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "repeat": 1,
+      "variant": "unprepared",
+      "differences": [],
+      "equal": true
+    }
+  ]
+}

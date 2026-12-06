@@ -1,0 +1,190 @@
+# host address for db server when taking a backup via `pg_dump`
+# Defaults to `db_host` if not configured
+db_backup_host:
+
+# port running db server, no need to set it
+db_port:
+
+# db server port to use when taking a backup via `pg_dump`
+db_backup_port:
+
+# database name running discourse
+db_name: discourse
+
+# username accessing database
+db_username: discourse
+
+# password used to access the db
+db_password:
+
+# Disallow prepared statements
+# see: https://github.com/rails/rails/issues/21992
+db_prepared_statements: false
+
+# host address for db replica server
+db_replica_host:
+
+# port running replica db server, defaults to 5432 if not set
+db_replica_port:
+
+db_advisory_locks: true
+
+# hostname running the forum
+hostname: www.example.com
+
+# backup hostname mainly for cdn use
+backup_hostname:
+
+# Number of S3 upload groups downloaded concurrently during backups (minimum 1)
+backup_s3_download_concurrency: 32
+
+# address of smtp server used to send emails
+smtp_address:
+
+# port of smtp server used to send emails
+smtp_port: 25
+
+# recommended, cdn used to access assets
+cdn_url:
+
+# The hostname used by the CDN to request assets
+cdn_origin_hostname:
+
+# comma delimited list of emails that have developer level access
+developer_emails:
+
+# redis server address
+redis_host: localhost
+
+# redis server port
+redis_port: 6379
+
+# redis replica server address
+redis_replica_host:
+
+# redis replica server port
+redis_replica_port: 6379
+
+# redis database
+redis_db: 0
+
+# redis username
+redis_username:
+
+# redis password
+redis_password:
+
+# skip configuring client id for cloud providers who support no client commands
+redis_skip_client_commands: false
+
+# uses SSL for all Redis connections if true
+redis_use_ssl: false
+
+# message bus redis server switch
+message_bus_redis_enabled: false
+
+# message bus redis server address
+message_bus_redis_host: localhost
+
+# message bus redis server port
+message_bus_redis_port: 6379
+
+# message bus redis replica server address
+message_bus_redis_replica_host:
+
+# message bus redis slave server port
+message_bus_redis_replica_port: 6379
+
+# message bus redis database
+message_bus_redis_db: 0
+
+# message bus redis username
+message_bus_redis_username:
+
+# message bus redis password
+message_bus_redis_password:
+
+# skip configuring client id for cloud providers who support no client commands
+message_bus_redis_skip_client_commands: false
+#!/bin/bash
+
+cd /var/www/discourse
+HOME=/home/discourse USER=discourse UNICORN_BIND_ALL=1 exec chpst -u discourse:discourse -U discourse:discourse bin/rails s >> /var/www/discourse/log/rails.log 2>&1
+#!/bin/bash
+
+cd /var/www/discourse
+# Pick the JS dev command based on which Discourse layout is on disk:
+#   - rolldown (post-PR#35963): bin/dev --only ember runs the rolldown watcher
+#   - legacy ember-cli:         bin/ember-cli serves the proxy on :4200
+if [ -f /var/www/discourse/frontend/discourse/rolldown.config.mjs ]; then
+    js_cmd=("bin/dev" "--only" "ember")
+else
+    js_cmd=("bin/ember-cli")
+fi
+HOME=/home/discourse UNICORN_PORT=3000 USER=discourse exec chpst -u discourse:discourse -U discourse:discourse "${js_cmd[@]}" >> /var/www/discourse/log/ember.log 2>&1
+f|t
+# Keyspace
+db0:keys=1028,expires=20,avg_ttl=367185657,subexpiry=0
+db1:keys=156,expires=13,avg_ttl=24160851323,subexpiry=0
+lib/auth/default_current_user_provider.rb:25:class Auth::DefaultCurrentUserProvider
+lib/auth/default_current_user_provider.rb:113:  def current_user
+lib/auth/default_current_user_provider.rb:284:  def log_on_user(user, session, cookie_jar, opts = {})
+plugins/blog/plugin.rb:73:  register_modifier(:min_topic_title_length) do |min_length, topic|
+plugins/discourse-workflows/lib/discourse_workflows/nodes/post_moved/v1.rb:50:            topic: serialize_topic_list_item(destination_topic),
+plugins/discourse-workflows/lib/discourse_workflows/nodes/post_moved/v1.rb:51:            original_topic: serialize_topic_list_item(original_topic),
+plugins/discourse-workflows/lib/discourse_workflows/nodes/post_created/v1.rb:90:            topic: serialize_topic_list_item(@post.topic),
+plugins/discourse-workflows/lib/discourse_workflows/nodes/topic_published/v1.rb:47:          { topic: serialize_topic_list_item(@topic), published_at: @published_at.iso8601 }
+plugins/discourse-workflows/lib/discourse_workflows/nodes/composer_paused/v1.rb:258:            topic: @snapshot.topic && serialize_topic_list_item(@snapshot.topic),
+plugins/discourse-topic-voting/plugin.rb:102:  add_to_serializer(:topic_list_item, :vote_count, include_condition: -> { object.can_vote? }) do
+plugins/discourse-topic-voting/plugin.rb:105:  add_to_serializer(:topic_list_item, :can_vote, include_condition: -> { object.regular? }) do
+plugins/discourse-topic-voting/plugin.rb:108:  add_to_serializer(:topic_list_item, :user_voted, include_condition: -> { object.can_vote? }) do
+plugins/discourse-topic-voting/plugin.rb:135:  register_modifier(:topics_filter_options) do |results, _guardian|
+plugins/discourse-workflows/lib/discourse_workflows/nodes/topic_status_changed/v1.rb:80:            topic: serialize_topic_list_item(@topic),
+plugins/discourse-workflows/lib/discourse_workflows/nodes/topic_tag_changed/v1.rb:46:            topic: serialize_topic_list_item(@topic),
+plugins/discourse-workflows/lib/discourse_workflows/nodes/post_edited/v1.rb:89:            topic: serialize_topic_list_item(@post.topic),
+plugins/discourse-workflows/lib/discourse_workflows/nodes/topic_timer_changed/v1.rb:96:            topic: serialize_topic_list_item(@topic),
+plugins/discourse-workflows/lib/discourse_workflows/nodes/post_like_changed/v1.rb:71:            topic: serialize_topic_list_item(@post.topic),
+plugins/discourse-workflows/lib/discourse_workflows/nodes/topic_created/v1.rb:78:            topic: serialize_topic_list_item(@topic),
+plugins/discourse-workflows/lib/discourse_workflows/nodes/topic_admin_button/v1.rb:38:          { topic: serialize_topic_list_item(@topic) }
+plugins/discourse-workflows/lib/discourse_workflows/nodes/topic_category_changed/v1.rb:44:          { topic: serialize_topic_list_item(@topic), old_category_id: @old_category.id }
+plugins/discourse-workflows/lib/discourse_workflows/nodes/post_lifecycle.rb:57:          topic: serialize_topic_list_item(topic),
+plugins/discourse-workflows/lib/discourse_workflows/nodes/send_personal_message/v1.rb:107:            topic: serialize_topic_list_item(post.topic, scope: sender.guardian),
+plugins/discourse-workflows/lib/discourse_workflows/nodes/post_button/v1.rb:182:          { post: serialize_post(@post), topic: serialize_topic_list_item(@post.topic) }
+plugins/discourse-topic-voting/lib/discourse_workflows/nodes/topic_received_vote/v1.rb:48:              topic: serialize_topic_list_item(topic),
+plugins/discourse-reactions/plugin.rb:164:    :topic_list_item,
+plugins/discourse-workflows/lib/discourse_workflows/nodes/stale_topic/v1.rb:45:          ).map { |topic| { topic: serialize_topic_list_item(topic) } }
+plugins/discourse-workflows/lib/discourse_workflows/nodes/topic_closed/v1.rb:20:          { topic: serialize_topic_list_item(@topic), actor: serialize_user(@actor) }
+plugins/discourse-assign/plugin.rb:515:    :topic_list,
+plugins/discourse-assign/plugin.rb:616:    :topic_list_item,
+plugins/discourse-assign/plugin.rb:623:    :topic_list_item,
+plugins/discourse-assign/plugin.rb:632:    :topic_list_item,
+plugins/discourse-assign/plugin.rb:640:    :topic_list_item,
+plugins/discourse-assign/plugin.rb:648:    :topic_list_item,
+plugins/discourse-assign/plugin.rb:659:    :search_topic_list_item,
+plugins/discourse-assign/plugin.rb:667:    :search_topic_list_item,
+plugins/discourse-assign/plugin.rb:675:    :search_topic_list_item,
+plugins/discourse-assign/plugin.rb:1033:  register_modifier(:topics_filter_options) do |results, guardian|
+plugins/discourse-assign/plugin.rb:1142:    register_modifier(:assigns_reminder_assigned_topics_query) do |query|
+plugins/discourse-workflows/lib/discourse_workflows/entity_serializers.rb:43:    def serialize_topic_list_item(topic, scope: Discourse.system_user.guardian)
+plugins/discourse-reactions/lib/discourse_workflows/nodes/post_reaction_changed/v1.rb:88:              topic: serialize_topic_list_item(@post.topic),
+plugins/discourse-assign/lib/discourse_assign/workflows/assignment_trigger.rb:25:          topic: serialize_topic_list_item(@assignment.topic),
+plugins/discourse-ai/plugin.rb:299:  register_modifier(:post_should_secure_uploads?) do |_, _, topic|
+plugins/boards/plugin.rb:105:    :topic_list_item,
+plugins/discourse-events/lib/discourse_events/events/topics_filter.rb:46:          plugin.register_modifier(:topics_filter_options) do |results, _guardian|
+plugins/discourse-events/lib/discourse_workflows/nodes/event_ended/v1.rb:45:              topic: serialize_topic_list_item(topic),
+plugins/discourse-ai/discourse_workflows/nodes/post_locale_detected/v1.rb:38:              topic: serialize_topic_list_item(topic),
+plugins/discourse-events/lib/discourse_workflows/nodes/event_participation_changed/v1.rb:47:              topic: serialize_topic_list_item(topic),
+plugins/discourse-ai/lib/summarization/entry_point.rb:92:        plugin.register_modifier(:topic_query_create_list_topics) do |topics, options|
+plugins/discourse-ai/lib/summarization/entry_point.rb:113:          :topic_list_item,
+plugins/discourse-ai/lib/ai_bot/entry_point.rb:207:        plugin.register_modifier(:private_message_topic_tracking_state_filters) do |filters|
+plugins/discourse-post-voting/plugin.rb:31:  require_relative "extensions/topic_list_item_serializer_extension"
+plugins/discourse-post-voting/plugin.rb:215:  register_modifier(:topic_embed_import_create_args) do |args|
+plugins/discourse-ai/lib/embeddings/entry_point.rb:78:        plugin.register_modifier(:similar_topic_candidate_ids) do |plugin_candidate_ids, args|
+plugins/discourse-solved/plugin.rb:83:    register_topic_preloader_associations(solved_topic_answer_preload)
+plugins/discourse-solved/plugin.rb:113:  register_modifier(:topic_crawler_container_schema) do |schema, topic|
+plugins/discourse-solved/plugin.rb:117:  register_modifier(:topic_crawler_main_entity_schema) do |schema, topic|
+plugins/discourse-solved/plugin.rb:121:  register_modifier(:topic_crawler_post_schema) do |schema, post, topic|
+plugins/discourse-solved/plugin.rb:125:  register_modifier(:topic_crawler_skip_post) do |default, post, topic|
+plugins/discourse-solved/plugin.rb:468:  register_topic_list_preload_user_ids do |topics, user_ids|
+plugins/discourse-solved/lib/discourse_workflows/nodes/solution_changed/v1.rb:66:              topic: serialize_topic_list_item(topic),
+plugins/discourse-solved/lib/discourse_solved/register_filters.rb:49:      plugin.register_modifier(:topics_filter_options) do |results, guardian|

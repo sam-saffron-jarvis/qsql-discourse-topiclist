@@ -1,0 +1,4 @@
+# Large raw captures; archived in ~/artifacts/qsql-topiclist/*.tar.gz
+artifacts/**/sql-requests.jsonl
+artifacts/**/redis-requests.jsonl
+xdg/

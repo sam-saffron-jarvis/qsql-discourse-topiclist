@@ -1,0 +1,57 @@
+{
+  "calls_per_mode_per_round": 500000,
+  "rounds_ns_per_call": [
+    {
+      "control": 13.893442,
+      "no_header": 20.896116,
+      "header": 132.41404
+    },
+    {
+      "no_header": 20.833898,
+      "header": 135.940134,
+      "control": 13.006636
+    },
+    {
+      "header": 129.724114,
+      "control": 12.95478,
+      "no_header": 20.50941
+    },
+    {
+      "control": 13.262898,
+      "no_header": 20.511894,
+      "header": 132.311748
+    },
+    {
+      "no_header": 20.76431,
+      "header": 130.24537,
+      "control": 13.488
+    },
+    {
+      "header": 128.877846,
+      "control": 13.220118,
+      "no_header": 20.534338
+    },
+    {
+      "control": 13.369096,
+      "no_header": 20.605512,
+      "header": 133.289782
+    },
+    {
+      "no_header": 20.48725,
+      "header": 126.37968,
+      "control": 13.230198
+    },
+    {
+      "header": 125.864734,
+      "control": 13.170386,
+      "no_header": 20.481098
+    }
+  ],
+  "medians_ns_per_call": {
+    "control": 13.230198,
+    "no_header": 20.534338,
+    "header": 130.24537
+  },
+  "loadavg": "5.32 4.15 3.82 10/1616 21334",
+  "cpu_max": "600000 100000"
+}

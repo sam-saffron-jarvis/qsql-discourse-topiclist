@@ -1,0 +1,6571 @@
+{
+  "passed": true,
+  "violations": [],
+  "accounting": "AR/MiniSql events are logical and are not added to PG calls. Off-request-thread bare semicolons are reported separately; all other observed SQL in the Rack window is checked. PG wall is the union of observed driver call/result spans, not server execution time.",
+  "by_user": {
+    "qsql_viewer": {
+      "P1": {
+        "ar": {
+          "request_ns": {
+            "min": 52893322,
+            "max": 89419569,
+            "median": 63370258.5,
+            "p90": 85635019
+          },
+          "pg_calls": {
+            "min": 61,
+            "max": 61,
+            "median": 61.0,
+            "p90": 61
+          },
+          "pg_executions": {
+            "min": 61,
+            "max": 61,
+            "median": 61.0,
+            "p90": 61
+          },
+          "prepared_executions": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "pg_wall_ns": {
+            "min": 10219334,
+            "max": 18578930,
+            "median": 12873124.5,
+            "p90": 16467681
+          },
+          "ar_events": {
+            "min": 63,
+            "max": 63,
+            "median": 63.0,
+            "p90": 63
+          },
+          "ar_cached_events": {
+            "min": 5,
+            "max": 5,
+            "median": 5.0,
+            "p90": 5
+          },
+          "mini_sql_events": {
+            "min": 3,
+            "max": 3,
+            "median": 3.0,
+            "p90": 3
+          },
+          "background_semicolon_pg_calls": {
+            "min": 0,
+            "max": 1,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_wall_ns": {
+            "min": 0,
+            "max": 860284,
+            "median": 0.0,
+            "p90": 0
+          }
+        },
+        "prepared": {
+          "request_ns": {
+            "min": 27722290,
+            "max": 55713774,
+            "median": 32871715.0,
+            "p90": 43491764
+          },
+          "pg_calls": {
+            "min": 46,
+            "max": 46,
+            "median": 46.0,
+            "p90": 46
+          },
+          "pg_executions": {
+            "min": 46,
+            "max": 46,
+            "median": 46.0,
+            "p90": 46
+          },
+          "prepared_executions": {
+            "min": 46,
+            "max": 46,
+            "median": 46.0,
+            "p90": 46
+          },
+          "pg_wall_ns": {
+            "min": 3050985,
+            "max": 5770421,
+            "median": 3854696.0,
+            "p90": 5173471
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_calls": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_wall_ns": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          }
+        },
+        "unprepared": {
+          "request_ns": {
+            "min": 31308418,
+            "max": 54099496,
+            "median": 38552307.5,
+            "p90": 50242399
+          },
+          "pg_calls": {
+            "min": 46,
+            "max": 46,
+            "median": 46.0,
+            "p90": 46
+          },
+          "pg_executions": {
+            "min": 46,
+            "max": 46,
+            "median": 46.0,
+            "p90": 46
+          },
+          "prepared_executions": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "pg_wall_ns": {
+            "min": 7653911,
+            "max": 12198442,
+            "median": 9160790.5,
+            "p90": 11985708
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_calls": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_wall_ns": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          }
+        }
+      },
+      "P2": {
+        "unprepared": {
+          "request_ns": {
+            "min": 32259191,
+            "max": 64905448,
+            "median": 42579583.5,
+            "p90": 54125464
+          },
+          "pg_calls": {
+            "min": 46,
+            "max": 46,
+            "median": 46.0,
+            "p90": 46
+          },
+          "pg_executions": {
+            "min": 46,
+            "max": 46,
+            "median": 46.0,
+            "p90": 46
+          },
+          "prepared_executions": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "pg_wall_ns": {
+            "min": 7603378,
+            "max": 14790669,
+            "median": 10852875.5,
+            "p90": 13104508
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_calls": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_wall_ns": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          }
+        },
+        "prepared": {
+          "request_ns": {
+            "min": 27497037,
+            "max": 120969019,
+            "median": 32137337.5,
+            "p90": 46641895
+          },
+          "pg_calls": {
+            "min": 46,
+            "max": 46,
+            "median": 46.0,
+            "p90": 46
+          },
+          "pg_executions": {
+            "min": 46,
+            "max": 46,
+            "median": 46.0,
+            "p90": 46
+          },
+          "prepared_executions": {
+            "min": 46,
+            "max": 46,
+            "median": 46.0,
+            "p90": 46
+          },
+          "pg_wall_ns": {
+            "min": 2945517,
+            "max": 6566300,
+            "median": 3920977.0,
+            "p90": 5327170
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_calls": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_wall_ns": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          }
+        },
+        "ar": {
+          "request_ns": {
+            "min": 53335983,
+            "max": 203358790,
+            "median": 65337103.0,
+            "p90": 76727718
+          },
+          "pg_calls": {
+            "min": 60,
+            "max": 60,
+            "median": 60.0,
+            "p90": 60
+          },
+          "pg_executions": {
+            "min": 60,
+            "max": 60,
+            "median": 60.0,
+            "p90": 60
+          },
+          "prepared_executions": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "pg_wall_ns": {
+            "min": 9645476,
+            "max": 17691632,
+            "median": 12728307.0,
+            "p90": 15338463
+          },
+          "ar_events": {
+            "min": 61,
+            "max": 61,
+            "median": 61.0,
+            "p90": 61
+          },
+          "ar_cached_events": {
+            "min": 4,
+            "max": 4,
+            "median": 4.0,
+            "p90": 4
+          },
+          "mini_sql_events": {
+            "min": 3,
+            "max": 3,
+            "median": 3.0,
+            "p90": 3
+          },
+          "background_semicolon_pg_calls": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_wall_ns": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          }
+        }
+      }
+    },
+    "qsql_steward": {
+      "P1": {
+        "ar": {
+          "request_ns": {
+            "min": 78143264,
+            "max": 78143264,
+            "median": 78143264.0,
+            "p90": 78143264
+          },
+          "pg_calls": {
+            "min": 59,
+            "max": 59,
+            "median": 59.0,
+            "p90": 59
+          },
+          "pg_executions": {
+            "min": 59,
+            "max": 59,
+            "median": 59.0,
+            "p90": 59
+          },
+          "prepared_executions": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "pg_wall_ns": {
+            "min": 12361453,
+            "max": 12361453,
+            "median": 12361453.0,
+            "p90": 12361453
+          },
+          "ar_events": {
+            "min": 58,
+            "max": 58,
+            "median": 58.0,
+            "p90": 58
+          },
+          "ar_cached_events": {
+            "min": 2,
+            "max": 2,
+            "median": 2.0,
+            "p90": 2
+          },
+          "mini_sql_events": {
+            "min": 3,
+            "max": 3,
+            "median": 3.0,
+            "p90": 3
+          },
+          "background_semicolon_pg_calls": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_wall_ns": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          }
+        },
+        "prepared": {
+          "request_ns": {
+            "min": 33667473,
+            "max": 33667473,
+            "median": 33667473.0,
+            "p90": 33667473
+          },
+          "pg_calls": {
+            "min": 41,
+            "max": 41,
+            "median": 41.0,
+            "p90": 41
+          },
+          "pg_executions": {
+            "min": 41,
+            "max": 41,
+            "median": 41.0,
+            "p90": 41
+          },
+          "prepared_executions": {
+            "min": 41,
+            "max": 41,
+            "median": 41.0,
+            "p90": 41
+          },
+          "pg_wall_ns": {
+            "min": 4681606,
+            "max": 4681606,
+            "median": 4681606.0,
+            "p90": 4681606
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_calls": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_wall_ns": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          }
+        },
+        "unprepared": {
+          "request_ns": {
+            "min": 44419034,
+            "max": 44419034,
+            "median": 44419034.0,
+            "p90": 44419034
+          },
+          "pg_calls": {
+            "min": 41,
+            "max": 41,
+            "median": 41.0,
+            "p90": 41
+          },
+          "pg_executions": {
+            "min": 41,
+            "max": 41,
+            "median": 41.0,
+            "p90": 41
+          },
+          "prepared_executions": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "pg_wall_ns": {
+            "min": 7030833,
+            "max": 7030833,
+            "median": 7030833.0,
+            "p90": 7030833
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_calls": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_wall_ns": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          }
+        }
+      },
+      "P2": {
+        "unprepared": {
+          "request_ns": {
+            "min": 42380649,
+            "max": 42380649,
+            "median": 42380649.0,
+            "p90": 42380649
+          },
+          "pg_calls": {
+            "min": 41,
+            "max": 41,
+            "median": 41.0,
+            "p90": 41
+          },
+          "pg_executions": {
+            "min": 41,
+            "max": 41,
+            "median": 41.0,
+            "p90": 41
+          },
+          "prepared_executions": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "pg_wall_ns": {
+            "min": 10823307,
+            "max": 10823307,
+            "median": 10823307.0,
+            "p90": 10823307
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_calls": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_wall_ns": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          }
+        },
+        "prepared": {
+          "request_ns": {
+            "min": 30168068,
+            "max": 30168068,
+            "median": 30168068.0,
+            "p90": 30168068
+          },
+          "pg_calls": {
+            "min": 41,
+            "max": 41,
+            "median": 41.0,
+            "p90": 41
+          },
+          "pg_executions": {
+            "min": 41,
+            "max": 41,
+            "median": 41.0,
+            "p90": 41
+          },
+          "prepared_executions": {
+            "min": 41,
+            "max": 41,
+            "median": 41.0,
+            "p90": 41
+          },
+          "pg_wall_ns": {
+            "min": 2766976,
+            "max": 2766976,
+            "median": 2766976.0,
+            "p90": 2766976
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_calls": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_wall_ns": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          }
+        },
+        "ar": {
+          "request_ns": {
+            "min": 70570025,
+            "max": 70570025,
+            "median": 70570025.0,
+            "p90": 70570025
+          },
+          "pg_calls": {
+            "min": 57,
+            "max": 57,
+            "median": 57.0,
+            "p90": 57
+          },
+          "pg_executions": {
+            "min": 57,
+            "max": 57,
+            "median": 57.0,
+            "p90": 57
+          },
+          "prepared_executions": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "pg_wall_ns": {
+            "min": 16847032,
+            "max": 16847032,
+            "median": 16847032.0,
+            "p90": 16847032
+          },
+          "ar_events": {
+            "min": 54,
+            "max": 54,
+            "median": 54.0,
+            "p90": 54
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 3,
+            "max": 3,
+            "median": 3.0,
+            "p90": 3
+          },
+          "background_semicolon_pg_calls": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_wall_ns": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          }
+        }
+      }
+    },
+    "qsql_newcomer": {
+      "P1": {
+        "ar": {
+          "request_ns": {
+            "min": 93023219,
+            "max": 93023219,
+            "median": 93023219.0,
+            "p90": 93023219
+          },
+          "pg_calls": {
+            "min": 68,
+            "max": 68,
+            "median": 68.0,
+            "p90": 68
+          },
+          "pg_executions": {
+            "min": 68,
+            "max": 68,
+            "median": 68.0,
+            "p90": 68
+          },
+          "prepared_executions": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "pg_wall_ns": {
+            "min": 16026786,
+            "max": 16026786,
+            "median": 16026786.0,
+            "p90": 16026786
+          },
+          "ar_events": {
+            "min": 70,
+            "max": 70,
+            "median": 70.0,
+            "p90": 70
+          },
+          "ar_cached_events": {
+            "min": 6,
+            "max": 6,
+            "median": 6.0,
+            "p90": 6
+          },
+          "mini_sql_events": {
+            "min": 4,
+            "max": 4,
+            "median": 4.0,
+            "p90": 4
+          },
+          "background_semicolon_pg_calls": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_wall_ns": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          }
+        },
+        "prepared": {
+          "request_ns": {
+            "min": 38832273,
+            "max": 38832273,
+            "median": 38832273.0,
+            "p90": 38832273
+          },
+          "pg_calls": {
+            "min": 54,
+            "max": 54,
+            "median": 54.0,
+            "p90": 54
+          },
+          "pg_executions": {
+            "min": 54,
+            "max": 54,
+            "median": 54.0,
+            "p90": 54
+          },
+          "prepared_executions": {
+            "min": 54,
+            "max": 54,
+            "median": 54.0,
+            "p90": 54
+          },
+          "pg_wall_ns": {
+            "min": 4287862,
+            "max": 4287862,
+            "median": 4287862.0,
+            "p90": 4287862
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_calls": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_wall_ns": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          }
+        },
+        "unprepared": {
+          "request_ns": {
+            "min": 55633864,
+            "max": 55633864,
+            "median": 55633864.0,
+            "p90": 55633864
+          },
+          "pg_calls": {
+            "min": 54,
+            "max": 54,
+            "median": 54.0,
+            "p90": 54
+          },
+          "pg_executions": {
+            "min": 54,
+            "max": 54,
+            "median": 54.0,
+            "p90": 54
+          },
+          "prepared_executions": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "pg_wall_ns": {
+            "min": 14618919,
+            "max": 14618919,
+            "median": 14618919.0,
+            "p90": 14618919
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_calls": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_wall_ns": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          }
+        }
+      },
+      "P2": {
+        "unprepared": {
+          "request_ns": {
+            "min": 41195106,
+            "max": 41195106,
+            "median": 41195106.0,
+            "p90": 41195106
+          },
+          "pg_calls": {
+            "min": 53,
+            "max": 53,
+            "median": 53.0,
+            "p90": 53
+          },
+          "pg_executions": {
+            "min": 53,
+            "max": 53,
+            "median": 53.0,
+            "p90": 53
+          },
+          "prepared_executions": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "pg_wall_ns": {
+            "min": 8623656,
+            "max": 8623656,
+            "median": 8623656.0,
+            "p90": 8623656
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_calls": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_wall_ns": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          }
+        },
+        "prepared": {
+          "request_ns": {
+            "min": 38658146,
+            "max": 38658146,
+            "median": 38658146.0,
+            "p90": 38658146
+          },
+          "pg_calls": {
+            "min": 53,
+            "max": 53,
+            "median": 53.0,
+            "p90": 53
+          },
+          "pg_executions": {
+            "min": 53,
+            "max": 53,
+            "median": 53.0,
+            "p90": 53
+          },
+          "prepared_executions": {
+            "min": 53,
+            "max": 53,
+            "median": 53.0,
+            "p90": 53
+          },
+          "pg_wall_ns": {
+            "min": 5827190,
+            "max": 5827190,
+            "median": 5827190.0,
+            "p90": 5827190
+          },
+          "ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "ar_cached_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini_sql_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_calls": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_wall_ns": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          }
+        },
+        "ar": {
+          "request_ns": {
+            "min": 58748888,
+            "max": 58748888,
+            "median": 58748888.0,
+            "p90": 58748888
+          },
+          "pg_calls": {
+            "min": 66,
+            "max": 66,
+            "median": 66.0,
+            "p90": 66
+          },
+          "pg_executions": {
+            "min": 66,
+            "max": 66,
+            "median": 66.0,
+            "p90": 66
+          },
+          "prepared_executions": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "pg_wall_ns": {
+            "min": 10553863,
+            "max": 10553863,
+            "median": 10553863.0,
+            "p90": 10553863
+          },
+          "ar_events": {
+            "min": 66,
+            "max": 66,
+            "median": 66.0,
+            "p90": 66
+          },
+          "ar_cached_events": {
+            "min": 4,
+            "max": 4,
+            "median": 4.0,
+            "p90": 4
+          },
+          "mini_sql_events": {
+            "min": 4,
+            "max": 4,
+            "median": 4.0,
+            "p90": 4
+          },
+          "background_semicolon_pg_calls": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_ar_events": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_semicolon_pg_wall_ns": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          }
+        }
+      }
+    }
+  },
+  "pg_by_label": [
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "ar",
+      "kind": "execute",
+      "label": null,
+      "source": "ar",
+      "count": 1160,
+      "total_ns": 227238116
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "ar",
+      "kind": "execute",
+      "label": null,
+      "source": "mini_sql",
+      "count": 60,
+      "total_ns": 39020766
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::AuthData::Token",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 3455334
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::AuthData::ActingUser",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1003225
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::AuthData::UserOptions",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1192005
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::LatestTopics",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 18929554
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::Groups",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 727173
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::CanPost",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 865000
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::TopicUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1548582
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::CategoryUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 509205
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::DismissedTopics",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 550432
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::TopicTags",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1115925
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::Tags",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 653263
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::Categories",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1473905
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::FirstPosts",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 2657256
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::Uploads",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 719377
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::Thumbnails",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 641466
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::OptimizedImages",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 595494
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::VoteCounts",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 706978
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::GistSummaries",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 743695
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::AnswerAuthors",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1607304
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::PosterUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1142883
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::SolvedTopics",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 927330
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::SolvedAnswers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 543328
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::SolvedCategoryFields",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 539653
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::TopicFields",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 786925
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ReadableBoardIds",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 977023
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::TopicCards",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 601687
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::CardColumns",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1536205
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::CardBoards",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 938359
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::AssignmentGroupIds",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 835430
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::Assignments",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1159893
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::AssignedUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1524019
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::AssignedGroups",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 413464
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ReactionPostActions",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1618265
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::Reactions",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 723707
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ReactionUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 825010
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::UsersForReactions",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1653401
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::IgnoredUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 584348
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ReactionUserCounts",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 2724442
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::PostActionsWithReactionUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1571010
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::PlainLikeCounts",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 2922990
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::PublicCategories",
+      "source": "qsql",
+      "count": 40,
+      "total_ns": 1730529
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::SecureCategories",
+      "source": "qsql",
+      "count": 40,
+      "total_ns": 1734718
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::TopTagsRestricted",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 2779055
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::VisibleTags",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 10239563
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::AuthData::Token",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 6621213
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::AuthData::ActingUser",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 2534976
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::AuthData::UserOptions",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 3244316
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::LatestTopics",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 55306523
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::Groups",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 2270608
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::CanPost",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 5037512
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::TopicUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 2726579
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::CategoryUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1172201
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::DismissedTopics",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 956383
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::TopicTags",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1420642
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::Tags",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1374378
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::Categories",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 3234819
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::FirstPosts",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 5657274
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::Uploads",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1721928
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::Thumbnails",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1086848
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::OptimizedImages",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1050912
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::VoteCounts",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1089768
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::GistSummaries",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1757698
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::AnswerAuthors",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 5092986
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::PosterUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1989232
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::SolvedTopics",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1273166
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::SolvedAnswers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 895058
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::SolvedCategoryFields",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1070889
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::TopicFields",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 2112502
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ReadableBoardIds",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 4084171
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::TopicCards",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 2011182
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::CardColumns",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 900520
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::CardBoards",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 730641
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::AssignmentGroupIds",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 2510709
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::Assignments",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 4334010
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::AssignedUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1311601
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::AssignedGroups",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 821729
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ReactionPostActions",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 3291415
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::Reactions",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1574374
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ReactionUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1158173
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::UsersForReactions",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1324222
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::IgnoredUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 2064182
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ReactionUserCounts",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 8693740
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::PostActionsWithReactionUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 6610972
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::PlainLikeCounts",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 8967004
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::PublicCategories",
+      "source": "qsql",
+      "count": 40,
+      "total_ns": 3570304
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::SecureCategories",
+      "source": "qsql",
+      "count": 40,
+      "total_ns": 4230377
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::TopTagsRestricted",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 13730637
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::VisibleTags",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 8290676
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::AuthData::Token",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 6792152
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::AuthData::ActingUser",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 3118532
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::AuthData::UserOptions",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 3608131
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::LatestTopics",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 57849871
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::Groups",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 2216860
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::CanPost",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 5243286
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::TopicUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 3298979
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::CategoryUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1947934
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::DismissedTopics",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1265305
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::TopicTags",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1817248
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::Tags",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1739882
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::Categories",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 4054438
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::FirstPosts",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 5804559
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::Uploads",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 2073619
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::Thumbnails",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1379319
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::OptimizedImages",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1395964
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::VoteCounts",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1303367
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::GistSummaries",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 2059175
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::AnswerAuthors",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 6004027
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::PosterUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 2376938
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::SolvedTopics",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1853658
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::SolvedAnswers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1231791
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::SolvedCategoryFields",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1305419
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::TopicFields",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 2522292
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ReadableBoardIds",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 5220385
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::TopicCards",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 2471478
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::CardColumns",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1151511
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::CardBoards",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 784874
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::AssignmentGroupIds",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 2736265
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::Assignments",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 4928776
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::AssignedUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1465408
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::AssignedGroups",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 955319
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ReactionPostActions",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 3487171
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::Reactions",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1565829
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ReactionUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1259344
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::UsersForReactions",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1801460
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::IgnoredUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 2574300
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ReactionUserCounts",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 10021670
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::PostActionsWithReactionUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 7317427
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::PlainLikeCounts",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 9519150
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::PublicCategories",
+      "source": "qsql",
+      "count": 40,
+      "total_ns": 3354109
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::SecureCategories",
+      "source": "qsql",
+      "count": 40,
+      "total_ns": 4552882
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::TopTagsRestricted",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 14721351
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::VisibleTags",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 9090845
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::AuthData::Token",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 3358180
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::AuthData::ActingUser",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1076782
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::AuthData::UserOptions",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1140861
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::LatestTopics",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 20804432
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::Groups",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 895173
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::CanPost",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1026082
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::TopicUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1621271
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::CategoryUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 729299
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::DismissedTopics",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 534381
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::TopicTags",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1170919
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::Tags",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 615030
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::Categories",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1350145
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::FirstPosts",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 2448146
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::Uploads",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 676439
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::Thumbnails",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 591546
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::OptimizedImages",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 596538
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::VoteCounts",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 647985
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::GistSummaries",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 693645
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::AnswerAuthors",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1880267
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::PosterUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1104454
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::SolvedTopics",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 856616
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::SolvedAnswers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 567426
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::SolvedCategoryFields",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 492542
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::TopicFields",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 690545
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ReadableBoardIds",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 986261
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::TopicCards",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 633499
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::CardColumns",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1591705
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::CardBoards",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 871554
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::AssignmentGroupIds",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 872386
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::Assignments",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1161581
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::AssignedUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1365812
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::AssignedGroups",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 455144
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ReactionPostActions",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1488151
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::Reactions",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1165553
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ReactionUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 682462
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::UsersForReactions",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1700242
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::IgnoredUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 620930
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ReactionUserCounts",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 2430833
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::PostActionsWithReactionUsers",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 1505274
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::PlainLikeCounts",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 2860667
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::PublicCategories",
+      "source": "qsql",
+      "count": 40,
+      "total_ns": 1387342
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::SecureCategories",
+      "source": "qsql",
+      "count": 40,
+      "total_ns": 1561271
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::TopTagsRestricted",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 2724442
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::VisibleTags",
+      "source": "qsql",
+      "count": 20,
+      "total_ns": 9707734
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "ar",
+      "kind": "execute",
+      "label": null,
+      "source": "ar",
+      "count": 1140,
+      "total_ns": 226142433
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "variant": "ar",
+      "kind": "execute",
+      "label": null,
+      "source": "mini_sql",
+      "count": 60,
+      "total_ns": 37518193
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "ar",
+      "kind": "execute",
+      "label": null,
+      "source": "ar",
+      "count": 56,
+      "total_ns": 10734160
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "ar",
+      "kind": "execute",
+      "label": null,
+      "source": "mini_sql",
+      "count": 3,
+      "total_ns": 1627293
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::AuthData::Token",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 207339
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::AuthData::ActingUser",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 44684
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::AuthData::UserOptions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 54622
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::LatestTopics",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 942498
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::TopicUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 86232
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::CategoryUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 24125
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::DismissedTopics",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 25759
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::TopicTags",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 49563
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::Tags",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 29525
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::Categories",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 88606
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::FirstPosts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 160591
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::Uploads",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 31830
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::Thumbnails",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 36789
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::OptimizedImages",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 39494
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::VoteCounts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 60133
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::GistSummaries",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 54472
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::AnswerAuthors",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 127840
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::PosterUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 99336
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::SolvedTopics",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 59612
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::SolvedAnswers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 27913
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::SolvedCategoryFields",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 28193
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::TopicFields",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 39464
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::Groups",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 18355
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ReadableBoardIds",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 52258
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::TopicCards",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 25919
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::CardColumns",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 84890
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::CardBoards",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 52749
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::Assignments",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 63078
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::AssignedUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 68228
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::AssignedGroups",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 23885
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ReactionPostActions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 71985
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::Reactions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 286558
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ReactionUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 28724
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::UsersForReactions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 58109
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::IgnoredUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 21300
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ReactionUserCounts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 150261
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::PostActionsWithReactionUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 80161
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::PlainLikeCounts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 125035
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::PublicCategories",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 779302
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::AdminSecureCategories",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 60063
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::TopTags",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 312126
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::AuthData::Token",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 263515
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::AuthData::ActingUser",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 94077
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::AuthData::UserOptions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 109005
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::LatestTopics",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 2088638
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::TopicUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 127369
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::CategoryUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 43552
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::DismissedTopics",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 35286
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::TopicTags",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 72075
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::Tags",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 55785
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::Categories",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 132689
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::FirstPosts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 266410
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::Uploads",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 80912
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::Thumbnails",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 43592
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::OptimizedImages",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 42810
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::VoteCounts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 42550
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::GistSummaries",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 66164
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::AnswerAuthors",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 211617
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::PosterUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 91942
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::SolvedTopics",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 81342
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::SolvedAnswers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 48030
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::SolvedCategoryFields",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 37841
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::TopicFields",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 106369
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::Groups",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 32200
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ReadableBoardIds",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 181170
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::TopicCards",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 85270
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::CardColumns",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 35647
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::CardBoards",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 24115
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::Assignments",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 164198
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::AssignedUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 44243
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::AssignedGroups",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 40606
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ReactionPostActions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 128131
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::Reactions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 53250
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ReactionUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 36929
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::UsersForReactions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 50445
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::IgnoredUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 97874
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ReactionUserCounts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 689764
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::PostActionsWithReactionUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 369093
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::PlainLikeCounts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 448692
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::PublicCategories",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 106600
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::AdminSecureCategories",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 54162
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::TopTags",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 246874
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::AuthData::Token",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 389351
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::AuthData::ActingUser",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 273253
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::AuthData::UserOptions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 259777
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::LatestTopics",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 2610097
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::TopicUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 267682
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::CategoryUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 116419
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::DismissedTopics",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 75572
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::TopicTags",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 99076
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::Tags",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 87684
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::Categories",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 232497
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::FirstPosts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 425398
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::Uploads",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 136306
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::Thumbnails",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 133350
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::OptimizedImages",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 115557
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::VoteCounts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 125615
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::GistSummaries",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 201398
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::AnswerAuthors",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 478969
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::PosterUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 212609
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::SolvedTopics",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 129924
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::SolvedAnswers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 73358
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::SolvedCategoryFields",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 76333
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::TopicFields",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 116569
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::Groups",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 71514
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ReadableBoardIds",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 307416
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::TopicCards",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 149951
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::CardColumns",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 73478
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::CardBoards",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 74170
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::Assignments",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 411051
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::AssignedUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 129643
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::AssignedGroups",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 77024
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ReactionPostActions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 227076
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::Reactions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 82334
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ReactionUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 142618
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::UsersForReactions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 152706
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::IgnoredUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 209032
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ReactionUserCounts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 739077
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::PostActionsWithReactionUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 506280
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::PlainLikeCounts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 480261
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::PublicCategories",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 81392
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::AdminSecureCategories",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 43452
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::TopTags",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 228038
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::AuthData::Token",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 125305
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::AuthData::ActingUser",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 32621
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::AuthData::UserOptions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 43422
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::LatestTopics",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 861546
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::TopicUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 73538
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::CategoryUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 18836
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::DismissedTopics",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 21361
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::TopicTags",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 48872
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::Tags",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 26840
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::Categories",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 59672
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::FirstPosts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 99186
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::Uploads",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 25769
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::Thumbnails",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 23645
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::OptimizedImages",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 24375
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::VoteCounts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 27241
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::GistSummaries",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 29555
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::AnswerAuthors",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 60424
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::PosterUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 36999
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::SolvedTopics",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 32090
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::SolvedAnswers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 21310
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::SolvedCategoryFields",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 19707
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::TopicFields",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 28072
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::Groups",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 16581
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ReadableBoardIds",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 38112
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::TopicCards",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 24556
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::CardColumns",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 73267
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::CardBoards",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 30748
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::Assignments",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 50254
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::AssignedUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 44684
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::AssignedGroups",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 16251
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ReactionPostActions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 62568
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::Reactions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 45496
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ReactionUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 24957
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::UsersForReactions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 55535
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::IgnoredUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 20559
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ReactionUserCounts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 95570
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::PostActionsWithReactionUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 59562
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::PlainLikeCounts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 111890
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::PublicCategories",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 19356
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::AdminSecureCategories",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 14457
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::TopTags",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 222187
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "ar",
+      "kind": "execute",
+      "label": null,
+      "source": "ar",
+      "count": 54,
+      "total_ns": 14914286
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "variant": "ar",
+      "kind": "execute",
+      "label": null,
+      "source": "mini_sql",
+      "count": 3,
+      "total_ns": 1932746
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "ar",
+      "kind": "execute",
+      "label": null,
+      "source": "ar",
+      "count": 64,
+      "total_ns": 13125142
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "ar",
+      "kind": "execute",
+      "label": null,
+      "source": "mini_sql",
+      "count": 4,
+      "total_ns": 2901644
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::AuthData::Token",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 180979
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::AuthData::ActingUser",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 55574
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::AuthData::UserOptions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 54201
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::LatestTopics",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 901251
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::Groups",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 41077
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::SpamStats",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 288391
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::StoreValue",
+      "source": "qsql",
+      "count": 2,
+      "total_ns": 135544
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::CanPost",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 47048
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::TopicUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 45095
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::CategoryUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 27061
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::DismissedTopics",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 21501
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::TopicTags",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 48711
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::Tags",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 29666
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::Categories",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 69971
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::FirstPosts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 134492
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::Uploads",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 33553
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::Thumbnails",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 30016
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::OptimizedImages",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 26520
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::VoteCounts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 38352
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::GistSummaries",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 35626
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::AnswerAuthors",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 74610
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::PosterUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 50775
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::SolvedTopics",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 39044
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::SolvedAnswers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 24135
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::SolvedCategoryFields",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 27151
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::TopicFields",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 37481
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ReadableBoardIds",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 42680
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::AssignmentGroupIds",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 45045
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ScopedAssignmentGroups",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 53750
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::Assignments",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 57508
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::AssignedUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 62868
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::AssignedGroups",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 19937
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ReactionPostActions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 69641
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::Reactions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 35546
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ReactionUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 26059
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::UsersForReactions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 71134
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::IgnoredUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 27862
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ReactionUserCounts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 111699
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::PostActionsWithReactionUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 65283
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::PlainLikeCounts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 124263
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::PublicCategories",
+      "source": "qsql",
+      "count": 2,
+      "total_ns": 72827
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::SecureCategories",
+      "source": "qsql",
+      "count": 2,
+      "total_ns": 69260
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::TopTagsRestricted",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 122770
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::CategoryAssignmentGroups",
+      "source": "qsql",
+      "count": 7,
+      "total_ns": 262202
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::VisibleTags",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 449703
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::AuthData::Token",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 390753
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::AuthData::ActingUser",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 206788
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::AuthData::UserOptions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 227617
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::LatestTopics",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 2798620
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::Groups",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 225934
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::SpamStats",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 358543
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::StoreValue",
+      "source": "qsql",
+      "count": 2,
+      "total_ns": 211276
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::CanPost",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 260749
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::TopicUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 115798
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::CategoryUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 49974
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::DismissedTopics",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 42820
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::TopicTags",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 97443
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::Tags",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 135314
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::Categories",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 292288
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::FirstPosts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 444464
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::Uploads",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 174428
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::Thumbnails",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 113383
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::OptimizedImages",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 109325
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::VoteCounts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 126868
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::GistSummaries",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 174638
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::AnswerAuthors",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 490060
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::PosterUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 175559
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::SolvedTopics",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 176010
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::SolvedAnswers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 77906
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::SolvedCategoryFields",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 152225
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::TopicFields",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 219572
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ReadableBoardIds",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 329608
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::AssignmentGroupIds",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 227998
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ScopedAssignmentGroups",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 62037
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::Assignments",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 402155
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::AssignedUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 122409
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::AssignedGroups",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 69942
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ReactionPostActions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 265528
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::Reactions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 147457
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ReactionUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 114725
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::UsersForReactions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 158908
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::IgnoredUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 226365
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ReactionUserCounts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 807084
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::PostActionsWithReactionUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 542858
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::PlainLikeCounts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 734658
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::PublicCategories",
+      "source": "qsql",
+      "count": 2,
+      "total_ns": 293651
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::SecureCategories",
+      "source": "qsql",
+      "count": 2,
+      "total_ns": 313999
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::TopTagsRestricted",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 1010406
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::CategoryAssignmentGroups",
+      "source": "qsql",
+      "count": 7,
+      "total_ns": 462258
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::VisibleTags",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 478518
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::AuthData::Token",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 207940
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::AuthData::ActingUser",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 88396
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::AuthData::UserOptions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 108494
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::LatestTopics",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 2346222
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::Groups",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 97353
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::SpamStats",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 278993
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::StoreValue",
+      "source": "qsql",
+      "count": 2,
+      "total_ns": 105077
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::CanPost",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 178264
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::TopicUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 84178
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::CategoryUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 36138
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::DismissedTopics",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 34414
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::TopicTags",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 60113
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::Tags",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 53210
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::Categories",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 119825
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::FirstPosts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 220764
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::Uploads",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 64241
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::Thumbnails",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 41438
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::OptimizedImages",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 41458
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::VoteCounts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 50514
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::GistSummaries",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 63649
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::AnswerAuthors",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 201227
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::TopicData::PosterUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 81072
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::SolvedTopics",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 41457
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::SolvedAnswers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 29305
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::SolvedCategoryFields",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 38201
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::TopicFields",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 91392
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ReadableBoardIds",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 163557
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::AssignmentGroupIds",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 91762
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ScopedAssignmentGroups",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 26570
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::Assignments",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 174878
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::AssignedUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 48410
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::AssignedGroups",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 31088
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ReactionPostActions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 125465
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::Reactions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 42410
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ReactionUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 40476
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::UsersForReactions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 50024
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::IgnoredUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 75752
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::ReactionUserCounts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 362930
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::PostActionsWithReactionUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 285656
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::PlainLikeCounts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 387066
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::PublicCategories",
+      "source": "qsql",
+      "count": 2,
+      "total_ns": 199674
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::SecureCategories",
+      "source": "qsql",
+      "count": 2,
+      "total_ns": 170661
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::TopTagsRestricted",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 684023
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::Access::VisibleTags",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 400692
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "unprepared",
+      "kind": "execute",
+      "label": "Phase2::PluginData::CategoryAssignmentGroups",
+      "source": "qsql",
+      "count": 6,
+      "total_ns": 499227
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::AuthData::Token",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 169007
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::AuthData::ActingUser",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 74169
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::AuthData::UserOptions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 86132
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::LatestTopics",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 1192848
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::Groups",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 56245
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::SpamStats",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 250620
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::StoreValue",
+      "source": "qsql",
+      "count": 2,
+      "total_ns": 50454
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::CanPost",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 62367
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::TopicUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 52669
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::CategoryUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 22271
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::DismissedTopics",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 24776
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::TopicTags",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 64221
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::Tags",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 92203
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::Categories",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 151064
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::FirstPosts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 178916
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::Uploads",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 70472
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::Thumbnails",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 60764
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::OptimizedImages",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 54993
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::VoteCounts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 62337
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::GistSummaries",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 52128
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::AnswerAuthors",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 113813
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::TopicData::PosterUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 99386
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::SolvedTopics",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 94307
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::SolvedAnswers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 75031
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::SolvedCategoryFields",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 58771
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::TopicFields",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 66284
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ReadableBoardIds",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 59942
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::AssignmentGroupIds",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 65213
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ScopedAssignmentGroups",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 112190
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::Assignments",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 79379
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::AssignedUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 103164
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::AssignedGroups",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 25057
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ReactionPostActions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 88336
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::Reactions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 43241
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ReactionUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 45134
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::UsersForReactions",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 123281
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::IgnoredUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 53620
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::ReactionUserCounts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 161443
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::PostActionsWithReactionUsers",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 75041
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::PlainLikeCounts",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 149821
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::PublicCategories",
+      "source": "qsql",
+      "count": 2,
+      "total_ns": 103855
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::SecureCategories",
+      "source": "qsql",
+      "count": 2,
+      "total_ns": 102272
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::TopTagsRestricted",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 198262
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::Access::VisibleTags",
+      "source": "qsql",
+      "count": 1,
+      "total_ns": 681870
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "prepared",
+      "kind": "execute_prepared",
+      "label": "Phase2::PluginData::CategoryAssignmentGroups",
+      "source": "qsql",
+      "count": 6,
+      "total_ns": 219821
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "ar",
+      "kind": "execute",
+      "label": null,
+      "source": "ar",
+      "count": 62,
+      "total_ns": 8764477
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "variant": "ar",
+      "kind": "execute",
+      "label": null,
+      "source": "mini_sql",
+      "count": 4,
+      "total_ns": 1789386
+    }
+  ]
+}

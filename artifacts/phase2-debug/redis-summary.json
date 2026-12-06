@@ -1,0 +1,3667 @@
+{
+  "passed": false,
+  "accounting": "Request-fiber command multisets keyed by command and the first application call site above DiscourseRedis/Cache. Entire application caller prefix and pipeline grouping are preserved in raw events, but ordering/pipeline grouping are not part of equality. No Redis keys/values recorded. An empty or unclassified baseline fails comparison.",
+  "by_user": {
+    "qsql_viewer": {
+      "P1": {
+        "ar": {
+          "requests": 20,
+          "redis_ns": {
+            "min": 1199752,
+            "max": 2405844,
+            "median": 1589976.0,
+            "p90": 1955180
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "count": 20
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "app/models/emoji.rb",
+                "line": 47,
+                "method": "Emoji.denied"
+              },
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/post_action_type_view.rb",
+                "line": 22,
+                "method": "PostActionTypeView#all_flags"
+              },
+              "count": 1520
+            }
+          ]
+        },
+        "prepared": {
+          "requests": 20,
+          "redis_ns": {
+            "min": 987722,
+            "max": 2526693,
+            "median": 1329674.5,
+            "p90": 1833391
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "count": 20
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "app/models/emoji.rb",
+                "line": 47,
+                "method": "Emoji.denied"
+              },
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+                "line": 230,
+                "method": "Phase2::PluginData::FlagCache#all_flags"
+              },
+              "count": 1520
+            }
+          ]
+        },
+        "unprepared": {
+          "requests": 20,
+          "redis_ns": {
+            "min": 1013513,
+            "max": 2535157,
+            "median": 1326712.0,
+            "p90": 2040531
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "count": 20
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "app/models/emoji.rb",
+                "line": 47,
+                "method": "Emoji.denied"
+              },
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+                "line": 230,
+                "method": "Phase2::PluginData::FlagCache#all_flags"
+              },
+              "count": 1520
+            }
+          ]
+        }
+      },
+      "P2": {
+        "unprepared": {
+          "requests": 20,
+          "redis_ns": {
+            "min": 1066377,
+            "max": 3124133,
+            "median": 1524604.5,
+            "p90": 2362440
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "count": 20
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+                "line": 230,
+                "method": "Phase2::PluginData::FlagCache#all_flags"
+              },
+              "count": 1600
+            }
+          ]
+        },
+        "prepared": {
+          "requests": 20,
+          "redis_ns": {
+            "min": 1007057,
+            "max": 2618641,
+            "median": 1321406.5,
+            "p90": 1938818
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "count": 20
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+                "line": 230,
+                "method": "Phase2::PluginData::FlagCache#all_flags"
+              },
+              "count": 1600
+            }
+          ]
+        },
+        "ar": {
+          "requests": 20,
+          "redis_ns": {
+            "min": 1143400,
+            "max": 2347785,
+            "median": 1526744.5,
+            "p90": 2071809
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "count": 20
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "count": 20
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/post_action_type_view.rb",
+                "line": 22,
+                "method": "PostActionTypeView#all_flags"
+              },
+              "count": 1600
+            }
+          ]
+        }
+      }
+    },
+    "qsql_steward": {
+      "P1": {
+        "ar": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 2327446,
+            "max": 2327446,
+            "median": 2327446.0,
+            "p90": 2327446
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "app/models/emoji.rb",
+                "line": 47,
+                "method": "Emoji.denied"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/post_action_type_view.rb",
+                "line": 22,
+                "method": "PostActionTypeView#all_flags"
+              },
+              "count": 64
+            }
+          ]
+        },
+        "prepared": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1101958,
+            "max": 1101958,
+            "median": 1101958.0,
+            "p90": 1101958
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "app/models/emoji.rb",
+                "line": 47,
+                "method": "Emoji.denied"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+                "line": 230,
+                "method": "Phase2::PluginData::FlagCache#all_flags"
+              },
+              "count": 64
+            }
+          ]
+        },
+        "unprepared": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1743779,
+            "max": 1743779,
+            "median": 1743779.0,
+            "p90": 1743779
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "app/models/emoji.rb",
+                "line": 47,
+                "method": "Emoji.denied"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+                "line": 230,
+                "method": "Phase2::PluginData::FlagCache#all_flags"
+              },
+              "count": 64
+            }
+          ]
+        }
+      },
+      "P2": {
+        "unprepared": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1570837,
+            "max": 1570837,
+            "median": 1570837.0,
+            "p90": 1570837
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+                "line": 230,
+                "method": "Phase2::PluginData::FlagCache#all_flags"
+              },
+              "count": 68
+            }
+          ]
+        },
+        "prepared": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1299940,
+            "max": 1299940,
+            "median": 1299940.0,
+            "p90": 1299940
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+                "line": 230,
+                "method": "Phase2::PluginData::FlagCache#all_flags"
+              },
+              "count": 68
+            }
+          ]
+        },
+        "ar": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1573420,
+            "max": 1573420,
+            "median": 1573420.0,
+            "p90": 1573420
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/post_action_type_view.rb",
+                "line": 22,
+                "method": "PostActionTypeView#all_flags"
+              },
+              "count": 68
+            }
+          ]
+        }
+      }
+    },
+    "qsql_newcomer": {
+      "P1": {
+        "ar": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 2002020,
+            "max": 2002020,
+            "median": 2002020.0,
+            "p90": 2002020
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/post_action_type_view.rb",
+                "line": 22,
+                "method": "PostActionTypeView#all_flags"
+              },
+              "count": 69
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "app/models/emoji.rb",
+                "line": 47,
+                "method": "Emoji.denied"
+              },
+              "count": 1
+            }
+          ]
+        },
+        "prepared": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1541834,
+            "max": 1541834,
+            "median": 1541834.0,
+            "p90": 1541834
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+                "line": 230,
+                "method": "Phase2::PluginData::FlagCache#all_flags"
+              },
+              "count": 69
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "app/models/emoji.rb",
+                "line": 47,
+                "method": "Emoji.denied"
+              },
+              "count": 1
+            }
+          ]
+        },
+        "unprepared": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1911297,
+            "max": 1911297,
+            "median": 1911297.0,
+            "p90": 1911297
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+                "line": 230,
+                "method": "Phase2::PluginData::FlagCache#all_flags"
+              },
+              "count": 69
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "app/models/emoji.rb",
+                "line": 47,
+                "method": "Emoji.denied"
+              },
+              "count": 1
+            }
+          ]
+        }
+      },
+      "P2": {
+        "unprepared": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1577011,
+            "max": 1577011,
+            "median": 1577011.0,
+            "p90": 1577011
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+                "line": 230,
+                "method": "Phase2::PluginData::FlagCache#all_flags"
+              },
+              "count": 71
+            }
+          ]
+        },
+        "prepared": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1726388,
+            "max": 1726388,
+            "median": 1726388.0,
+            "p90": 1726388
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+                "line": 230,
+                "method": "Phase2::PluginData::FlagCache#all_flags"
+              },
+              "count": 71
+            }
+          ]
+        },
+        "ar": {
+          "requests": 1,
+          "redis_ns": {
+            "min": 1487792,
+            "max": 1487792,
+            "median": 1487792.0,
+            "p90": 1487792
+          },
+          "commands": [
+            {
+              "command": "EXISTS",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 907,
+                "method": "Discourse.readonly_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 911,
+                "method": "Discourse.staff_writes_only_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "LLEN",
+              "source": {
+                "file": "lib/rate_limiter.rb",
+                "line": 183,
+                "method": "RateLimiter#is_under_limit?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/discourse.rb",
+                "line": 915,
+                "method": "Discourse.pg_readonly_mode?"
+              },
+              "count": 1
+            },
+            {
+              "command": "GET",
+              "source": {
+                "file": "lib/post_action_type_view.rb",
+                "line": 22,
+                "method": "PostActionTypeView#all_flags"
+              },
+              "count": 71
+            }
+          ]
+        }
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 1,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 1,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 1,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 1,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 2,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 2,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 2,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 2,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 3,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 3,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 3,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 3,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 4,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 4,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 4,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 4,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 5,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 5,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 5,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 5,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 6,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 6,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 6,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 6,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 7,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 7,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 7,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 7,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 8,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 8,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 8,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 8,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 9,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 9,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 9,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 9,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 10,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 10,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 10,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 10,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 11,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 11,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 11,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 11,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 12,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 12,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 12,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 12,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 13,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 13,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 13,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 13,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 14,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 14,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 14,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 14,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 15,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 15,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 15,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 15,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 16,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 16,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 16,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 16,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 17,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 17,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 17,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 17,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 18,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 18,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 18,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 18,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 19,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 19,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 19,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 19,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 20,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P2",
+      "repeat": 20,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 80,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 80
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 20,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_viewer",
+      "page": "P1",
+      "repeat": 20,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 76,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 76
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "repeat": 1,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 64,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 64
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P1",
+      "repeat": 1,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 64,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 64
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "repeat": 1,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 68,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 68
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_steward",
+      "page": "P2",
+      "repeat": 1,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 68,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 68
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "repeat": 1,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 69,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 69
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P1",
+      "repeat": 1,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 69,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 69
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "repeat": 1,
+      "variant": "prepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 71,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 71
+        }
+      ],
+      "equal": false
+    },
+    {
+      "username": "qsql_newcomer",
+      "page": "P2",
+      "repeat": 1,
+      "variant": "unprepared",
+      "differences": [
+        {
+          "command": "GET",
+          "source": {
+            "file": "lib/post_action_type_view.rb",
+            "line": 22,
+            "method": "PostActionTypeView#all_flags"
+          },
+          "ar_count": 71,
+          "qsql_count": 0
+        },
+        {
+          "command": "GET",
+          "source": {
+            "file": "plugins/discourse-qsql-bench/phase2/plugin_data.rb",
+            "line": 230,
+            "method": "Phase2::PluginData::FlagCache#all_flags"
+          },
+          "ar_count": 0,
+          "qsql_count": 71
+        }
+      ],
+      "equal": false
+    }
+  ]
+}

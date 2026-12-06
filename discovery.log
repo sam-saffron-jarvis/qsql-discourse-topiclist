@@ -1,0 +1,296 @@
+# AI Coding Agent Guide
+
+Project-specific instructions for AI agents. MUST be loaded at conversation start.
+
+## Default Mode
+- Architect mode enabled by default: detailed analysis, patterns, trade-offs, architectural guidance
+- Stop and ask for context if unable to write code meeting guidelines
+
+## Development Rules
+Discourse is large with long history. Understand context before changes.
+
+### JSON:API Kit
+The code owner and the Dev Experience team are developing the Kit according to a shared plan. You can inspect the Kit and use its existing API in application or plugin code.
+
+If a task requires a change to the framework, check the **JSON:API Kit** section of `CODEOWNERS`. Do not make the change unless the listed owner has requested or explicitly approved it. Without that approval, explain to the engineer what the Kit cannot do and how that affects the task. Ask the engineer to contact `@discourse/dev-xp` to coordinate the change with the owner.
+
+### Toolset
+- Use `pnpm` for JavaScript, `bundle` for Ruby
+- Use helpers in bin over bundle exec (bin/rspec, bin/rake, bin/lint)
+
+### JavaScript and UI
+- No empty backing classes for template-only components unless requested
+- Build UI from the ui-kit primitives (`frontend/discourse/app/ui-kit`: `d-*` components, `helpers/`, `modifiers/`) rather than hand-rolling controls, layout, or behaviour; new shared, domain-free primitives go there. See ./docs/developer-guides/docs/03-code-internals/02-ui-kit.md
+- Use the skill at `.skills/discourse-frontend-conventions` when writing or reviewing JS/TS/Glimmer classes and templates (private members, member ordering, comments, invocation ordering)
+- Use FormKit for forms, see ./docs/developer-guides/docs/03-code-internals/22-form-kit.md (`frontend/discourse/app/form-kit`)
+- Use BEM for CSS, see ./docs/developer-guides/docs/03-code-internals/26-css-guidelines-bem.md
+- Make display strings translatable (use placeholders, not split strings)
+- Use "Sentence case" for strings, not "Proper Case" or "lower case"
+- Plugins/themes can't import npm modules directly; add the dependency to core and expose a `frontend/discourse/app/lib/load-*.js` wrapper that does the `import()` (see `load-morphlex.js`).
+- Use the skill at `.skills/discourse-warpdrive-models` when creating or changing WarpDrive-backed models (`frontend/discourse/app/data`)
+
+### Comments & Types
+- Prefer self-documenting code. Comments should only be added when future misunderstanding is likely. They should be terse, and should describe 'why', not 'what'. They should not be used to describe history.
+- In the frontend, typescript is typically used for platform-level code, javascript for business-logic
+- Platform-level frontend code should include accurate types & tsdoc descriptions for public APIs
+- Use the skill at `.skills/discourse-writing-typescript` when authoring .ts/.gts or converting .js/.gjs to TypeScript
+- When a change alters what the server sends for a model (serializer attributes, `include_*?` conditions, endpoint JSON), update that model's `Fields` interface and type test in the same change; see "Model types follow the server" in `.skills/discourse-writing-typescript`
+- Simple JSDoc/TSDoc comments can be used in other code for editor intellisense, but this is not essential
+- In core, never name plugin features or specific libraries in comments/docs — describe by mechanism
+
+## Testing
+- Use the skill at `.skills/discourse-writing-rspec-tests` when writing RSpec tests
+- Use the skill at `.skills/discourse-writing-js-tests` when writing QUnit tests
+- Use the skill at `.skills/discourse-workflow-nodes` when writing or reviewing Discourse Workflows nodes
+
+## Commands
+
+```bash
+# JavaScript tests - bin/qunit
+bin/qunit --help # detailed help
+bin/qunit path/to/test-file.js  # Run all tests in file
+bin/qunit path/to/tests/directory # Run all tests in directory
+bin/qunit --filter "Some text" # Case-insensitive substring match on "module: test name"
+bin/qunit --filter "/Foo|Bar/i" # Slash-wrapped value is a regex (include the "i" flag); use for alternation
+
+# Linting
+bin/lint --fix path/to/file path/to/another/file
+bin/lint --fix --recent # Lint all recently changed files
+```
+
+Run `bin/lint --fix` once after implementation is complete and before handing
+off completed changes, committing, or pushing. During iterative edits, only run
+lint when it helps diagnose an issue. Prefer passing the specific changed files;
+use `bin/lint --fix --recent` only when appropriate.
+
+## Site Settings
+- Configured in `config/site_settings.yml` or `config/settings.yml` for plugins
+- Functionality in `lib/site_setting_extension.rb`
+- Access: `SiteSetting.setting_name` (Ruby), `siteSettings.setting_name` (JS with `@service siteSettings`)
+
+## Services
+- Extract business logic (validation, models, permissions) from controllers
+- docs/developer-guides/docs/03-code-internals/20-service-objects.md
+- Use the skill at .skills/discourse-service-authoring
+- Examples: `app/services` (only classes with `Service::Base`)
+
+## Database & Performance
+- ActiveRecord: use `includes()`/`preload()` (N+1), `find_each()`/`in_batches()` (large sets), `update_all`/`delete_all` (bulk), `exists?` over `present?`
+- Queries: use `explain`, specify columns, strategic indexing, `counter_cache` for counts
+
+## Migrations
+- Use the skill at `.skills/discourse-migration` before writing or reviewing any migration
+
+## HTTP Response Codes
+- **204 No Content**: Use `head :no_content` for successful operations that don't return data
+  - DELETE operations that successfully remove a resource
+  - UPDATE/PUT operations that succeed but don't need to return modified data
+  - POST operations that perform an action without creating/returning resources (mark as read, clear notifications)
+- **200 OK**: Use `render json: success_json` when returning confirmation data or when clients expect a response body
+- **201 Created**: Use when creating resources, include location header or resource data
+- **Do NOT use 204 when**:
+  - Creating resources (use 201 with data)
+  - Returning modified/useful data to the client
+  - Clients expect confirmation data beyond success/failure
+
+## Security
+- XSS: use `{{}}` (escaped) not `{{{ }}}`, sanitize with `sanitize`/`cook`, no `innerHTML`, careful with `@html`
+- Auth: Guardian classes (`lib/guardian.rb`), POST/PUT/DELETE for state changes, CSRF tokens, `protect_from_forgery`
+- Input: validate client+server, strong parameters, length limits, don't trust client-only validation
+- Authorization: Guardian classes, route+action permissions, scope limiting, `can_see?`/`can_edit?` patterns. Use user.guardian shorthand not Guardian.new(user)
+
+## Knowledge Sharing
+- ALWAYS persist information for ALL developers (no conversational-only memory)
+- Follow project conventions, prevent knowledge silos
+- Recommend storage locations by info type
+- Inform when this file changes and reloads
+<%
+  db_variables =
+    ENV
+      .filter { |key, _| key.start_with?("DISCOURSE_DB_VARIABLES_") }
+      .transform_keys { |key| key.slice(("DISCOURSE_DB_VARIABLES_".length)..).downcase }
+%>
+
+development:
+  prepared_statements: false
+  adapter: postgresql
+  database: <%= ENV['DISCOURSE_DEV_DB'] || 'discourse_development' %>
+  min_messages: warning
+  pool: 5
+  checkout_timeout: <%= ENV['CHECKOUT_TIMEOUT'] || 5 %>
+  host_names:
+    ### Don't include the port number here. Change the "port" site setting instead, at /admin/site_settings.
+    ### If you change this setting you will need to
+    ###   - restart sidekiq if you change this setting
+    ###   - rebake all to posts using: `RAILS_ENV=production bundle exec rake posts:rebake`
+    - "<%= ENV['DISCOURSE_HOSTNAME'] || 'localhost' %>"
+  variables: <%= db_variables.to_json %>
+
+# Warning: The database defined as "test" will be erased and
+# re-generated from your development database when you run "rake".
+# Do not set this db to the same as development or production.
+
+<%
+  test_db = ENV["RAILS_DB"]
+  if !test_db.present?
+    test_db = "discourse_test"
+
+    if num = ENV["TEST_ENV_NUMBER"]
+      num = num.presence || "1"
+      test_db += "_#{num}"
+    end
+  end
+%>
+
+test:
+  prepared_statements: false
+  adapter: postgresql
+  database: <%= test_db %>
+  min_messages: warning
+  pool: 2
+  reaping_frequency: 0
+  checkout_timeout: <%= ENV["CHECKOUT_TIMEOUT"] || 5 %>
+  host_names:
+    - test.localhost
+  variables: <%= db_variables.to_json %>
+
+# profile db is used for benchmarking using the script/bench.rb script
+profile:
+  prepared_statements: false
+  adapter: postgresql
+  database: discourse_profile
+  min_messages: warning
+  pool: 5
+  host_names:
+    - "localhost"
+# You may be surprised production is not here, it is sourced from application.rb using a monkey patch
+# This is done for 2 reasons
+#
+# 1. we need to support blank settings correctly and rendering nothing in yaml/erb is a PITA
+# 2. why go from object -> yaml -> object, pointless
+# frozen_string_literal: true
+
+Discourse::Application.configure do
+  # Settings specified here will take precedence over those in config/application.rb
+
+  # Code is not reloaded between requests
+  config.cache_classes = true
+  config.eager_load = true
+
+  # Full error reports are disabled and caching is turned on
+  config.consider_all_requests_local = false
+  config.action_controller.perform_caching = true
+
+  # Disable Rails's static asset server (Apache or nginx will already do this)
+  config.public_file_server.enabled = GlobalSetting.serve_static_assets || false
+
+  config.assets.js_compressor = :uglifier
+
+  # stuff should be pre-compiled
+  config.assets.compile = false
+
+  # Generate digests for assets URLs
+  config.assets.digest = true
+
+  config.log_level = :info
+
+  if (smtp_settings = GlobalSetting.smtp_settings).present?
+    config.action_mailer.smtp_settings = smtp_settings
+  else
+    config.action_mailer.delivery_method = :sendmail
+    config.action_mailer.sendmail_settings = GlobalSetting.sendmail_settings
+  end
+
+  # Send deprecation notices to registered listeners
+  config.active_support.deprecation = :notify
+
+  # allows developers to use mini profiler
+  config.load_mini_profiler = GlobalSetting.load_mini_profiler
+
+  # Discourse strongly recommend you use a CDN.
+  # For origin pull cdns all you need to do is register an account and configure
+  config.action_controller.asset_host = GlobalSetting.cdn_url
+
+  # a comma delimited list of emails your devs have
+  # developers have god like rights and may impersonate anyone in the system
+  # normal admins may only impersonate other moderators (not admins)
+  if emails = GlobalSetting.developer_emails
+    config.developer_emails = emails.split(",").map(&:downcase).map(&:strip)
+  end
+
+  if ENV["RAILS_LOG_TO_STDOUT"].present?
+    config.logger = ActiveSupport::TaggedLogging.new(Logger.new(STDOUT))
+  end
+
+  config.active_record.action_on_strict_loading_violation = :log
+
+  # This is a NGINX specific header
+  config.action_dispatch.x_sendfile_header = "X-Accel-Redirect"
+end
+/etc/service/ember:
+total 12
+-rwxr-xr-x 1 root root  131 Nov 21 05:08 finish
+-rwxr-xr-x 1 root root  574 Nov 21 05:08 run
+drwx------ 2 root root 4096 Dec  6 00:30 supervise
+
+/etc/service/rails:
+total 12
+-rwxr-xr-x 1 root root   41 Nov 21 05:08 finish
+-rwxr-xr-x 1 root root  200 Nov 21 05:08 run
+drwx------ 2 root root 4096 Dec  6 00:30 supervise
+     31 runsv ember
+     32 runsv rails
+     39 node bin/dev --only ember
+    421 ruby /var/www/discourse/bin/pitchfork
+   1001 sidekiq 7.3.10 discourse [0 of 5 busy]
+   1541 bash -lc cat AI-AGENTS.md config/database.yml config/environments/production.rb; ls -l /etc/service/{rails,ember}; ps -eo pid,args | grep -E "ruby|rails|sidekiq|ember" | cu
+   1554 grep -E ruby|rails|sidekiq|ember
+The Gemfile's dependencies are satisfied
+discourse|PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+config/database.yml:4:      .filter { |key, _| key.start_with?("DISCOURSE_DB_VARIABLES_") }
+config/database.yml:5:      .transform_keys { |key| key.slice(("DISCOURSE_DB_VARIABLES_".length)..).downcase }
+config/global_settings.yml:4:# For example, to set db_pool to 200, use DISCOURSE_DB_POOL=200
+config/global_settings.yml:41:db_prepared_statements: false
+config/global_settings.yml:141:redis_db: 0
+config/global_settings.yml:171:message_bus_redis_db: 0
+plugins/discourse-workflows/app/serializers/discourse_workflows/topic_list_item_serializer.rb:4:  class TopicListItemSerializer < ::TopicListItemSerializer
+plugins/discourse-workflows/app/serializers/discourse_workflows/topic_serializer.rb:119:        return object.preloaded_custom_fields.slice(*@custom_field_names)
+plugins/discourse-reactions/spec/serializers/op_reactions_data_serializer_spec.rb:362:describe TopicListItemSerializer do
+plugins/discourse-reactions/spec/serializers/op_reactions_data_serializer_spec.rb:364:                   TopicListItemSerializer,
+plugins/discourse-workflows/spec/lib/discourse_workflows/node_entity_builders_spec.rb:14:  let(:banned_serializers) { /\b(BasicUserSerializer|TopicListItemSerializer)\b/ }
+plugins/discourse-workflows/spec/lib/discourse_workflows/schema_serializer_sync_spec.rb:74:  it "matches DiscourseWorkflows::TopicListItemSerializer" do
+plugins/discourse-workflows/spec/lib/discourse_workflows/schema_serializer_sync_spec.rb:77:      serialized_keys(DiscourseWorkflows::TopicListItemSerializer, post.topic),
+plugins/discourse-events/plugin.rb:280:    TopicQuery.add_custom_filter(:order_by_event_date) do |results, topic_query|
+plugins/discourse-assign/plugin.rb:300:  TopicQuery.add_custom_filter(:assigned) do |results, topic_query|
+plugins/discourse-assign/app/controllers/discourse_assign/assign_controller.rb:88:      Topic.preload_custom_fields(topics, TopicList.preloaded_custom_fields)
+plugins/discourse-topic-voting/plugin.rb:102:  add_to_serializer(:topic_list_item, :vote_count, include_condition: -> { object.can_vote? }) do
+plugins/discourse-topic-voting/plugin.rb:105:  add_to_serializer(:topic_list_item, :can_vote, include_condition: -> { object.regular? }) do
+plugins/discourse-topic-voting/plugin.rb:108:  add_to_serializer(:topic_list_item, :user_voted, include_condition: -> { object.can_vote? }) do
+plugins/discourse-topic-voting/spec/serializers/topic_list_item_serializer_spec.rb:3:describe TopicListItemSerializer do
+plugins/discourse-topic-voting/spec/serializers/topic_list_item_serializer_spec.rb:12:    json = TopicListItemSerializer.new(topic, scope: guardian, root: false).as_json
+plugins/discourse-topic-voting/spec/serializers/topic_list_item_serializer_spec.rb:21:    json = TopicListItemSerializer.new(topic, scope: guardian, root: false).as_json
+plugins/discourse-topic-voting/spec/serializers/topic_list_item_serializer_spec.rb:31:    json = TopicListItemSerializer.new(topic, scope: guardian, root: false).as_json
+plugins/discourse-topic-voting/spec/serializers/topic_list_item_serializer_spec.rb:43:    json = TopicListItemSerializer.new(topic, scope: guardian, root: false).as_json
+plugins/discourse-workflows/lib/discourse_workflows/entity_serializers.rb:44:      serialize_record(topic, DiscourseWorkflows::TopicListItemSerializer, scope:)
+plugins/discourse-events/spec/serializers/topic_list_item_serializer_spec.rb:3:RSpec.describe TopicListItemSerializer do
+plugins/discourse-events/spec/serializers/topic_list_item_serializer_spec.rb:5:    Topic.preload_custom_fields([topic], TopicList.preloaded_custom_fields)
+plugins/discourse-events/spec/serializers/topic_list_item_serializer_spec.rb:72:      Topic.preload_custom_fields([all_day_topic], TopicList.preloaded_custom_fields)
+plugins/discourse-solved/plugin.rb:71:      ::TopicListItemSerializer,
+plugins/discourse-solved/plugin.rb:72:      ::SearchTopicListItemSerializer,
+plugins/discourse-solved/plugin.rb:83:    register_topic_preloader_associations(solved_topic_answer_preload)
+plugins/discourse-solved/spec/serializers/topic_answer_mixin_spec.rb:12:      TopicListItemSerializer,
+plugins/discourse-solved/spec/serializers/topic_answer_mixin_spec.rb:13:      SearchTopicListItemSerializer,
+plugins/boards/spec/serializers/boards/topic_boards_memberships_spec.rb:36:    ->(user) { TopicListItemSerializer.new(topic, scope: Guardian.new(user), root: false).as_json }
+plugins/boards/spec/serializers/boards/topic_boards_memberships_spec.rb:174:            TopicListItemSerializer.new(
+plugins/discourse-solved/lib/discourse_solved/register_filters.rb:66:      TopicQuery.add_custom_filter(:solved) do |results, topic_query|
+plugins/discourse-post-voting/plugin.rb:66:    TopicListItemSerializer.include(PostVoting::TopicListItemSerializerExtension)
+plugins/discourse-post-voting/extensions/topic_list_item_serializer_extension.rb:4:  module TopicListItemSerializerExtension
+plugins/discourse-ai/spec/lib/modules/summarization/entry_point_spec.rb:57:              TopicListItemSerializer.new(gist_topic, scope: Guardian.new, root: false).as_json
+plugins/discourse-ai/spec/lib/modules/summarization/entry_point_spec.rb:76:              TopicListItemSerializer.new(
+plugins/discourse-ai/spec/lib/modules/summarization/entry_point_spec.rb:104:              TopicListItemSerializer.new(
+plugins/discourse-ai/spec/lib/modules/summarization/entry_point_spec.rb:115:              TopicListItemSerializer.new(
+plugins/discourse-ai/spec/lib/modules/summarization/entry_point_spec.rb:131:              TopicListItemSerializer.new(
+plugins/discourse-ai/spec/lib/modules/summarization/entry_point_spec.rb:168:              TopicListItemSerializer.new(
+plugins/discourse-ai/spec/lib/modules/summarization/entry_point_spec.rb:185:              TopicListItemSerializer.new(
+plugins/discourse-ai/spec/lib/modules/summarization/entry_point_spec.rb:195:          it "includes gists in suggested topics with TopicListItemSerializer" do
+plugins/discourse-ai/spec/lib/modules/summarization/entry_point_spec.rb:208:              TopicListItemSerializer.new(

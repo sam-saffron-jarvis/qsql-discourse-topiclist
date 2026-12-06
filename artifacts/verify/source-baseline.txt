@@ -1,0 +1,42 @@
+ba3bd0d0d47622cf8a9d216d1d935cf93aaec41d
+f1175a740c546ea8dd504e84a0c6027bb53a2403
+8f8cf9360e8356502340193cc1a333a514dfdc5b762fdada23f9c8973e6ccebd  plugins/discourse-qsql-bench/phase2/adapter.rb
+53b6915aa6bf6a30ddc9483134c8905f39ec3cbe7398af0c37ee7c2cdd65e51f  plugins/discourse-qsql-bench/phase2/access.rb
+819105c60bda998facc5fe4c3f422667b92f3564bf99a8acd6b1d68ff0ec2ce9  plugins/discourse-qsql-bench/phase2/auth_data.rb
+0463329d7167ea4c8d8032165ef7cded7134a80546c623264d15851c0484b96e  plugins/discourse-qsql-bench/phase2/topic_data.rb
+0bed294fa44d094354099416af65b42a5b79cebc8a7c0f23d42899503df0280e  plugins/discourse-qsql-bench/phase2/plugin_data.rb
+600000 100000
+34:  #   result.affected_rows
+45:      def initialize(column_indexes, row)
+97:    attr_reader :columns, :rows, :affected_rows
+99:    def self.empty(async: false, affected_rows: nil) # :nodoc:
+101:        FutureResult.wrap(new(EMPTY_ARRAY, EMPTY_ARRAY, EMPTY_HASH, affected_rows: affected_rows)).freeze
+103:        new(EMPTY_ARRAY, EMPTY_ARRAY, EMPTY_HASH, affected_rows: affected_rows).freeze
+107:    def initialize(columns, rows, column_types = nil, affected_rows: nil)
+116:      @affected_rows = affected_rows
+190:    def cast_values(type_overrides = nil) # :nodoc:
+216:    def initialize_copy(other)
+36:    # * <tt>:schema_search_path</tt> - An optional schema search path for the connection given
+41:    #   <tt>SET client_min_messages TO <min_messages></tt> call on the connection.
+400:        @schema_search_path = nil if new_connection
+936:          "#{schema_search_path}-#{sql}"
+977:        def configure_connection
+983:          self.client_min_messages = @config[:min_messages] || "warning"
+984:          self.schema_search_path = @config[:schema_search_path] || @config[:schema_order]
+1017:          schema_search_path # populate cache
+1022:        def reconfigure_connection_timezone
+1026:          # need to do anything here; it will be set up by configure_connection
+1033:            raw_execute("SET SESSION timezone TO 'UTC'", "SCHEMA")
+1035:            raw_execute("SET SESSION timezone TO DEFAULT", "SCHEMA")
+1129:            reconfigure_connection_timezone
+108:      def query_value(...) # :nodoc:
+112:      def query_values(...) # :nodoc:
+116:      def query(sql, name = nil, allow_retry: true, materialize_transactions: true) # :nodoc:
+150:      def exec_query(sql, name = "SQL", binds = [], prepare: false)
+554:      def internal_exec_query(...) # :nodoc:
+606:        def preprocess_query(sql)
+30:        def exec_insert(sql, name = nil, binds = [], pk = nil, sequence_name = nil, returning: nil) # :nodoc:
+63:        def exec_rollback_db_transaction # :nodoc:
+68:        def exec_restart_db_transaction # :nodoc:
+127:          def perform_query(raw_connection, sql, binds, type_casted_binds, prepare:, notification_payload:, batch: false)
+154:              raw_connection.exec_params(sql, type_casted_binds)

@@ -1,0 +1,74 @@
+seeded 10 topics
+seeded 20 topics
+seeded 30 topics
+seeded 40 topics
+seeded 50 topics
+seeded 60 topics
+seeded 70 topics
+seeded 80 topics
+seeded 90 topics
+seeded 100 topics
+{
+  "viewer_id": 1,
+  "admin_id": 2,
+  "newcomer_id": 30,
+  "restricted_category_id": 11,
+  "category_ids": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "fixtures": {
+    "topics": 100,
+    "users": 30,
+    "posts": 780,
+    "min_posts": 1,
+    "max_posts": 42,
+    "like_actions": 589,
+    "restricted_topics": 9,
+    "tagged_topics": 100,
+    "tags": 14,
+    "image_topics": 21,
+    "thumbnail_rows": 12,
+    "globally_pinned": 2,
+    "pinned": 3,
+    "viewer_topic_user_rows": 91,
+    "viewer_notification_levels": {
+      "0": 17,
+      "1": 32,
+      "2": 25,
+      "3": 17
+    },
+    "bookmarks": 15,
+    "solved": 25,
+    "assignments": 25,
+    "topic_votes": 176,
+    "post_votes": 8,
+    "reactions": 34,
+    "polls": 7,
+    "poll_votes": 21,
+    "events": 9,
+    "policy_posts": 4,
+    "gists": 20,
+    "board_cards": 12
+  },
+  "theme": {
+    "id": -1,
+    "name": "Foundation",
+    "thumbnail_sizes": [
+      [
+        320,
+        180
+      ],
+      [
+        640,
+        360
+      ]
+    ],
+    "excerpts": true
+  }
+}
