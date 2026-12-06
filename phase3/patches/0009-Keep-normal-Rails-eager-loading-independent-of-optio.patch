@@ -1,7 +1,7 @@
 From 7eac4117acc644e5ab87259c508f6d95eebb65fb Mon Sep 17 00:00:00 2001
 From: Jarvis <sam+jarvis@samsaffron.com>
 Date: Sun, 6 Dec 2026 13:14:36 +1100
-Subject: [PATCH 09/13] Keep normal Rails eager loading independent of optional
+Subject: [PATCH 09/14] Keep normal Rails eager loading independent of optional
  qsql
 
 ---
@@ -20,17 +20,17 @@ Subject: [PATCH 09/13] Keep normal Rails eager loading independent of optional
  12 files changed, 364 insertions(+), 356 deletions(-)
 
 diff --git a/lib/topic_list_data/categories_queries.rb b/lib/topic_list_data/categories_queries.rb
-index a0d0c64e1c..bf0ee2b441 100644
+index a0d0c64e1cd..bf0ee2b4411 100644
 --- a/lib/topic_list_data/categories_queries.rb
 +++ b/lib/topic_list_data/categories_queries.rb
 @@ -2,35 +2,37 @@
-
+ 
  module TopicListData
    module CategoriesQueries
 -    extend Qsql::Queries
 +    if defined?(Qsql)
 +      extend Qsql::Queries
-
+ 
 -    PageCategories = many <<~SQL
 -      SELECT id, name, slug, color, text_color, parent_category_id, read_restricted,
 -             style_type, icon, emoji
@@ -43,7 +43,7 @@ index a0d0c64e1c..bf0ee2b441 100644
 +        FROM categories WHERE id = ANY(:ids)
 +          OR id IN (SELECT parent_category_id FROM categories WHERE id = ANY(:ids))
 +      SQL
-
+ 
 -    CategoryUsers = many <<~SQL
 -      SELECT category_id, notification_level FROM category_users
 -      WHERE user_id = :viewer AND category_id = ANY(:ids)
@@ -52,7 +52,7 @@ index a0d0c64e1c..bf0ee2b441 100644
 +        SELECT category_id, notification_level FROM category_users
 +        WHERE user_id = :viewer AND category_id = ANY(:ids)
 +      SQL
-
+ 
 -    # Explicit settings override parents; absence inherits the nearest setting.
 -    Notifications = many <<~SQL
 -      SELECT c.id AS category_id, cu.notification_level,
@@ -89,12 +89,12 @@ index a0d0c64e1c..bf0ee2b441 100644
    end
  end
 diff --git a/lib/topic_list_data/flags_queries.rb b/lib/topic_list_data/flags_queries.rb
-index 4b62c8b66f..7db4f50bf2 100644
+index 4b62c8b66f7..7db4f50bf20 100644
 --- a/lib/topic_list_data/flags_queries.rb
 +++ b/lib/topic_list_data/flags_queries.rb
 @@ -1,15 +1,15 @@
  # frozen_string_literal: true
-
+ 
 -require "qsql"
 -
  module TopicListData
@@ -102,7 +102,7 @@ index 4b62c8b66f..7db4f50bf2 100644
 -    extend Qsql::Queries
 +    if defined?(Qsql)
 +      extend Qsql::Queries
-
+ 
 -    AllFlags = tuples <<~SQL
 -      SELECT id, name, name_key, description, notify_type, auto_action_type, require_message,
 -             applies_to, position, enabled, score_type
@@ -117,17 +117,17 @@ index 4b62c8b66f..7db4f50bf2 100644
    end
  end
 diff --git a/lib/topic_list_data/media_queries.rb b/lib/topic_list_data/media_queries.rb
-index d6ca565751..2ab80288e7 100644
+index d6ca5657512..2ab80288e71 100644
 --- a/lib/topic_list_data/media_queries.rb
 +++ b/lib/topic_list_data/media_queries.rb
 @@ -2,20 +2,22 @@
-
+ 
  module TopicListData
    module MediaQueries
 -    extend Qsql::Queries
 +    if defined?(Qsql)
 +      extend Qsql::Queries
-
+ 
 -    Uploads = many <<~SQL
 -      SELECT id, url, width, height, filesize, secure
 -      FROM uploads WHERE id = ANY(:ids)
@@ -136,7 +136,7 @@ index d6ca565751..2ab80288e7 100644
 +        SELECT id, url, width, height, filesize, secure
 +        FROM uploads WHERE id = ANY(:ids)
 +      SQL
-
+ 
 -    Thumbnails = many <<~SQL
 -      SELECT id, upload_id, optimized_image_id, max_width, max_height
 -      FROM topic_thumbnails WHERE upload_id = ANY(:ids)
@@ -145,7 +145,7 @@ index d6ca565751..2ab80288e7 100644
 +        SELECT id, upload_id, optimized_image_id, max_width, max_height
 +        FROM topic_thumbnails WHERE upload_id = ANY(:ids)
 +      SQL
-
+ 
 -    OptimizedImages = many <<~SQL
 -      SELECT id, url, width, height, upload_id, extension FROM optimized_images WHERE id = ANY(:ids)
 -    SQL
@@ -156,17 +156,17 @@ index d6ca565751..2ab80288e7 100644
    end
  end
 diff --git a/lib/topic_list_data/topics_queries.rb b/lib/topic_list_data/topics_queries.rb
-index b25b44c104..4384dedd16 100644
+index b25b44c1049..4384dedd16d 100644
 --- a/lib/topic_list_data/topics_queries.rb
 +++ b/lib/topic_list_data/topics_queries.rb
 @@ -2,134 +2,136 @@
-
+ 
  module TopicListData
    module TopicsQueries
 -    extend Qsql::Queries
 +    if defined?(Qsql)
 +      extend Qsql::Queries
-
+ 
 -    fragment :pinned, <<~SQL
 -      t.pinned_globally AND t.pinned_at IS NOT NULL
 -        AND (t.pinned_at > tu.cleared_pinned_at OR tu.cleared_pinned_at IS NULL)
@@ -175,14 +175,14 @@ index b25b44c104..4384dedd16 100644
 +        t.pinned_globally AND t.pinned_at IS NOT NULL
 +          AND (t.pinned_at > tu.cleared_pinned_at OR tu.cleared_pinned_at IS NULL)
 +      SQL
-
+ 
 -    fragment :viewers_watch_category, <<~SQL
 -      OR t.category_id = ANY(:watched_categories)
 -    SQL
 +      fragment :viewers_watch_category, <<~SQL
 +        OR t.category_id = ANY(:watched_categories)
 +      SQL
-
+ 
 -    # The eligible relation contains only IDs and sort keys. A page hydrates its
 -    # projection after the two bounded sorts. Later pages still discount pins.
 -    Latest = many <<~SQL
@@ -251,14 +251,14 @@ index b25b44c104..4384dedd16 100644
 +        FROM page_ids p JOIN topics t ON t.id = p.id
 +        ORDER BY p.pinned DESC, CASE WHEN p.pinned THEN p.pinned_at ELSE p.bumped_at END DESC
 +      SQL
-
+ 
 -    Latest.row do
 -      def private_message? = false # Latest never selects private messages.
 -    end
 +      Latest.row do
 +        def private_message? = false # Latest never selects private messages.
 +      end
-
+ 
 -    Latest.optional :restricted_categories, <<~SQL
 -      AND (t.category_id = ANY(:allowed_categories) OR NOT EXISTS (
 -        SELECT 1 FROM categories c WHERE c.id = t.category_id
@@ -301,7 +301,7 @@ index b25b44c104..4384dedd16 100644
 +                            WHERE tt.topic_id = t.id AND tt.tag_id = ANY(:watched_tags)
 +                          ))
 +                      SQL
-
+ 
 -    Latest.optional :any_muted_tag,
 -                    tag_mutes: <<~SQL
 -                      AND (NOT EXISTS (
@@ -332,7 +332,7 @@ index b25b44c104..4384dedd16 100644
 +      Latest.optional :first_page,
 +                      first_page_limit: "- (SELECT count(*) FROM pins)",
 +                      first_page_pins: "UNION ALL SELECT id, pinned_at, bumped_at, pinned FROM pins"
-
+ 
 -    # Optional states on one axis are mutually exclusive. Declare the product
 -    # here so both qsql boot and the standalone schema checker see every plan.
 -    VARIANTS =
@@ -355,7 +355,7 @@ index b25b44c104..4384dedd16 100644
 +          [nil, :category_mutes, :category_mutes_with_watched_tags],
 +          [nil, :any_muted_tag, :all_muted_tags],
 +        ).to_h { |parts| [parts.compact.freeze, Latest.variant(*parts.compact)] }.freeze
-
+ 
 -    TopicUsers = many <<~SQL
 -      SELECT topic_id, last_read_post_number, last_visited_at, notification_level,
 -             cleared_pinned_at, bookmarked, liked
@@ -366,14 +366,14 @@ index b25b44c104..4384dedd16 100644
 +               cleared_pinned_at, bookmarked, liked
 +        FROM topic_users WHERE user_id = :viewer AND topic_id = ANY(:ids)
 +      SQL
-
+ 
 -    Dismissed = column <<~SQL
 -      SELECT topic_id FROM dismissed_topic_users WHERE user_id = :viewer AND topic_id = ANY(:ids)
 -    SQL
 +      Dismissed = column <<~SQL
 +        SELECT topic_id FROM dismissed_topic_users WHERE user_id = :viewer AND topic_id = ANY(:ids)
 +      SQL
-
+ 
 -    FirstPosts = many <<~SQL
 -      SELECT id, topic_id, user_id, post_number, post_type, hidden, deleted_at, created_at, like_count
 -      FROM posts WHERE topic_id = ANY(:ids) AND post_number = 1 AND deleted_at IS NULL
@@ -382,14 +382,14 @@ index b25b44c104..4384dedd16 100644
 +        SELECT id, topic_id, user_id, post_number, post_type, hidden, deleted_at, created_at, like_count
 +        FROM posts WHERE topic_id = ANY(:ids) AND post_number = 1 AND deleted_at IS NULL
 +      SQL
-
+ 
 -    NestedTopicIds = column <<~SQL
 -      SELECT topic_id FROM nested_topics WHERE topic_id = ANY(:ids)
 -    SQL
 +      NestedTopicIds = column <<~SQL
 +        SELECT topic_id FROM nested_topics WHERE topic_id = ANY(:ids)
 +      SQL
-
+ 
 -    TagNotifications = many <<~SQL
 -      SELECT tag_id, notification_level FROM tag_users
 -      WHERE user_id = :viewer AND (notification_level = 0 OR notification_level >= 3)
@@ -398,7 +398,7 @@ index b25b44c104..4384dedd16 100644
 +        SELECT tag_id, notification_level FROM tag_users
 +        WHERE user_id = :viewer AND (notification_level = 0 OR notification_level >= 3)
 +      SQL
-
+ 
 -    TopicTags = many <<~SQL
 -      SELECT tt.topic_id, t.id, t.name, t.slug, t.description, t.staff_topic_count, t.public_topic_count
 -      FROM topic_tags tt JOIN tags t ON t.id = tt.tag_id
@@ -413,17 +413,17 @@ index b25b44c104..4384dedd16 100644
    end
  end
 diff --git a/lib/topic_list_data/users_queries.rb b/lib/topic_list_data/users_queries.rb
-index 6236f11828..c05b978d8d 100644
+index 6236f118285..c05b978d8d8 100644
 --- a/lib/topic_list_data/users_queries.rb
 +++ b/lib/topic_list_data/users_queries.rb
 @@ -2,17 +2,19 @@
-
+ 
  module TopicListData
    module UsersQueries
 -    extend Qsql::Queries
 +    if defined?(Qsql)
 +      extend Qsql::Queries
-
+ 
 -    Posters = many <<~SQL
 -      SELECT id, username, name, uploaded_avatar_id, primary_group_id, flair_group_id,
 -             admin, moderator, trust_level
@@ -434,7 +434,7 @@ index 6236f11828..c05b978d8d 100644
 +               admin, moderator, trust_level
 +        FROM users WHERE id = ANY(:ids)
 +      SQL
-
+ 
 -    PosterGroups = many <<~SQL
 -      SELECT id, name, flair_icon, flair_upload_id, flair_bg_color, flair_color
 -      FROM groups WHERE id = ANY(:ids)
@@ -447,12 +447,12 @@ index 6236f11828..c05b978d8d 100644
    end
  end
 diff --git a/plugins/boards/lib/boards/latest_queries.rb b/plugins/boards/lib/boards/latest_queries.rb
-index da269b4f00..aca1106c3a 100644
+index da269b4f00c..aca1106c3a5 100644
 --- a/plugins/boards/lib/boards/latest_queries.rb
 +++ b/plugins/boards/lib/boards/latest_queries.rb
 @@ -1,34 +1,34 @@
  # frozen_string_literal: true
-
+ 
 -require "qsql"
 -
  module Boards
@@ -460,7 +460,7 @@ index da269b4f00..aca1106c3a 100644
 -    extend Qsql::Queries
 +    if defined?(Qsql)
 +      extend Qsql::Queries
-
+ 
 -    TopicCards = many <<~SQL
 -      SELECT cards.topic_id, cards.id AS card_id, boards.id AS board_id,
 -             boards.name AS board_name, boards.slug AS board_slug,
@@ -513,12 +513,12 @@ index da269b4f00..aca1106c3a 100644
    end
  end
 diff --git a/plugins/discourse-ai/lib/summarization/latest_queries.rb b/plugins/discourse-ai/lib/summarization/latest_queries.rb
-index 480adb053d..913a6edee4 100644
+index 480adb053d7..913a6edee49 100644
 --- a/plugins/discourse-ai/lib/summarization/latest_queries.rb
 +++ b/plugins/discourse-ai/lib/summarization/latest_queries.rb
 @@ -1,20 +1,20 @@
  # frozen_string_literal: true
-
+ 
 -require "qsql"
 -
  module DiscourseAi
@@ -527,7 +527,7 @@ index 480adb053d..913a6edee4 100644
 -      extend Qsql::Queries
 +      if defined?(Qsql)
 +        extend Qsql::Queries
-
+ 
 -      Gists = tuples <<~SQL
 -        SELECT gist.target_id AS topic_id, gist.locale, gist.summarized_text
 -        FROM ai_agents agent
@@ -549,12 +549,12 @@ index 480adb053d..913a6edee4 100644
    end
  end
 diff --git a/plugins/discourse-assign/lib/discourse_assign/topic_list_queries.rb b/plugins/discourse-assign/lib/discourse_assign/topic_list_queries.rb
-index 01e25b382c..9fe36348f2 100644
+index 01e25b382c5..9fe36348f27 100644
 --- a/plugins/discourse-assign/lib/discourse_assign/topic_list_queries.rb
 +++ b/plugins/discourse-assign/lib/discourse_assign/topic_list_queries.rb
 @@ -1,29 +1,29 @@
  # frozen_string_literal: true
-
+ 
 -require "qsql"
 -
  module DiscourseAssign
@@ -562,7 +562,7 @@ index 01e25b382c..9fe36348f2 100644
 -    extend Qsql::Queries
 +    if defined?(Qsql)
 +      extend Qsql::Queries
-
+ 
 -    CategoryAssignGroups = tuples <<~SQL
 -      SELECT DISTINCT ON (category_id) category_id, value
 -      FROM category_custom_fields
@@ -575,7 +575,7 @@ index 01e25b382c..9fe36348f2 100644
 +        WHERE name = :name AND category_id = ANY(:category_ids)
 +        ORDER BY category_id, id
 +      SQL
-
+ 
 -    Assignments = many <<~SQL
 -      SELECT a.topic_id, a.target_id, a.target_type, a.assigned_to_id, a.assigned_to_type,
 -             a.status, p.post_number, (u.id IS NOT NULL OR g.id IS NOT NULL) AS assignee_exists,
@@ -604,12 +604,12 @@ index 01e25b382c..9fe36348f2 100644
    end
  end
 diff --git a/plugins/discourse-events/lib/discourse_events/latest_queries.rb b/plugins/discourse-events/lib/discourse_events/latest_queries.rb
-index 64fb8e1a50..b4b5d388ab 100644
+index 64fb8e1a50c..b4b5d388ab4 100644
 --- a/plugins/discourse-events/lib/discourse_events/latest_queries.rb
 +++ b/plugins/discourse-events/lib/discourse_events/latest_queries.rb
 @@ -1,16 +1,16 @@
  # frozen_string_literal: true
-
+ 
 -require "qsql"
 -
  module DiscourseEvents
@@ -617,7 +617,7 @@ index 64fb8e1a50..b4b5d388ab 100644
 -    extend Qsql::Queries
 +    if defined?(Qsql)
 +      extend Qsql::Queries
-
+ 
 -    TopicFields = tuples <<~SQL
 -      SELECT topic_id, name, value
 -      FROM topic_custom_fields
@@ -634,12 +634,12 @@ index 64fb8e1a50..b4b5d388ab 100644
    end
  end
 diff --git a/plugins/discourse-reactions/lib/discourse_reactions/topic_list_queries.rb b/plugins/discourse-reactions/lib/discourse_reactions/topic_list_queries.rb
-index eaf1804079..54695348b5 100644
+index eaf18040798..54695348b52 100644
 --- a/plugins/discourse-reactions/lib/discourse_reactions/topic_list_queries.rb
 +++ b/plugins/discourse-reactions/lib/discourse_reactions/topic_list_queries.rb
 @@ -1,84 +1,84 @@
  # frozen_string_literal: true
-
+ 
 -require "qsql"
 -
  module DiscourseReactions
@@ -652,7 +652,7 @@ index eaf1804079..54695348b5 100644
 -    SQL
 +    if defined?(Qsql)
 +      extend Qsql::Queries
-
+ 
 -    PostReactions = many <<~SQL
 -      SELECT r.post_id, r.reaction_value, r.reaction_users_count,
 -             viewer_reaction.created_at AS viewer_reacted_at,
@@ -672,7 +672,7 @@ index eaf1804079..54695348b5 100644
 +        SELECT u.id FROM users u JOIN ignored_users iu ON iu.ignored_user_id = u.id
 +        WHERE iu.user_id = :viewer_id
 +      SQL
-
+ 
 -    # An accompanying like counts as a participant but not as a second emoji.
 -    # Include historical reactions even if their emoji is no longer available.
 -    PostReactionSummary = many <<~SQL
@@ -785,7 +785,7 @@ index eaf1804079..54695348b5 100644
 +          AND viewer_toggle.post_action_type_id = :toggle_type
 +        WHERE p.id = ANY(:post_ids)
 +      SQL
-
+ 
 -    CustomEmojiNames = column <<~SQL
 -      SELECT name FROM custom_emojis WHERE name = ANY(:names)
 -    SQL
@@ -796,12 +796,12 @@ index eaf1804079..54695348b5 100644
    end
  end
 diff --git a/plugins/discourse-solved/lib/discourse_solved/latest_queries.rb b/plugins/discourse-solved/lib/discourse_solved/latest_queries.rb
-index dc65e453b5..ae5424ff02 100644
+index dc65e453b5f..ae5424ff027 100644
 --- a/plugins/discourse-solved/lib/discourse_solved/latest_queries.rb
 +++ b/plugins/discourse-solved/lib/discourse_solved/latest_queries.rb
 @@ -1,34 +1,34 @@
  # frozen_string_literal: true
-
+ 
 -require "qsql"
 -
  module DiscourseSolved
@@ -809,7 +809,7 @@ index dc65e453b5..ae5424ff02 100644
 -    extend Qsql::Queries
 +    if defined?(Qsql)
 +      extend Qsql::Queries
-
+ 
 -    AnswerAuthors = tuples <<~SQL
 -      SELECT DISTINCT solved.topic_id, posts.user_id
 -      FROM discourse_solved_solved_topics solved
@@ -824,7 +824,7 @@ index dc65e453b5..ae5424ff02 100644
 +        LEFT JOIN posts ON posts.id = answers.answer_post_id
 +        WHERE solved.topic_id = ANY(:topic_ids)
 +      SQL
-
+ 
 -    CategoryFields = tuples <<~SQL
 -      SELECT category_id,
 -             COUNT(*) FILTER (WHERE name = :empty_box) = 1
@@ -843,7 +843,7 @@ index dc65e453b5..ae5424ff02 100644
 +        WHERE category_id = ANY(:category_ids) AND name IN (:empty_box, :enable_answers)
 +        GROUP BY category_id
 +      SQL
-
+ 
 -    TopicsWithSolvedTags = column <<~SQL
 -      SELECT DISTINCT topic_tags.topic_id
 -      FROM topic_tags
@@ -860,12 +860,12 @@ index dc65e453b5..ae5424ff02 100644
    end
  end
 diff --git a/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest_queries.rb b/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest_queries.rb
-index 9d8d3e0b07..336c853ddf 100644
+index 9d8d3e0b07b..336c853ddf3 100644
 --- a/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest_queries.rb
 +++ b/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest_queries.rb
 @@ -1,24 +1,24 @@
  # frozen_string_literal: true
-
+ 
 -require "qsql"
 -
  module DiscourseTopicVoting
@@ -873,7 +873,7 @@ index 9d8d3e0b07..336c853ddf 100644
 -    extend Qsql::Queries
 +    if defined?(Qsql)
 +      extend Qsql::Queries
-
+ 
 -    VotableTopics = many <<~SQL
 -      SELECT topics.id AS topic_id, COALESCE(counts.votes_count, 0) AS vote_count,
 -             EXISTS (
@@ -905,3 +905,6 @@ index 9d8d3e0b07..336c853ddf 100644
 +    end
    end
  end
+-- 
+2.56.1
+

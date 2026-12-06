@@ -1,7 +1,7 @@
 From aa3a8220e7abdc0ba46cb9bd42438b416df27a92 Mon Sep 17 00:00:00 2001
 From: Jarvis <sam+jarvis@samsaffron.com>
 Date: Sun, 6 Dec 2026 03:06:41 +0000
-Subject: [PATCH 10/13] Stabilize pinned and unpinned Latest pagination
+Subject: [PATCH 10/14] Stabilize pinned and unpinned Latest pagination
 
 ---
  lib/topic_list_data/topics_queries.rb | 19 +++++++++----------
@@ -10,7 +10,7 @@ Subject: [PATCH 10/13] Stabilize pinned and unpinned Latest pagination
  3 files changed, 39 insertions(+), 12 deletions(-)
 
 diff --git a/lib/topic_list_data/topics_queries.rb b/lib/topic_list_data/topics_queries.rb
-index 4384dedd16..eb5a073cb3 100644
+index 4384dedd16d..eb5a073cb3b 100644
 --- a/lib/topic_list_data/topics_queries.rb
 +++ b/lib/topic_list_data/topics_queries.rb
 @@ -31,10 +31,10 @@ module TopicListData
@@ -33,7 +33,7 @@ index 4384dedd16..eb5a073cb3 100644
 -        ORDER BY p.pinned DESC, CASE WHEN p.pinned THEN p.pinned_at ELSE p.bumped_at END DESC
 +        ORDER BY p.pinned DESC, CASE WHEN p.pinned THEN p.pinned_at ELSE p.bumped_at END DESC, p.id DESC
        SQL
-
+ 
        Latest.row do
 @@ -66,8 +66,7 @@ module TopicListData
        Latest.optional :category_mutes, <<~SQL
@@ -48,7 +48,7 @@ index 4384dedd16..eb5a073cb3 100644
 @@ -75,14 +74,12 @@ module TopicListData
                            ))
                        SQL
-
+ 
 -      Latest.optional :any_muted_tag,
 -                      tag_mutes: <<~SQL
 +      Latest.optional :any_muted_tag, tag_mutes: <<~SQL
@@ -70,24 +70,24 @@ index 4384dedd16..eb5a073cb3 100644
 +        )
 +          .to_h { |parts| [parts.compact.freeze, Latest.variant(*parts.compact)] }
 +          .freeze
-
+ 
        TopicUsers = many <<~SQL
          SELECT topic_id, last_read_post_number, last_visited_at, notification_level,
 diff --git a/lib/topic_query.rb b/lib/topic_query.rb
-index 660b33926b..1f743b8b2b 100644
+index 660b33926b9..1f743b8b2b9 100644
 --- a/lib/topic_query.rb
 +++ b/lib/topic_query.rb
 @@ -543,7 +543,7 @@ class TopicQuery
      category_scope.or(tag_scope)
    end
-
+ 
 -  def prioritize_pinned_topics(topics, options)
 +  def prioritize_pinned_topics(topics, options, stable_order: false)
      pinned_clause =
        if options[:category_id]
          +"topics.category_id = #{options[:category_id].to_i} AND"
 @@ -559,6 +559,11 @@ class TopicQuery
-
+ 
      unpinned_topics = topics.where("NOT ( #{pinned_clause} )")
      pinned_topics = topics.dup.offset(nil).where(pinned_clause).reorder(pinned_at: :desc)
 +    if stable_order
@@ -95,28 +95,28 @@ index 660b33926b..1f743b8b2b 100644
 +      unpinned_topics = unpinned_topics.order(id: :desc)
 +      pinned_topics = pinned_topics.order(id: :desc)
 +    end
-
+ 
      per_page = options[:per_page]&.to_i || per_page_setting
      limit = per_page unless options[:limit] == false
 @@ -586,7 +591,9 @@ class TopicQuery
      apply_pinning &&= %w[activity default].include?(options[:order] || "activity")
      apply_pinning &&= !options[:unordered] || options[:prioritize_pinned]
-
+ 
 -    topics = prioritize_pinned_topics(topics, options) if apply_pinning
 +    if apply_pinning
 +      topics = prioritize_pinned_topics(topics, options, stable_order: filter == :latest)
 +    end
-
+ 
      topics = topics.to_a
-
+ 
 diff --git a/spec/lib/topic_query_spec.rb b/spec/lib/topic_query_spec.rb
-index 7eb14d6ff0..293cdd2db5 100644
+index 7eb14d6ff09..293cdd2db56 100644
 --- a/spec/lib/topic_query_spec.rb
 +++ b/spec/lib/topic_query_spec.rb
 @@ -44,6 +44,27 @@ RSpec.describe TopicQuery do
      )
    end
-
+ 
 +  describe "#list_latest" do
 +    it "paginates tied pins and bump times in descending ID order" do
 +      timestamp = 1.day.ago
@@ -141,3 +141,6 @@ index 7eb14d6ff0..293cdd2db5 100644
    describe "#list_filter" do
      it "exposes the filter fragments it could not parse" do
        topic_query = TopicQuery.new(nil, q: "status:nonsense")
+-- 
+2.56.1
+

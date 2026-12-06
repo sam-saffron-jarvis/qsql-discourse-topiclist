@@ -1,0 +1,35 @@
+From /home/agent/work/qsql-topiclist/phase3/export-worktree.zxQmG5/discourse.bundle
+ * branch                    qsql-topic-list -> FETCH_HEAD
+/home/agent/work/qsql-topiclist/phase3/export-worktree.zxQmG5/patches/0001-Add-native-Latest-page-source-and-compile-optional-t.patch
+/home/agent/work/qsql-topiclist/phase3/export-worktree.zxQmG5/patches/0002-Port-bundled-topic-list-plugin-fields-to-the-native-.patch
+/home/agent/work/qsql-topiclist/phase3/export-worktree.zxQmG5/patches/0003-Use-native-cookie-and-permission-read-sources-for-La.patch
+/home/agent/work/qsql-topiclist/phase3/export-worktree.zxQmG5/patches/0004-Render-Latest-bytes-from-native-page-projections.patch
+/home/agent/work/qsql-topiclist/phase3/export-worktree.zxQmG5/patches/0005-Port-Assign-and-Reactions-to-native-topic-list-rows.patch
+/home/agent/work/qsql-topiclist/phase3/export-worktree.zxQmG5/patches/0006-Preserve-AI-gist-access-and-legacy-plugin-field-orde.patch
+/home/agent/work/qsql-topiclist/phase3/export-worktree.zxQmG5/patches/0007-Load-flag-projections-through-the-topic-list-query-r.patch
+/home/agent/work/qsql-topiclist/phase3/export-worktree.zxQmG5/patches/0008-Honor-Rails-read-only-state-for-native-cookie-mutati.patch
+/home/agent/work/qsql-topiclist/phase3/export-worktree.zxQmG5/patches/0009-Keep-normal-Rails-eager-loading-independent-of-optio.patch
+/home/agent/work/qsql-topiclist/phase3/export-worktree.zxQmG5/patches/0010-Stabilize-pinned-and-unpinned-Latest-pagination.patch
+/home/agent/work/qsql-topiclist/phase3/export-worktree.zxQmG5/patches/0011-Fall-back-before-native-Latest-auth-and-validate-ext.patch
+/home/agent/work/qsql-topiclist/phase3/export-worktree.zxQmG5/patches/0012-Preserve-pinned-helper-calling-conventions.patch
+/home/agent/work/qsql-topiclist/phase3/export-worktree.zxQmG5/patches/0013-Compile-native-Latest-variants-on-first-use.patch
+/home/agent/work/qsql-topiclist/phase3/export-worktree.zxQmG5/patches/0014-Use-the-qsql-Railtie-and-pipeline-native-Latest-page.patch
+Applying: Add native Latest page source and compile optional topic statements
+Applying: Port bundled topic list plugin fields to the native page API
+Applying: Use native cookie and permission read sources for Latest
+Applying: Render Latest bytes from native page projections
+Applying: Port Assign and Reactions to native topic list rows
+Applying: Preserve AI gist access and legacy plugin field ordering
+Applying: Load flag projections through the topic list query registry
+Applying: Honor Rails read-only state for native cookie mutations
+Applying: Keep normal Rails eager loading independent of optional qsql
+Applying: Stabilize pinned and unpinned Latest pagination
+Applying: Fall back before native Latest auth and validate extension fields
+Applying: Preserve pinned helper calling conventions
+Applying: Compile native Latest variants on first use
+Applying: Use the qsql Railtie and pipeline native Latest page reads
+Container head 1a63b6c582cc7defc48aacf85339f816063664cf
+Replayed tree ebf55679cc73dbf031da2c0d04ee857d3fc151e8
+Numbered patches 14
+ 45 files changed, 346 insertions(+), 296 deletions(-)
+ 42 files changed, 259 insertions(+), 267 deletions(-)

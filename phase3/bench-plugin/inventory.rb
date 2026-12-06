@@ -2,138 +2,159 @@
 
 module QsqlTopicListPhase3
   module Inventory
-    EXECUTIONS = QsqlTopicListMeasure::EXECUTION_KINDS
     LABEL = QsqlTopicListMeasure::LABEL
+    TRACE = :phase4_sql_trace
     REPEATS = 3
+    DRIVER_METHODS = QsqlTopicListBench::PhysicalPG::METHODS.except(:result).merge(sync: [:pipeline_sync], wait: %i[get_result get_last_result async_get_last_result sync_get_last_result]).freeze
 
     private
 
-    def zero_sql(users)
-      # Observe the warmup, but don't count it in the gate. This lets the driver
-      # tracer learn the actual prepared SQL on every backend the pool uses.
-      wrapper = @bench::PhysicalPG.install
-      users.each do |username|
-        order(0).each { |_, arm, path| observe_request(username, path, arm) }
-      end
-      refresh_native_statements # Includes the variants compiled by the warmup.
-      write_json("inventory-native-labels.json", @native_statements.map(&:label).sort)
-      subscriptions = []
-      subscriptions << subscribe_sql("sql.active_record", :ar)
-      subscriptions << subscribe_sql("sql.mini_sql", :mini_sql)
-      subscriptions << ActiveSupport::Notifications.subscribe("instantiation.active_record") do |*args|
-        if records = Thread.current[:phase3_instantiations]
-          records << args.last.slice(:class_name, :record_count)
-        end
-      end
-      write_json("pg-hooks.json", methods: wrapper.instance_methods(false).sort)
-      rows = []
-      failures = []
-      artifact("sql-requests.jsonl") do |file|
-        users.each do |username|
-          repeats = @mode == "smoke" ? 1 : REPEATS
-          repeats.times do |index|
-            order(index).each do |page, arm, path|
-              keys = { username: username, page: page, variant: arm, repeat: index + 1 }
-              records = []
-              Thread.current[:phase3_instantiations] = records
-              begin
-                sql, = observe_request(username, path, arm)
-              ensure
-                Thread.current[:phase3_instantiations] = nil
+    # sql.qsql is the native statement inventory. Observe the wire boundary as
+    # an independent completeness check and to count Sync, not one RTT per send.
+    def with_sql_capture
+      bridge = Qsql::Rails.install_notifications unless Rails.application.config.qsql.notifications
+      wrapper = Module.new do
+        DRIVER_METHODS.each do |kind, methods|
+          methods.each do |method|
+            next unless PG::Connection.method_defined?(method)
+
+            define_method(method) do |*args, **kwargs, &block|
+              if (trace = QsqlTopicListBench.sql_trace) && !Thread.current[TRACE]
+                Thread.current[TRACE] = true
+                pipelined = pipeline_status != PG::PQ_PIPELINE_OFF
+                started = QsqlTopicListBench.clock
+                begin
+                  result = super(*args, **kwargs, &block)
+                ensure
+                  elapsed = QsqlTopicListBench.clock - started
+                  sql = if kind == :prepare || kind == :send_prepare
+                    args[1]
+                  elsif kind == :execute || kind == :send_execute
+                    args[0]
+                  end
+                  name = args[0] if %i[prepare send_prepare execute_prepared send_execute_prepared].include?(kind)
+                  prepared = trace.fetch(:prepared)[self]
+                  prepared[name] = sql if name && sql && (result || kind == :send_prepare)
+                  sql ||= prepared[name] if name
+                  background = sql == ";" && Thread.current != trace[:rack_thread] &&
+                    caller_locations(1, 36).any? { |frame| frame.to_s.include?("PostgreSQLAdapter#active?") } &&
+                    caller_locations(1, 36).any? { |frame| frame.to_s.include?("Scheduler::Deferrable#do_work") }
+                  trace[:pg] << { kind:, method:, pipelined:, label: sql&.[](LABEL, 1),
+                    connection: object_id, started:, elapsed:, background: !!background, own: Thread.current == trace[:rack_thread] }
+                  Thread.current[TRACE] = nil
+                end
+                result
+              else
+                super(*args, **kwargs, &block)
               end
-              sql[:ar_instantiations] = records
-              pg, ar, mini = sql.values_at(:pg, :ar, :mini_sql)
-              probes, request_pg = pg.partition { |event| background_probe?(event, sql.fetch(:rack_thread)) }
-              errors = statement_errors(arm, sql)
-              failures.concat(errors.map { |error| "#{username}/#{page}/#{arm} ##{index + 1}: #{error}" })
-              jsonl(file, keys.merge(sql).merge(violations: errors))
-              rows << keys.merge(
-                pg_executions: request_pg.count { |event| EXECUTIONS.include?(event[:kind]) },
-                prepared_executions: request_pg.count { |event| event[:kind] == :execute_prepared },
-                ar_events: ar.size, ar_cached_events: ar.count { |event| event[:cached] }, mini_sql_events: mini.size,
-                off_thread_pg_calls: pg.count { |event| event[:thread] != sql.fetch(:rack_thread) },
-                scheduler_health_probes: probes.size,
-                labels: pg.filter_map { |event| event[:label] }.uniq.sort,
-                native_labels: pg.filter_map { |event| @native_sql[event[:sql]] }.uniq.sort,
-              )
             end
           end
         end
       end
-      write_json(
-        "sql-summary.json",
-        passed: failures.empty?, violations: failures,
-        accounting: "Warm Rack windows; exclude only Scheduler::Deferrable PostgreSQLAdapter#active? off-thread semicolon health probes (retained in raw capture); all other threads checked. Includes cached AR notifications. Prepared SQL is resolved from observed prepares on the same physical connection; captures exclude bind arguments but SQL literals can contain secrets.",
-        by_user: by_user(rows) do |samples|
-          numeric_summary(samples, :repeat).merge(
-            requests: samples.size, labels: samples.flat_map { |row| row[:labels] }.uniq.sort,
-            native_labels: samples.flat_map { |row| row[:native_labels] }.uniq.sort,
-          )
-        end,
-      )
-      fail_gate!("zero-sql", failures)
+      PG::Connection.prepend(wrapper)
+      subscriptions = []
+      subscriptions << ActiveSupport::Notifications.subscribe("sql.qsql") do |event|
+        if trace = QsqlTopicListBench.sql_trace
+          payload = event.payload
+          trace[:qsql] << { label: payload.fetch(:label), prepared: payload.fetch(:prepared),
+            duration_ns: (payload.fetch(:duration) * 1e9).round, rows: payload[:rows],
+            error: payload[:error]&.class&.name, connection: payload.fetch(:connection).object_id }
+        end
+      end
+      %i[ar mini instantiations].zip(%w[sql.active_record sql.mini_sql instantiation.active_record]).each do |key, name|
+        subscriptions << ActiveSupport::Notifications.subscribe(name) do |_event|
+          if trace = QsqlTopicListBench.sql_trace
+            trace[key] += 1
+          end
+        end
+      end
+      yield
     ensure
-      subscriptions&.each { |subscription| ActiveSupport::Notifications.unsubscribe(subscription) }
+      subscriptions&.each { |id| ActiveSupport::Notifications.unsubscribe(id) }
+      Qsql.unsubscribe(bridge) if bridge
       detach(wrapper)
     end
 
-    def annotate_sql(sql)
-      super
-      # A registry guess isn't evidence that a server prepared this SQL.
-      sql.fetch(:pg).each do |event|
-        next unless event[:kind] == :execute_prepared
-        next if event[:sql_source] == "connection prepared map"
-
-        event[:sql] = event[:sql_source] = event[:label] = nil
+    def observe(username, path, arm)
+      prepared = Hash.new { |all, pg| all[pg] = {} }
+      # Hold the chosen Rails lease across the priming query and Rack call.
+      # Snapshot only its live names, before the trace and the measured split.
+      pool = ActiveRecord::Base.connection_pool
+      pg = pool.lease_connection.raw_connection
+      result = pg.exec("SELECT name, statement FROM pg_prepared_statements")
+      prepared[pg] = result.values.to_h
+      result.clear
+      trace = { rack_thread: Thread.current, pg: [], qsql: [], ar: 0, mini: 0, instantiations: 0, prepared: }
+      begin
+        @bench.sql_trace = trace
+        started = @bench.clock
+        response = request(username, path, arm)
+        elapsed = @bench.clock - started
+      ensure
+        @bench.sql_trace = nil
+        pool.release_connection
       end
-    end
-
-    def background_probe?(event, thread)
-      event[:thread] != thread && event[:method] == :query && event[:sql] == ";" &&
-        !event[:error_class] &&
-        event.fetch(:stack).any? { |frame| frame.include?("PostgreSQLAdapter#active?") } &&
-        event.fetch(:stack).any? { |frame| frame.include?("Scheduler::Deferrable#do_work") }
-    end
-
-    def statement_errors(arm, sql)
-      pg, ar, mini = sql.values_at(:pg, :ar, :mini_sql)
-      pg = pg.reject { |event| background_probe?(event, sql.fetch(:rack_thread)) }
-      executions = pg.select { |event| EXECUTIONS.include?(event[:kind]) }
+      assert_page!(username, path, response)
+      probes, pg = trace.fetch(:pg).partition { |event| event[:background] }
+      calls = pg.select { |event| %i[execute execute_prepared send_execute send_execute_prepared].include?(event[:kind]) }
+      trips = pg.count { |event| event[:kind] == :sync || (!event[:pipelined] && event[:kind] != :wait) }
+      pipelined = pg.count { |event| event[:kind] == :sync }
+      qsql = trace.fetch(:qsql)
       errors = []
-      errors << "no physical PG executions" if executions.empty?
+      errors << "No physical statements" if calls.empty?
       if arm == "ar"
-        errors << "no ActiveRecord SQL events on baseline" if ar.empty?
-        errors << "qsql caller on baseline" if pg.any? { |event| event[:source] == "qsql" }
-        return errors
-      end
-
-      if arm.start_with?("native-") && sql.fetch(:ar_instantiations).present?
-        errors << "ActiveRecord models instantiated: #{sql.fetch(:ar_instantiations)}"
-      end
-      errors << "#{ar.size} ActiveRecord SQL events" unless ar.empty?
-      errors << "#{mini.size} MiniSql SQL events" unless mini.empty?
-      pg.each_with_index do |event, index|
-        context = "pg[#{index}] #{event[:kind]} #{event[:thread] == sql[:rack_thread] ? 'Rack thread' : 'off-thread'}"
-        errors << "#{context}: origin #{event[:source]}, expected qsql" unless event[:source] == "qsql"
-        if QsqlTopicListMeasure::SQL_CALLS.include?(event[:kind]) && !event[:label]
-          errors << "#{context}: missing a physical SQL label"
-        end
-        errors << "#{context}: #{event[:error_class]}" if event[:error_class]
-      end
-
-      if arm == "native-unprepared"
-        errors << "prepare/execute_prepared calls on prepare:false path" if pg.any? { |event| %i[prepare execute_prepared].include?(event[:kind]) }
-      elsif executions.none? { |event| event[:kind] == :execute_prepared && !event[:statement_name].to_s.empty? }
-        errors << "no named prepared execution"
-      end
-      if arm == "phase2-prepared"
-        errors << "no Phase 2 executions on frozen arm" unless executions.any? { |event| event[:label]&.start_with?("Phase2::") }
-        errors << "native SQL on frozen arm" if executions.any? { |event| @native_sql.key?(event[:sql]) }
+        errors << "No ActiveRecord events" if trace[:ar].zero?
+        errors << "qsql statements on AR" if qsql.any?
       else
-        errors << "no native executions on Phase 3 arm" unless executions.any? { |event| @native_sql.key?(event[:sql]) }
-        errors << "frozen Phase 2 SQL on native arm" if executions.any? { |event| event[:label]&.start_with?("Phase2::") }
+        errors << "AR/MiniSql SQL or AR instantiations" if trace.values_at(:ar, :mini, :instantiations).any?(&:positive?)
+        errors << "Unlabeled execution or mismatched sql.qsql events" unless
+          calls.map { |event| [event[:label], event[:connection]] }.tally ==
+            qsql.map { |event| [event[:label], event[:connection]] }.tally
+        errors << "Unlabeled PostgreSQL prepare or catalog read" if pg.any? do |event|
+          %i[prepare send_prepare execute send_execute].include?(event[:kind]) && !event[:label]
+        end
+        errors << "qsql notification had an error" if qsql.any? { |event| event[:error] }
+        errors << "Wrong preparation mode" unless qsql.any? { |event| event[:prepared] } == (arm != "native-unprepared")
+        errors << "Wrong paging path" unless qsql.any? { |event| event[:label].start_with?("#{Legacy.name}::") } == (arm == "phase3-native")
+        errors << "Wrong number of pipeline batches" unless arm == "phase3-native" ? pipelined.zero? : pipelined.positive?
       end
-      errors
+      pg_wall = span_ns(merge_spans(pg.select { |event| event[:own] }.map { |event|
+        [event[:started], event[:started] + event[:elapsed]]
+      }))
+      trace.except(:rack_thread, :prepared).merge(statements: calls.size, round_trips: trips, pipeline_syncs: pipelined,
+        background_probes: probes.size, errors:, request_ns: elapsed, pg_wall_ns: pg_wall, outside_pg_ns: elapsed - pg_wall,
+        # qsql pipeline durations overlap; sum would charge the same RTT many times.
+        # Attribute time by consuming the underlying driver waits as well.
+        qsql_statement_duration_sum_ns: qsql.sum { |event| event[:duration_ns] })
+    end
+
+    def sql_samples(users, arms:, label:, repeats: REPEATS)
+      rows = []
+      with_sql_capture do
+        # Capture prepares first; no timing windows include connection setup or JIT Describe.
+        users.each { |user| order(0, arms:).each { |_, arm, path| observe(user, path, arm) } }
+        artifact("#{label}-requests.jsonl") do |out|
+          users.each do |user|
+            repeats.times do |repeat|
+              order(repeat, arms:).each do |page, arm, path|
+                data = observe(user, path, arm).merge(username: user, page:, variant: arm, repeat: repeat + 1)
+                rows << data
+                jsonl(out, data)
+              end
+            end
+          end
+        end
+      end
+      errors = rows.flat_map do |row|
+        row.fetch(:errors).map { |error| "#{row.values_at(:username, :page, :variant, :repeat).join('/')}: #{error}" }
+      end
+      write_json("#{label}-summary.json", passed: errors.empty?, errors:,
+        by_user: by_user(rows) { |samples|
+          numeric_summary(samples.map { |row| row.except(:pg, :qsql, :errors) }, :repeat).merge(
+            requests: samples.size, labels: samples.flat_map { |row| row[:qsql].map { |event| event[:label] } }.uniq.sort,
+          )
+        })
+      fail_gate!(label, errors)
     end
   end
 end

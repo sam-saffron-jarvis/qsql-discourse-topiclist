@@ -1,7 +1,7 @@
 From d176082b9908328157a15f20cd058a6daa53f081 Mon Sep 17 00:00:00 2001
 From: Jarvis <sam+jarvis@samsaffron.com>
 Date: Sun, 6 Dec 2026 04:10:52 +0000
-Subject: [PATCH 13/13] Compile native Latest variants on first use
+Subject: [PATCH 13/14] Compile native Latest variants on first use
 
 ---
  lib/topic_list_data/AGENTS.md         |  3 ++
@@ -10,25 +10,25 @@ Subject: [PATCH 13/13] Compile native Latest variants on first use
  3 files changed, 47 insertions(+), 32 deletions(-)
 
 diff --git a/lib/topic_list_data/AGENTS.md b/lib/topic_list_data/AGENTS.md
-index d9c2d2eca0..6d6a8ce667 100644
+index d9c2d2eca06..6d6a8ce6676 100644
 --- a/lib/topic_list_data/AGENTS.md
 +++ b/lib/topic_list_data/AGENTS.md
 @@ -5,6 +5,9 @@ The benchmark Rack selector checks compatibility **before auth**. `ListControlle
  list/query/preload hooks fall back to AR. Only declare `ported_hooks` for legacy
  hooks the native extension actually replaces; pass the owning plugin instance.
-
+ 
 +`Latest.variant(*parts)` selects the statement on each request. Unseen variants
 +compile on first use; `qsql check` covers every valid combination independently.
 +
  ## Add a field: Post Voting title length
-
+ 
  The example emits `verify3_vote_topic_title_length` **only** on post-voting topics.
 diff --git a/lib/topic_list_data/topics.rb b/lib/topic_list_data/topics.rb
-index 751174d485..d8d7c3f0ee 100644
+index 751174d4851..d8d7c3f0eeb 100644
 --- a/lib/topic_list_data/topics.rb
 +++ b/lib/topic_list_data/topics.rb
 @@ -26,23 +26,38 @@ module TopicListData
-
+ 
        levels = NotificationLevels.all
        default_level = CategoryUser.default_notification_level
 -      query = SiteSetting.max_category_nesting == 3 ? CategoriesQueries::ThreeLevelNotifications : CategoriesQueries::Notifications
@@ -67,7 +67,7 @@ index 751174d485..d8d7c3f0ee 100644
 +        else
 +          []
 +        end
-
+ 
        if muted_categories.present?
          binds[:muted_categories] = muted_categories
 -        watched = tag_levels.filter_map { |row| row.tag_id if row.notification_level >= levels[:watching] } if watch_precedence
@@ -113,13 +113,13 @@ index 751174d485..d8d7c3f0ee 100644
    end
  end
 diff --git a/lib/topic_list_data/topics_queries.rb b/lib/topic_list_data/topics_queries.rb
-index eb5a073cb3..efbc5cfd08 100644
+index eb5a073cb3b..efbc5cfd081 100644
 --- a/lib/topic_list_data/topics_queries.rb
 +++ b/lib/topic_list_data/topics_queries.rb
 @@ -88,20 +88,6 @@ module TopicListData
                        first_page_limit: "- (SELECT count(*) FROM pins)",
                        first_page_pins: "UNION ALL SELECT id, pinned_at, bumped_at, pinned FROM pins"
-
+ 
 -      # Optional states on one axis are mutually exclusive. Declare the product
 -      # here so both qsql boot and the standalone schema checker see every plan.
 -      VARIANTS =
@@ -137,3 +137,6 @@ index eb5a073cb3..efbc5cfd08 100644
        TopicUsers = many <<~SQL
          SELECT topic_id, last_read_post_number, last_visited_at, notification_level,
                 cleared_pinned_at, bookmarked, liked
+-- 
+2.56.1
+

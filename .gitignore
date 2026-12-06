@@ -3,3 +3,7 @@ artifacts/**/sql-requests.jsonl
 artifacts/**/redis-requests.jsonl
 xdg/
 phase3/*-worktree/
+
+# Phase 4 notification and wire detail (no bind values)
+artifacts/phase4/**/zero-sql-requests.jsonl
+artifacts/phase4/**/time-split-requests.jsonl

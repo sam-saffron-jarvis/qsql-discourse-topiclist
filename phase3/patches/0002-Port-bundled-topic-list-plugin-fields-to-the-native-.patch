@@ -1,7 +1,7 @@
 From 51d82e16283c83770d88143c5536e92d5b9d59d9 Mon Sep 17 00:00:00 2001
 From: Jarvis <sam+jarvis@samsaffron.com>
 Date: Sun, 6 Dec 2026 12:57:16 +1100
-Subject: [PATCH 02/13] Port bundled topic list plugin fields to the native
+Subject: [PATCH 02/14] Port bundled topic list plugin fields to the native
  page API
 
 ---
@@ -38,7 +38,7 @@ Subject: [PATCH 02/13] Port bundled topic list plugin fields to the native
 
 diff --git a/plugins/boards/lib/boards/latest.rb b/plugins/boards/lib/boards/latest.rb
 new file mode 100644
-index 0000000000..b533abffde
+index 00000000000..b533abffdeb
 --- /dev/null
 +++ b/plugins/boards/lib/boards/latest.rb
 @@ -0,0 +1,63 @@
@@ -107,7 +107,7 @@ index 0000000000..b533abffde
 +end
 diff --git a/plugins/boards/lib/boards/latest_queries.rb b/plugins/boards/lib/boards/latest_queries.rb
 new file mode 100644
-index 0000000000..da269b4f00
+index 00000000000..da269b4f00c
 --- /dev/null
 +++ b/plugins/boards/lib/boards/latest_queries.rb
 @@ -0,0 +1,34 @@
@@ -146,13 +146,13 @@ index 0000000000..da269b4f00
 +  end
 +end
 diff --git a/plugins/boards/plugin.rb b/plugins/boards/plugin.rb
-index 1dd976d6e1..e5088ba732 100644
+index 1dd976d6e12..e5088ba7323 100644
 --- a/plugins/boards/plugin.rb
 +++ b/plugins/boards/plugin.rb
 @@ -56,6 +56,11 @@ after_initialize do
-
+ 
    reloadable_patch { |plugin| Guardian.prepend Boards::GuardianExtensions }
-
+ 
 +  if defined?(Qsql)
 +    require_relative "lib/boards/latest"
 +    TopicListData.register(:boards, loader: Boards::Latest, fields: %i[board_memberships])
@@ -162,12 +162,12 @@ index 1dd976d6e1..e5088ba732 100644
    # ones are in use.
    register_svg_icon_source { Boards::Column.where.not(icon: [nil, ""]).distinct.pluck(:icon) }
 diff --git a/plugins/discourse-ai/lib/summarization.rb b/plugins/discourse-ai/lib/summarization.rb
-index 88472defa5..6f7f22086f 100644
+index 88472defa57..6f7f22086f8 100644
 --- a/plugins/discourse-ai/lib/summarization.rb
 +++ b/plugins/discourse-ai/lib/summarization.rb
 @@ -74,10 +74,17 @@ module DiscourseAi
        end
-
+ 
        def display_locale(topic, scope:)
 -        source_locale = raw_source_locale(topic)
 +        display_locale_for(
@@ -178,7 +178,7 @@ index 88472defa5..6f7f22086f 100644
 +
 +      def display_locale_for(topic_locale, translated:)
 +        source_locale = topic_locale.presence || SiteSetting.default_locale
-
+ 
          locale =
 -          if ContentLocalization.show_translated_topic?(topic, scope)
 +          if translated
@@ -186,7 +186,7 @@ index 88472defa5..6f7f22086f 100644
                LocaleNormalizer.is_same?(supported_locale, I18n.locale)
              end || source_locale
 diff --git a/plugins/discourse-ai/lib/summarization/entry_point.rb b/plugins/discourse-ai/lib/summarization/entry_point.rb
-index 07f5d20c13..a839cf5193 100644
+index 07f5d20c13c..a839cf5193d 100644
 --- a/plugins/discourse-ai/lib/summarization/entry_point.rb
 +++ b/plugins/discourse-ai/lib/summarization/entry_point.rb
 @@ -4,6 +4,15 @@ module DiscourseAi
@@ -207,7 +207,7 @@ index 07f5d20c13..a839cf5193 100644
              DiscourseAi::Summarization::PublishedSummary.new(
 diff --git a/plugins/discourse-ai/lib/summarization/latest.rb b/plugins/discourse-ai/lib/summarization/latest.rb
 new file mode 100644
-index 0000000000..15bc0f0989
+index 00000000000..15bc0f0989a
 --- /dev/null
 +++ b/plugins/discourse-ai/lib/summarization/latest.rb
 @@ -0,0 +1,63 @@
@@ -276,7 +276,7 @@ index 0000000000..15bc0f0989
 +end
 diff --git a/plugins/discourse-ai/lib/summarization/latest_queries.rb b/plugins/discourse-ai/lib/summarization/latest_queries.rb
 new file mode 100644
-index 0000000000..480adb053d
+index 00000000000..480adb053d7
 --- /dev/null
 +++ b/plugins/discourse-ai/lib/summarization/latest_queries.rb
 @@ -0,0 +1,20 @@
@@ -302,7 +302,7 @@ index 0000000000..480adb053d
 +end
 diff --git a/plugins/discourse-events/lib/discourse_events/latest.rb b/plugins/discourse-events/lib/discourse_events/latest.rb
 new file mode 100644
-index 0000000000..4f14a16210
+index 00000000000..4f14a16210e
 --- /dev/null
 +++ b/plugins/discourse-events/lib/discourse_events/latest.rb
 @@ -0,0 +1,48 @@
@@ -356,7 +356,7 @@ index 0000000000..4f14a16210
 +end
 diff --git a/plugins/discourse-events/lib/discourse_events/latest_queries.rb b/plugins/discourse-events/lib/discourse_events/latest_queries.rb
 new file mode 100644
-index 0000000000..64fb8e1a50
+index 00000000000..64fb8e1a50c
 --- /dev/null
 +++ b/plugins/discourse-events/lib/discourse_events/latest_queries.rb
 @@ -0,0 +1,16 @@
@@ -377,7 +377,7 @@ index 0000000000..64fb8e1a50
 +  end
 +end
 diff --git a/plugins/discourse-events/plugin.rb b/plugins/discourse-events/plugin.rb
-index 69bd558b94..af9f0e1a01 100644
+index 69bd558b940..af9f0e1a015 100644
 --- a/plugins/discourse-events/plugin.rb
 +++ b/plugins/discourse-events/plugin.rb
 @@ -217,6 +217,15 @@ module ::DiscourseEvents
@@ -395,7 +395,7 @@ index 69bd558b94..af9f0e1a01 100644
 +    end
    end
  end
-
+ 
 @@ -249,6 +258,15 @@ register_html_builder("server:before-head-close-crawler", &event_schema_markup)
  after_initialize do
    UserOption.prepend DiscourseEvents::UserOptionExtension
@@ -410,10 +410,10 @@ index 69bd558b94..af9f0e1a01 100644
 +    )
 +  end
    add_to_serializer(:user_option, :event_reminder_preference) { object.event_reminder_preference }
-
+ 
    if respond_to?(:register_discourse_workflows_node)
 @@ -535,10 +553,9 @@ after_initialize do
-
+ 
    add_to_class(:topic, :event_starts_at) do
      @event_starts_at ||=
 -      begin
@@ -424,10 +424,10 @@ index 69bd558b94..af9f0e1a01 100644
 +        custom_fields[DiscourseEvents::Events::TOPIC_POST_EVENT_STARTS_AT],
 +      )
    end
-
+ 
    add_to_serializer(
 @@ -567,10 +584,9 @@ after_initialize do
-
+ 
    add_to_class(:topic, :event_ends_at) do
      @event_ends_at ||=
 -      begin
@@ -438,7 +438,7 @@ index 69bd558b94..af9f0e1a01 100644
 +        custom_fields[DiscourseEvents::Events::TOPIC_POST_EVENT_ENDS_AT],
 +      )
    end
-
+ 
    add_to_serializer(
 @@ -599,10 +615,9 @@ after_initialize do
    add_to_class(:topic, :event_all_day) do
@@ -452,11 +452,11 @@ index 69bd558b94..af9f0e1a01 100644
 +        custom_fields[DiscourseEvents::Events::TOPIC_POST_EVENT_ALL_DAY],
 +      )
    end
-
+ 
    add_to_serializer(
 diff --git a/plugins/discourse-post-voting/lib/post_voting/latest.rb b/plugins/discourse-post-voting/lib/post_voting/latest.rb
 new file mode 100644
-index 0000000000..596c9c6c8e
+index 00000000000..596c9c6c8e9
 --- /dev/null
 +++ b/plugins/discourse-post-voting/lib/post_voting/latest.rb
 @@ -0,0 +1,18 @@
@@ -479,13 +479,13 @@ index 0000000000..596c9c6c8e
 +  end
 +end
 diff --git a/plugins/discourse-post-voting/plugin.rb b/plugins/discourse-post-voting/plugin.rb
-index e663f977f4..b478a268e5 100644
+index e663f977f4b..b478a268e5f 100644
 --- a/plugins/discourse-post-voting/plugin.rb
 +++ b/plugins/discourse-post-voting/plugin.rb
 @@ -21,6 +21,11 @@ require_relative "lib/post_voting/engine"
  after_initialize do
    Discourse::Application.routes.append { mount PostVoting::Engine, at: "post_voting" }
-
+ 
 +  if defined?(Qsql)
 +    require_relative "lib/post_voting/latest"
 +    TopicListData.register(:post_voting, loader: PostVoting::Latest, fields: %i[is_post_voting])
@@ -496,7 +496,7 @@ index e663f977f4..b478a268e5 100644
    require_relative "lib/post_voting/comment_creator"
 diff --git a/plugins/discourse-solved/lib/discourse_solved/latest.rb b/plugins/discourse-solved/lib/discourse_solved/latest.rb
 new file mode 100644
-index 0000000000..8dbdacea5c
+index 00000000000..8dbdacea5c8
 --- /dev/null
 +++ b/plugins/discourse-solved/lib/discourse_solved/latest.rb
 @@ -0,0 +1,74 @@
@@ -576,7 +576,7 @@ index 0000000000..8dbdacea5c
 +end
 diff --git a/plugins/discourse-solved/lib/discourse_solved/latest_queries.rb b/plugins/discourse-solved/lib/discourse_solved/latest_queries.rb
 new file mode 100644
-index 0000000000..dc65e453b5
+index 00000000000..dc65e453b5f
 --- /dev/null
 +++ b/plugins/discourse-solved/lib/discourse_solved/latest_queries.rb
 @@ -0,0 +1,34 @@
@@ -615,13 +615,13 @@ index 0000000000..dc65e453b5
 +  end
 +end
 diff --git a/plugins/discourse-solved/plugin.rb b/plugins/discourse-solved/plugin.rb
-index 30f34c2659..cfb1f18f5c 100644
+index 30f34c26594..cfb1f18f5c6 100644
 --- a/plugins/discourse-solved/plugin.rb
 +++ b/plugins/discourse-solved/plugin.rb
 @@ -49,6 +49,15 @@ after_initialize do
-
+ 
    SeedFu.fixture_paths << Rails.root.join("plugins/discourse-solved/db/fixtures").to_s
-
+ 
 +  if defined?(Qsql)
 +    require_relative "lib/discourse_solved/latest"
 +    TopicListData.register(
@@ -633,10 +633,10 @@ index 30f34c2659..cfb1f18f5c 100644
 +
    UserUpdater::OPTION_ATTR.push(:notify_on_solved)
    add_to_serializer(:user_option, :notify_on_solved) { object.notify_on_solved }
-
+ 
 diff --git a/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest.rb b/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest.rb
 new file mode 100644
-index 0000000000..69a4836455
+index 00000000000..69a48364551
 --- /dev/null
 +++ b/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest.rb
 @@ -0,0 +1,25 @@
@@ -667,7 +667,7 @@ index 0000000000..69a4836455
 +end
 diff --git a/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest_queries.rb b/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest_queries.rb
 new file mode 100644
-index 0000000000..9d8d3e0b07
+index 00000000000..9d8d3e0b07b
 --- /dev/null
 +++ b/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest_queries.rb
 @@ -0,0 +1,24 @@
@@ -696,13 +696,13 @@ index 0000000000..9d8d3e0b07
 +  end
 +end
 diff --git a/plugins/discourse-topic-voting/plugin.rb b/plugins/discourse-topic-voting/plugin.rb
-index d345f600a7..c7ade94fbb 100755
+index d345f600a71..c7ade94fbbc 100755
 --- a/plugins/discourse-topic-voting/plugin.rb
 +++ b/plugins/discourse-topic-voting/plugin.rb
 @@ -35,6 +35,15 @@ require_relative "lib/discourse_topic_voting/topic_votes_filter"
  after_initialize do
    SeedFu.fixture_paths << Rails.root.join("plugins/discourse-topic-voting/db/fixtures").to_s
-
+ 
 +  if defined?(Qsql)
 +    require_relative "lib/discourse_topic_voting/latest"
 +    TopicListData.register(
@@ -715,3 +715,6 @@ index d345f600a7..c7ade94fbb 100755
    if respond_to?(:register_discourse_workflows_node)
      register_discourse_workflows_node do
        [
+-- 
+2.56.1
+

@@ -1,0 +1,52 @@
+ Gemfile                                            |   1 +
+ Gemfile.lock                                       |   8 +
+ app/models/topic_list.rb                           |   6 +-
+ config/application.rb                              |   7 +
+ lib/discourse_plugin_registry.rb                   |  12 +-
+ lib/topic_list_data.rb                             |   4 -
+ lib/topic_list_data/AGENTS.md                      |  52 +++---
+ lib/topic_list_data/access_queries.rb              | 124 ++++++-------
+ lib/topic_list_data/auth.rb                        |  37 ++--
+ lib/topic_list_data/auth_queries.rb                | 124 ++++++-------
+ lib/topic_list_data/auth_theme_queries.rb          |  88 +++++----
+ lib/topic_list_data/categories_queries.rb          |  56 +++---
+ lib/topic_list_data/flags_queries.rb               |  14 +-
+ lib/topic_list_data/media_queries.rb               |  26 ++-
+ lib/topic_list_data/page.rb                        | 117 +++++++-----
+ lib/topic_list_data/tags.rb                        |  28 +--
+ lib/topic_list_data/tags_queries.rb                |  98 +++++-----
+ lib/topic_list_data/topics_queries.rb              | 206 ++++++++++-----------
+ lib/topic_list_data/users_queries.rb               |  22 +--
+ plugins/boards/lib/boards/latest.rb                |  16 +-
+ plugins/boards/lib/boards/latest_queries.rb        |  52 +++---
+ plugins/boards/plugin.rb                           |  18 +-
+ .../discourse-ai/lib/summarization/entry_point.rb  |  18 +-
+ plugins/discourse-ai/lib/summarization/latest.rb   |  29 +--
+ .../lib/summarization/latest_queries.rb            |  20 +-
+ .../lib/discourse_assign/assignment_permissions.rb |  16 +-
+ .../lib/discourse_assign/helpers.rb                |  52 +++---
+ .../lib/discourse_assign/topic_list_queries.rb     |  40 ++--
+ plugins/discourse-assign/plugin.rb                 |  30 ++-
+ .../lib/discourse_events/latest.rb                 |  15 +-
+ .../lib/discourse_events/latest_queries.rb         |  16 +-
+ plugins/discourse-events/plugin.rb                 |  14 +-
+ .../lib/post_voting/latest.rb                      |   4 -
+ plugins/discourse-post-voting/plugin.rb            |   6 +-
+ .../reactions_serializer_helpers.rb                |  72 +++----
+ .../lib/discourse_reactions/topic_list_queries.rb  | 144 +++++++-------
+ plugins/discourse-reactions/plugin.rb              |  18 +-
+ .../lib/discourse_solved/latest.rb                 |  62 ++++---
+ .../lib/discourse_solved/latest_queries.rb         |  48 +++--
+ plugins/discourse-solved/plugin.rb                 |  18 +-
+ .../lib/discourse_topic_voting/latest.rb           |  16 +-
+ .../lib/discourse_topic_voting/latest_queries.rb   |  32 ++--
+ plugins/discourse-topic-voting/plugin.rb           |  16 +-
+ spec/lib/topic_list_data/auth_spec.rb              |  22 +++
+ spec/lib/topic_list_data/page_spec.rb              |  42 +++++
+ 45 files changed, 958 insertions(+), 908 deletions(-)
+[qsql-topic-list 1a63b6c582] Use the qsql Railtie and pipeline native Latest page reads
+ 45 files changed, 958 insertions(+), 908 deletions(-)
+ create mode 100644 spec/lib/topic_list_data/auth_spec.rb
+ create mode 100644 spec/lib/topic_list_data/page_spec.rb
+1a63b6c582cc7defc48aacf85339f816063664cf ebf55679cc73dbf031da2c0d04ee857d3fc151e8 d176082b9908328157a15f20cd058a6daa53f081
+0382310c877af909154d548c945b44b27435d8df

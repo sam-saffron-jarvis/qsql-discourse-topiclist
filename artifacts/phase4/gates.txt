@@ -1,0 +1,11 @@
+qsql check: 355 OK; 288 unique Latest statements
+parity-20261206-47520-7djskr/parity: 18 byte matches
+zero SQL: 36 native of 54 requests, 1176 labeled executions
+regression-ties-20261206-47722-sfk33x: 4 matches
+regression-hook-20261206-47766-706q5p: 4 matches
+regression-shape-20261206-47809-6vstfi: 4 matches
+timed-20261206-47853-5kazpn/parity: 6 byte matches
+timed-20261206-47853-5kazpn/parity-after: 6 byte matches
+timed-20261206-48029-9jkz2p/parity: 6 byte matches
+timed-20261206-48029-9jkz2p/parity-after: 6 byte matches
+All saved gate evidence passed

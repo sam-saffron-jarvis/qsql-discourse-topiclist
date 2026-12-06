@@ -1,7 +1,7 @@
 From ac9cb935b0462e723bebfa3f49194c414a14f796 Mon Sep 17 00:00:00 2001
 From: Jarvis <sam+jarvis@samsaffron.com>
 Date: Sun, 6 Dec 2026 13:00:56 +1100
-Subject: [PATCH 05/13] Port Assign and Reactions to native topic list rows
+Subject: [PATCH 05/14] Port Assign and Reactions to native topic list rows
 
 ---
  lib/post_action_type_view.rb                  |  16 +-
@@ -20,13 +20,13 @@ Subject: [PATCH 05/13] Port Assign and Reactions to native topic list rows
  create mode 100644 plugins/discourse-reactions/lib/discourse_reactions/topic_list_queries.rb
 
 diff --git a/lib/post_action_type_view.rb b/lib/post_action_type_view.rb
-index e7cd0cfd76..b2934ff637 100644
+index e7cd0cfd76d..b2934ff637e 100644
 --- a/lib/post_action_type_view.rb
 +++ b/lib/post_action_type_view.rb
 @@ -15,16 +15,22 @@ class PostActionTypeView
      score_type
    ]
-
+ 
 +  def initialize(db: nil)
 +    @db = db
 +  end
@@ -50,10 +50,10 @@ index e7cd0cfd76..b2934ff637 100644
 +          rows.map { |attributes| ATTRIBUTE_NAMES.zip(attributes).to_h }
          end
    end
-
+ 
 diff --git a/lib/post_action_type_view_queries.rb b/lib/post_action_type_view_queries.rb
 new file mode 100644
-index 0000000000..1dcfec6177
+index 00000000000..1dcfec61778
 --- /dev/null
 +++ b/lib/post_action_type_view_queries.rb
 @@ -0,0 +1,13 @@
@@ -71,13 +71,13 @@ index 0000000000..1dcfec6177
 +  SQL
 +end
 diff --git a/plugins/discourse-assign/lib/discourse_assign/assignment_permissions.rb b/plugins/discourse-assign/lib/discourse_assign/assignment_permissions.rb
-index cc9e0975bb..952d25c3f1 100644
+index cc9e0975bbb..952d25c3f14 100644
 --- a/plugins/discourse-assign/lib/discourse_assign/assignment_permissions.rb
 +++ b/plugins/discourse-assign/lib/discourse_assign/assignment_permissions.rb
 @@ -47,6 +47,28 @@ module DiscourseAssign
          SiteSetting.assign_allowed_on_groups_map
        end
-
+ 
 +      def can_assign_globally?(user)
 +        return false if user.blank?
 +        return true if user.admin?
@@ -104,12 +104,12 @@ index cc9e0975bb..952d25c3f1 100644
          CategoryCustomField
            .where(name: CATEGORY_ADDITIONAL_ASSIGN_ALLOWED_GROUPS)
 diff --git a/plugins/discourse-assign/lib/discourse_assign/guardian_extensions.rb b/plugins/discourse-assign/lib/discourse_assign/guardian_extensions.rb
-index ed6d3ee09a..d3d6cbb788 100644
+index ed6d3ee09af..d3d6cbb7881 100644
 --- a/plugins/discourse-assign/lib/discourse_assign/guardian_extensions.rb
 +++ b/plugins/discourse-assign/lib/discourse_assign/guardian_extensions.rb
 @@ -10,14 +10,8 @@ module DiscourseAssign
      end
-
+ 
      def can_assign_globally?
 -      return false if user.blank?
        @can_assign_globally ||=
@@ -121,10 +121,10 @@ index ed6d3ee09a..d3d6cbb788 100644
 -        end
 +        DiscourseAssign::AssignmentPermissions.can_assign_globally?(user) { user.group_ids }
      end
-
+ 
      private
 diff --git a/plugins/discourse-assign/lib/discourse_assign/helpers.rb b/plugins/discourse-assign/lib/discourse_assign/helpers.rb
-index adb9f37329..c043d64bb4 100644
+index adb9f373291..c043d64bb49 100644
 --- a/plugins/discourse-assign/lib/discourse_assign/helpers.rb
 +++ b/plugins/discourse-assign/lib/discourse_assign/helpers.rb
 @@ -53,5 +53,110 @@ module DiscourseAssign
@@ -240,7 +240,7 @@ index adb9f37329..c043d64bb4 100644
  end
 diff --git a/plugins/discourse-assign/lib/discourse_assign/topic_list_queries.rb b/plugins/discourse-assign/lib/discourse_assign/topic_list_queries.rb
 new file mode 100644
-index 0000000000..01e25b382c
+index 00000000000..01e25b382c5
 --- /dev/null
 +++ b/plugins/discourse-assign/lib/discourse_assign/topic_list_queries.rb
 @@ -0,0 +1,29 @@
@@ -274,7 +274,7 @@ index 0000000000..01e25b382c
 +  end
 +end
 diff --git a/plugins/discourse-assign/plugin.rb b/plugins/discourse-assign/plugin.rb
-index a251c2b5e5..d8988f1d2e 100644
+index a251c2b5e5f..d8988f1d2e9 100644
 --- a/plugins/discourse-assign/plugin.rb
 +++ b/plugins/discourse-assign/plugin.rb
 @@ -37,6 +37,22 @@ after_initialize do
@@ -298,16 +298,16 @@ index a251c2b5e5..d8988f1d2e 100644
 +  end
 +
    UserUpdater::OPTION_ATTR.push(:notification_level_when_assigned)
-
+ 
    reloadable_patch do |plugin|
 diff --git a/plugins/discourse-reactions/lib/discourse_reactions/reactions_serializer_helpers.rb b/plugins/discourse-reactions/lib/discourse_reactions/reactions_serializer_helpers.rb
-index f001c6d25d..393b1f4ec7 100644
+index f001c6d25d1..393b1f4ec7c 100644
 --- a/plugins/discourse-reactions/lib/discourse_reactions/reactions_serializer_helpers.rb
 +++ b/plugins/discourse-reactions/lib/discourse_reactions/reactions_serializer_helpers.rb
 @@ -85,21 +85,11 @@ module DiscourseReactions::ReactionsSerializerHelpers
              { id: reaction.reaction_value, type: reaction.reaction_type.to_sym, count: count }
            end
-
+ 
 -      likes = likes_map[post.id] || 0
 -
 -      if likes > 0
@@ -330,11 +330,11 @@ index f001c6d25d..393b1f4ec7 100644
 +      )
        post.precomputed_reactions = precomputed_reactions_map[post.id]
      end
-
+ 
 @@ -176,19 +166,20 @@ module DiscourseReactions::ReactionsSerializerHelpers
-
+ 
      likes = likes_query.count
-
+ 
 -    return reactions.sort_by { |reaction| [-reaction[:count].to_i, reaction[:id]] } if likes.zero?
 -
 -    # Reactions using main_reaction_id normally only have a `PostAction` record.
@@ -344,7 +344,7 @@ index f001c6d25d..393b1f4ec7 100644
 -      reactions.partition { |r| r[:id] == DiscourseReactions::Reaction.main_reaction_id }
 +    merge_main_reaction(reactions, likes, DiscourseReactions::Reaction.main_reaction_id)
 +  end
-
+ 
 -    reactions << {
 -      id: DiscourseReactions::Reaction.main_reaction_id,
 -      type: :emoji,
@@ -361,7 +361,7 @@ index f001c6d25d..393b1f4ec7 100644
 +        count: likes + reaction_likes.sum { |reaction| reaction[:count] },
 +      }
 +    end
-
+ 
      reactions.sort_by { |reaction| [-reaction[:count].to_i, reaction[:id]] }
    end
 @@ -313,4 +304,201 @@ module DiscourseReactions::ReactionsSerializerHelpers
@@ -568,7 +568,7 @@ index f001c6d25d..393b1f4ec7 100644
  end
 diff --git a/plugins/discourse-reactions/lib/discourse_reactions/topic_list_queries.rb b/plugins/discourse-reactions/lib/discourse_reactions/topic_list_queries.rb
 new file mode 100644
-index 0000000000..eaf1804079
+index 00000000000..eaf18040798
 --- /dev/null
 +++ b/plugins/discourse-reactions/lib/discourse_reactions/topic_list_queries.rb
 @@ -0,0 +1,84 @@
@@ -657,13 +657,13 @@ index 0000000000..eaf1804079
 +  end
 +end
 diff --git a/plugins/discourse-reactions/plugin.rb b/plugins/discourse-reactions/plugin.rb
-index 8f050b616e..5025dad633 100644
+index 8f050b616e0..5025dad6339 100644
 --- a/plugins/discourse-reactions/plugin.rb
 +++ b/plugins/discourse-reactions/plugin.rb
 @@ -62,6 +62,17 @@ after_initialize do
      app/jobs/scheduled/discourse_reactions/scheduled_like_synchronizer.rb
    ].each { |path| require_relative path }
-
+ 
 +  if defined?(Qsql)
 +    require_relative "lib/discourse_reactions/topic_list_queries"
 +    require Rails.root.join("lib/post_action_type_view_queries")
@@ -678,3 +678,6 @@ index 8f050b616e..5025dad633 100644
    reloadable_patch do |plugin|
      Post.prepend DiscourseReactions::PostExtension
      PostAction.prepend DiscourseReactions::PostActionExtension
+-- 
+2.56.1
+

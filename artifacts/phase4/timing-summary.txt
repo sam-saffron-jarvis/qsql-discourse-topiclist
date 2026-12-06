@@ -1,0 +1,113 @@
+unix artifacts/phase4/timed-20261206-47853-5kazpn
+| Page | Arm | Median ms | p90 ms | Round medians ms | Trips | Statements | Objects/request | GC/1k | PG ms | Outside PG ms |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| P1 | ar | 38.72 | 46.10 | 35.64–41.77 | 61 | 61 | 63,212 | 117.50 | 10.84 | 29.31 |
+| P1 | phase3-native | 4.42 | 5.51 | 4.04–4.66 | 32 | 32 | 9,639 | 23.75 | 1.92 | 3.77 |
+| P1 | native-prepared | 4.48 | 5.89 | 4.16–4.66 | 16 | 32 | 9,727 | 26.25 | 1.66 | 3.74 |
+| P1 | native-unprepared | 9.33 | 11.78 | 8.86–11.71 | 16 | 32 | 9,730 | 21.25 | 6.34 | 4.32 |
+| P2 | ar | 39.46 | 46.56 | 37.91–40.67 | 60 | 60 | 64,191 | 115.00 | 11.48 | 30.29 |
+| P2 | phase3-native | 4.45 | 5.51 | 4.24–4.60 | 32 | 32 | 10,162 | 25.00 | 1.83 | 3.93 |
+| P2 | native-prepared | 4.55 | 5.46 | 4.19–4.82 | 16 | 32 | 10,254 | 23.75 | 1.60 | 3.63 |
+| P2 | native-unprepared | 9.58 | 11.51 | 9.00–10.27 | 16 | 32 | 10,251 | 26.25 | 6.06 | 4.35 |
+warmup loadavg 3.68 4.39 4.03 4/1777 47978 2.98 4.16 3.96 1/1779 47981
+warmup cpu_max 600000 100000 600000 100000
+warmup cpu_stat usage_usec 4428001517
+user_usec 4147481245
+system_usec 280520272
+nice_usec 59097345
+core_sched.force_idle_usec 0
+nr_periods 124731
+nr_throttled 452
+throttled_usec 617224584
+nr_bursts 0
+burst_usec 0 usage_usec 4452461226
+user_usec 4170823878
+system_usec 281637347
+nice_usec 59097345
+core_sched.force_idle_usec 0
+nr_periods 124975
+nr_throttled 452
+throttled_usec 617224584
+nr_bursts 0
+burst_usec 0
+warmup memory_max None None
+timed loadavg 2.98 4.16 3.96 3/1779 47981 3.84 4.26 4.02 3/1580 47992
+timed cpu_max 600000 100000 600000 100000
+timed cpu_stat usage_usec 4452461357
+user_usec 4170823878
+system_usec 281637478
+nice_usec 59097345
+core_sched.force_idle_usec 0
+nr_periods 124975
+nr_throttled 452
+throttled_usec 617224584
+nr_bursts 0
+burst_usec 0 usage_usec 4547888757
+user_usec 4262028778
+system_usec 285859978
+nice_usec 59098343
+core_sched.force_idle_usec 0
+nr_periods 125929
+nr_throttled 452
+throttled_usec 617224584
+nr_bursts 0
+burst_usec 0
+timed memory_max None None
+tcp-rtt artifacts/phase4/timed-20261206-48029-9jkz2p
+RTT direct: 0.0117 / 0.0151 ms
+RTT proxy: 0.4273 / 0.4370 ms
+RTT paired added: 0.4151 / 0.4233 ms
+| Page | Arm | Median ms | p90 ms | Round medians ms | Trips | Statements | Objects/request | GC/1k | PG ms | Outside PG ms |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| P1 | ar | 68.54 | 80.12 | 64.30–81.87 | 61 | 61 | 63,218 | 117.50 | 38.77 | 34.24 |
+| P1 | phase3-native | 20.22 | 22.98 | 18.88–22.38 | 32 | 32 | 9,642 | 23.75 | 15.99 | 4.86 |
+| P1 | native-prepared | 12.64 | 14.62 | 11.46–14.50 | 16 | 32 | 9,729 | 23.75 | 8.67 | 4.68 |
+| P1 | native-unprepared | 17.41 | 20.55 | 15.88–20.60 | 16 | 32 | 9,731 | 23.75 | 13.87 | 5.17 |
+| P2 | ar | 72.51 | 84.31 | 65.75–81.58 | 60 | 60 | 64,195 | 120.00 | 38.32 | 33.02 |
+| P2 | phase3-native | 20.68 | 23.66 | 19.66–23.00 | 32 | 32 | 10,164 | 25.00 | 15.84 | 4.76 |
+| P2 | native-prepared | 12.96 | 17.00 | 11.85–16.07 | 16 | 32 | 10,250 | 26.25 | 8.85 | 5.15 |
+| P2 | native-unprepared | 18.81 | 22.10 | 15.87–20.73 | 16 | 32 | 10,252 | 27.50 | 13.96 | 5.72 |
+warmup loadavg 5.15 4.52 4.11 5/1691 48147 5.38 4.79 4.23 4/1608 48152
+warmup cpu_max 600000 100000 600000 100000
+warmup cpu_stat usage_usec 4557145500
+user_usec 4270233795
+system_usec 286911704
+nice_usec 59098343
+core_sched.force_idle_usec 0
+nr_periods 126032
+nr_throttled 452
+throttled_usec 617224584
+nr_bursts 0
+burst_usec 0 usage_usec 4589732543
+user_usec 4300917248
+system_usec 288815294
+nice_usec 59100337
+core_sched.force_idle_usec 0
+nr_periods 126558
+nr_throttled 452
+throttled_usec 617224584
+nr_bursts 0
+burst_usec 0
+warmup memory_max None None
+timed loadavg 5.38 4.79 4.23 5/1608 48152 3.63 4.45 4.23 7/2055 48175
+timed cpu_max 600000 100000 600000 100000
+timed cpu_stat usage_usec 4589732543
+user_usec 4300917248
+system_usec 288815294
+nice_usec 59100337
+core_sched.force_idle_usec 0
+nr_periods 126558
+nr_throttled 452
+throttled_usec 617224584
+nr_bursts 0
+burst_usec 0 usage_usec 4709905247
+user_usec 4414844868
+system_usec 295060378
+nice_usec 59103327
+core_sched.force_idle_usec 0
+nr_periods 128560
+nr_throttled 452
+throttled_usec 617224584
+nr_bursts 0
+burst_usec 0
+timed memory_max None None

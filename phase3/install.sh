@@ -4,7 +4,7 @@ set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
 [[ -f VERIFY-DONE ]] || { echo 'Waiting for VERIFY-DONE; container unchanged.' >&2; exit 1; }
 base=ba3bd0d0d47622cf8a9d216d1d935cf93aaec41d
-checkout=${1:-../qsql-topiclist-core-p3}
+checkout=${1:-phase3/phase4-worktree}
 [[ $# -le 1 ]] || { echo "Usage: phase3/install.sh [DISCOURSE_WORKTREE]" >&2; exit 2; }
 revision=$(cat phase3/QSQL_REV)
 head=$(git -C "$checkout" rev-parse HEAD)
@@ -15,7 +15,7 @@ trap 'rm -rf "$work"' EXIT
 git -C "$checkout" bundle create "$work/discourse.bundle" "$base..HEAD"
 
 tar -C "$work" -cf - discourse.bundle |
-  bash phase1-exec.sh 'install pinned Phase 3 sources' -i -u discourse -w /var/www/discourse qsql-topiclist bash -lc '
+  bash phase1-exec.sh 'install pinned Phase 4 sources' -i -u discourse -w /var/www/discourse qsql-topiclist bash -lc '
     set -euo pipefail
     dir=$PWD/plugins/discourse-qsql-bench
     stage=$(mktemp -d "$dir/install.XXXXXX")
@@ -30,7 +30,7 @@ tar -C "$work" -cf - discourse.bundle |
     git switch qsql-topic-list 2>/dev/null || git switch -c qsql-topic-list
     git merge --ff-only FETCH_HEAD
     [[ $(git rev-parse HEAD) == "$2" ]]
-    qsql=$dir/vendor/qsql-phase3
+    qsql=$dir/vendor/qsql-phase4
     if [[ ! -d "$qsql/.git" ]]; then
       git clone --no-hardlinks --no-checkout "$dir/vendor/qsql" "$qsql"
     fi

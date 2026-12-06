@@ -1,0 +1,770 @@
+{
+  "passed": true,
+  "errors": [],
+  "by_user": {
+    "qsql_viewer": {
+      "P1": {
+        "ar": {
+          "ar": {
+            "min": 63,
+            "max": 63,
+            "median": 63.0,
+            "p90": 63
+          },
+          "mini": {
+            "min": 3,
+            "max": 3,
+            "median": 3.0,
+            "p90": 3
+          },
+          "instantiations": {
+            "min": 35,
+            "max": 35,
+            "median": 35.0,
+            "p90": 35
+          },
+          "statements": {
+            "min": 61,
+            "max": 61,
+            "median": 61.0,
+            "p90": 61
+          },
+          "round_trips": {
+            "min": 61,
+            "max": 61,
+            "median": 61.0,
+            "p90": 61
+          },
+          "pipeline_syncs": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_probes": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "request_ns": {
+            "min": 67767306,
+            "max": 84989416,
+            "median": 73649365.0,
+            "p90": 77341514
+          },
+          "pg_wall_ns": {
+            "min": 37351269,
+            "max": 41280438,
+            "median": 38773187.0,
+            "p90": 40149075
+          },
+          "outside_pg_ns": {
+            "min": 30188831,
+            "max": 44840341,
+            "median": 34236705.5,
+            "p90": 37679304
+          },
+          "qsql_statement_duration_sum_ns": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "requests": 10,
+          "labels": []
+        },
+        "phase3-native": {
+          "ar": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "instantiations": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "statements": {
+            "min": 32,
+            "max": 32,
+            "median": 32.0,
+            "p90": 32
+          },
+          "round_trips": {
+            "min": 32,
+            "max": 32,
+            "median": 32.0,
+            "p90": 32
+          },
+          "pipeline_syncs": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_probes": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "request_ns": {
+            "min": 20003180,
+            "max": 22537104,
+            "median": 20765820.5,
+            "p90": 21832603
+          },
+          "pg_wall_ns": {
+            "min": 15564119,
+            "max": 16536364,
+            "median": 15994402.0,
+            "p90": 16216684
+          },
+          "outside_pg_ns": {
+            "min": 4434156,
+            "max": 6000740,
+            "median": 4860343.5,
+            "p90": 5774869
+          },
+          "qsql_statement_duration_sum_ns": {
+            "min": 15735979,
+            "max": 16755144,
+            "median": 16178966.5,
+            "p90": 16429795
+          },
+          "requests": 10,
+          "labels": [
+            "QsqlTopicListPhase3::Legacy::Boards::LatestQueries::TopicCards",
+            "QsqlTopicListPhase3::Legacy::DiscourseAi::Summarization::LatestQueries::Gists",
+            "QsqlTopicListPhase3::Legacy::DiscourseAssign::TopicListQueries::Assignments",
+            "QsqlTopicListPhase3::Legacy::DiscourseEvents::LatestQueries::TopicFields",
+            "QsqlTopicListPhase3::Legacy::DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "QsqlTopicListPhase3::Legacy::DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "QsqlTopicListPhase3::Legacy::DiscourseReactions::TopicListQueries::PostReactions",
+            "QsqlTopicListPhase3::Legacy::DiscourseSolved::LatestQueries::AnswerAuthors",
+            "QsqlTopicListPhase3::Legacy::DiscourseSolved::LatestQueries::CategoryFields",
+            "QsqlTopicListPhase3::Legacy::DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "QsqlTopicListPhase3::Legacy::TopicListData::CategoriesQueries::CategoryUsers",
+            "QsqlTopicListPhase3::Legacy::TopicListData::CategoriesQueries::Notifications",
+            "QsqlTopicListPhase3::Legacy::TopicListData::CategoriesQueries::PageCategories",
+            "QsqlTopicListPhase3::Legacy::TopicListData::MediaQueries::OptimizedImages",
+            "QsqlTopicListPhase3::Legacy::TopicListData::MediaQueries::Thumbnails",
+            "QsqlTopicListPhase3::Legacy::TopicListData::MediaQueries::Uploads",
+            "QsqlTopicListPhase3::Legacy::TopicListData::TopicsQueries::Dismissed",
+            "QsqlTopicListPhase3::Legacy::TopicListData::TopicsQueries::FirstPosts",
+            "QsqlTopicListPhase3::Legacy::TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+            "QsqlTopicListPhase3::Legacy::TopicListData::TopicsQueries::TagNotifications",
+            "QsqlTopicListPhase3::Legacy::TopicListData::TopicsQueries::TopicTags",
+            "QsqlTopicListPhase3::Legacy::TopicListData::TopicsQueries::TopicUsers",
+            "QsqlTopicListPhase3::Legacy::TopicListData::UsersQueries::Posters",
+            "TopicListData::AccessQueries::CanCreateTopic[uncategorized]",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AccessQueries::SecureCategoryIds",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::TagsQueries::TopTags[visibility_filter]",
+            "TopicListData::TagsQueries::VisibleTagIds"
+          ]
+        },
+        "native-prepared": {
+          "ar": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "instantiations": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "statements": {
+            "min": 32,
+            "max": 32,
+            "median": 32.0,
+            "p90": 32
+          },
+          "round_trips": {
+            "min": 16,
+            "max": 16,
+            "median": 16.0,
+            "p90": 16
+          },
+          "pipeline_syncs": {
+            "min": 3,
+            "max": 3,
+            "median": 3.0,
+            "p90": 3
+          },
+          "background_probes": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "request_ns": {
+            "min": 12800392,
+            "max": 15939533,
+            "median": 13619655.0,
+            "p90": 15222718
+          },
+          "pg_wall_ns": {
+            "min": 8507419,
+            "max": 9609356,
+            "median": 8666659.0,
+            "p90": 9284065
+          },
+          "outside_pg_ns": {
+            "min": 4266374,
+            "max": 6590083,
+            "median": 4679254.0,
+            "p90": 6330177
+          },
+          "qsql_statement_duration_sum_ns": {
+            "min": 20977720,
+            "max": 24894777,
+            "median": 21750211.5,
+            "p90": 23947172
+          },
+          "requests": 10,
+          "labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::CanCreateTopic[uncategorized]",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AccessQueries::SecureCategoryIds",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags[visibility_filter]",
+            "TopicListData::TagsQueries::VisibleTagIds",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ]
+        },
+        "native-unprepared": {
+          "ar": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "instantiations": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "statements": {
+            "min": 32,
+            "max": 32,
+            "median": 32.0,
+            "p90": 32
+          },
+          "round_trips": {
+            "min": 16,
+            "max": 16,
+            "median": 16.0,
+            "p90": 16
+          },
+          "pipeline_syncs": {
+            "min": 3,
+            "max": 3,
+            "median": 3.0,
+            "p90": 3
+          },
+          "background_probes": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "request_ns": {
+            "min": 17203625,
+            "max": 21673574,
+            "median": 18922807.0,
+            "p90": 20978801
+          },
+          "pg_wall_ns": {
+            "min": 12832927,
+            "max": 15175719,
+            "median": 13867295.0,
+            "p90": 14889835
+          },
+          "outside_pg_ns": {
+            "min": 3958237,
+            "max": 6702009,
+            "median": 5172910.5,
+            "p90": 6497855
+          },
+          "qsql_statement_duration_sum_ns": {
+            "min": 43034773,
+            "max": 55690866,
+            "median": 45886380.0,
+            "p90": 53337448
+          },
+          "requests": 10,
+          "labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::CanCreateTopic[uncategorized]",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AccessQueries::SecureCategoryIds",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags[visibility_filter]",
+            "TopicListData::TagsQueries::VisibleTagIds",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[first_page,no_definitions,restricted_categories,visible_only]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ]
+        }
+      },
+      "P2": {
+        "native-unprepared": {
+          "ar": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "instantiations": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "statements": {
+            "min": 32,
+            "max": 32,
+            "median": 32.0,
+            "p90": 32
+          },
+          "round_trips": {
+            "min": 16,
+            "max": 16,
+            "median": 16.0,
+            "p90": 16
+          },
+          "pipeline_syncs": {
+            "min": 3,
+            "max": 3,
+            "median": 3.0,
+            "p90": 3
+          },
+          "background_probes": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "request_ns": {
+            "min": 17312269,
+            "max": 21553909,
+            "median": 19934560.0,
+            "p90": 20703403
+          },
+          "pg_wall_ns": {
+            "min": 12959843,
+            "max": 15498584,
+            "median": 13963911.5,
+            "p90": 15026980
+          },
+          "outside_pg_ns": {
+            "min": 4352426,
+            "max": 6526929,
+            "median": 5723844.0,
+            "p90": 6452465
+          },
+          "qsql_statement_duration_sum_ns": {
+            "min": 43564940,
+            "max": 54808281,
+            "median": 46888123.5,
+            "p90": 49866243
+          },
+          "requests": 10,
+          "labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::CanCreateTopic[uncategorized]",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AccessQueries::SecureCategoryIds",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags[visibility_filter]",
+            "TopicListData::TagsQueries::VisibleTagIds",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ]
+        },
+        "native-prepared": {
+          "ar": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "instantiations": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "statements": {
+            "min": 32,
+            "max": 32,
+            "median": 32.0,
+            "p90": 32
+          },
+          "round_trips": {
+            "min": 16,
+            "max": 16,
+            "median": 16.0,
+            "p90": 16
+          },
+          "pipeline_syncs": {
+            "min": 3,
+            "max": 3,
+            "median": 3.0,
+            "p90": 3
+          },
+          "background_probes": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "request_ns": {
+            "min": 12160090,
+            "max": 20754629,
+            "median": 14001451.0,
+            "p90": 15787758
+          },
+          "pg_wall_ns": {
+            "min": 8250917,
+            "max": 9908343,
+            "median": 8846646.0,
+            "p90": 9744216
+          },
+          "outside_pg_ns": {
+            "min": 3815813,
+            "max": 10846286,
+            "median": 5145943.0,
+            "p90": 6043542
+          },
+          "qsql_statement_duration_sum_ns": {
+            "min": 20268604,
+            "max": 31736351,
+            "median": 22496828.0,
+            "p90": 26206094
+          },
+          "requests": 10,
+          "labels": [
+            "Boards::LatestQueries::TopicCards",
+            "DiscourseAi::Summarization::LatestQueries::Gists",
+            "DiscourseAssign::TopicListQueries::Assignments",
+            "DiscourseEvents::LatestQueries::TopicFields",
+            "DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "DiscourseReactions::TopicListQueries::PostReactions",
+            "DiscourseSolved::LatestQueries::AnswerAuthors",
+            "DiscourseSolved::LatestQueries::CategoryFields",
+            "DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "TopicListData::AccessQueries::CanCreateTopic[uncategorized]",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AccessQueries::SecureCategoryIds",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::CategoriesQueries::CategoryUsers",
+            "TopicListData::CategoriesQueries::Notifications",
+            "TopicListData::CategoriesQueries::PageCategories",
+            "TopicListData::MediaQueries::OptimizedImages",
+            "TopicListData::MediaQueries::Thumbnails",
+            "TopicListData::MediaQueries::Uploads",
+            "TopicListData::TagsQueries::TopTags[visibility_filter]",
+            "TopicListData::TagsQueries::VisibleTagIds",
+            "TopicListData::TopicsQueries::Dismissed",
+            "TopicListData::TopicsQueries::FirstPosts",
+            "TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+            "TopicListData::TopicsQueries::TagNotifications",
+            "TopicListData::TopicsQueries::TopicTags",
+            "TopicListData::TopicsQueries::TopicUsers",
+            "TopicListData::UsersQueries::Posters"
+          ]
+        },
+        "phase3-native": {
+          "ar": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "mini": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "instantiations": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "statements": {
+            "min": 32,
+            "max": 32,
+            "median": 32.0,
+            "p90": 32
+          },
+          "round_trips": {
+            "min": 32,
+            "max": 32,
+            "median": 32.0,
+            "p90": 32
+          },
+          "pipeline_syncs": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_probes": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "request_ns": {
+            "min": 19327611,
+            "max": 22438259,
+            "median": 20678797.0,
+            "p90": 21948750
+          },
+          "pg_wall_ns": {
+            "min": 15149088,
+            "max": 17103378,
+            "median": 15836434.5,
+            "p90": 16670200
+          },
+          "outside_pg_ns": {
+            "min": 4005025,
+            "max": 5437114,
+            "median": 4764728.0,
+            "p90": 5334881
+          },
+          "qsql_statement_duration_sum_ns": {
+            "min": 15280236,
+            "max": 17312500,
+            "median": 16014191.5,
+            "p90": 16924331
+          },
+          "requests": 10,
+          "labels": [
+            "QsqlTopicListPhase3::Legacy::Boards::LatestQueries::TopicCards",
+            "QsqlTopicListPhase3::Legacy::DiscourseAi::Summarization::LatestQueries::Gists",
+            "QsqlTopicListPhase3::Legacy::DiscourseAssign::TopicListQueries::Assignments",
+            "QsqlTopicListPhase3::Legacy::DiscourseEvents::LatestQueries::TopicFields",
+            "QsqlTopicListPhase3::Legacy::DiscourseReactions::TopicListQueries::IgnoredUserIds",
+            "QsqlTopicListPhase3::Legacy::DiscourseReactions::TopicListQueries::PostReactionSummary",
+            "QsqlTopicListPhase3::Legacy::DiscourseReactions::TopicListQueries::PostReactions",
+            "QsqlTopicListPhase3::Legacy::DiscourseSolved::LatestQueries::AnswerAuthors",
+            "QsqlTopicListPhase3::Legacy::DiscourseSolved::LatestQueries::CategoryFields",
+            "QsqlTopicListPhase3::Legacy::DiscourseTopicVoting::LatestQueries::VotableTopics",
+            "QsqlTopicListPhase3::Legacy::TopicListData::CategoriesQueries::CategoryUsers",
+            "QsqlTopicListPhase3::Legacy::TopicListData::CategoriesQueries::Notifications",
+            "QsqlTopicListPhase3::Legacy::TopicListData::CategoriesQueries::PageCategories",
+            "QsqlTopicListPhase3::Legacy::TopicListData::MediaQueries::OptimizedImages",
+            "QsqlTopicListPhase3::Legacy::TopicListData::MediaQueries::Thumbnails",
+            "QsqlTopicListPhase3::Legacy::TopicListData::MediaQueries::Uploads",
+            "QsqlTopicListPhase3::Legacy::TopicListData::TopicsQueries::Dismissed",
+            "QsqlTopicListPhase3::Legacy::TopicListData::TopicsQueries::FirstPosts",
+            "QsqlTopicListPhase3::Legacy::TopicListData::TopicsQueries::Latest[no_definitions,restricted_categories,visible_only]",
+            "QsqlTopicListPhase3::Legacy::TopicListData::TopicsQueries::TagNotifications",
+            "QsqlTopicListPhase3::Legacy::TopicListData::TopicsQueries::TopicTags",
+            "QsqlTopicListPhase3::Legacy::TopicListData::TopicsQueries::TopicUsers",
+            "QsqlTopicListPhase3::Legacy::TopicListData::UsersQueries::Posters",
+            "TopicListData::AccessQueries::CanCreateTopic[uncategorized]",
+            "TopicListData::AccessQueries::GroupIds",
+            "TopicListData::AccessQueries::PublicCategoryIds",
+            "TopicListData::AccessQueries::SecureCategoryIds",
+            "TopicListData::AuthQueries::Options",
+            "TopicListData::AuthQueries::Token",
+            "TopicListData::AuthQueries::Viewer",
+            "TopicListData::TagsQueries::TopTags[visibility_filter]",
+            "TopicListData::TagsQueries::VisibleTagIds"
+          ]
+        },
+        "ar": {
+          "ar": {
+            "min": 61,
+            "max": 61,
+            "median": 61.0,
+            "p90": 61
+          },
+          "mini": {
+            "min": 3,
+            "max": 3,
+            "median": 3.0,
+            "p90": 3
+          },
+          "instantiations": {
+            "min": 35,
+            "max": 35,
+            "median": 35.0,
+            "p90": 35
+          },
+          "statements": {
+            "min": 60,
+            "max": 60,
+            "median": 60.0,
+            "p90": 60
+          },
+          "round_trips": {
+            "min": 60,
+            "max": 60,
+            "median": 60.0,
+            "p90": 60
+          },
+          "pipeline_syncs": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "background_probes": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "request_ns": {
+            "min": 65236858,
+            "max": 88214179,
+            "median": 72359314.0,
+            "p90": 78157465
+          },
+          "pg_wall_ns": {
+            "min": 36527963,
+            "max": 40208607,
+            "median": 38322035.0,
+            "p90": 39820064
+          },
+          "outside_pg_ns": {
+            "min": 28185206,
+            "max": 48853799,
+            "median": 33019230.0,
+            "p90": 39984956
+          },
+          "qsql_statement_duration_sum_ns": {
+            "min": 0,
+            "max": 0,
+            "median": 0.0,
+            "p90": 0
+          },
+          "requests": 10,
+          "labels": []
+        }
+      }
+    }
+  }
+}

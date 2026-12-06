@@ -1,33 +1,30 @@
 # frozen_string_literal: true
 
-# The benchmark launcher loads the pinned Phase 3 qsql before Rails loads the plugins. Alias
-# the frozen adapter's absolute require_relative without loading a second copy.
-abort "Load the Phase 3 qsql before booting Rails" unless defined?(Qsql::DB)
+require "open3"
+
+# Reuse the Phase 2 harness helpers without loading its historical qsql copy.
 frozen_qsql = File.expand_path("../vendor/qsql/lib/qsql.rb", __dir__)
 $LOADED_FEATURES << frozen_qsql unless $LOADED_FEATURES.include?(frozen_qsql)
-
 require_relative "../phase2/adapter"
 require_relative "../bench"
 require_relative "../phase2/measure"
 require_relative "switch"
-require_relative "explain"
+require_relative "legacy"
 require_relative "inventory"
-require_relative "experiments"
 require_relative "regressions"
-require_relative "prepared_workload"
 
 module QsqlTopicListPhase3
   USERS = QsqlTopicListMeasure::USERS
   ARMS = {
     "ar" => nil,
-    "phase2-prepared" => "prepared",
+    "phase3-native" => "phase3-native",
     "native-prepared" => "native-prepared",
     "native-unprepared" => "native-unprepared",
   }.freeze
   REGRESSIONS = %w[regression-ties regression-hook regression-shape].freeze
-  MODES = (%w[smoke parity zero-sql timed retime split explain experiments prepared-workload all] + REGRESSIONS).freeze
-  RETIME_ARMS = %w[ar native-prepared].freeze
-  RETIME_ROUNDS = 8
+  NATIVE_GATE_ARMS = %w[ar native-prepared native-unprepared].freeze
+  MODES = (%w[smoke parity zero-sql timed all] + REGRESSIONS).freeze
+  ROUNDS = 8
 
   class RackClient < QsqlTopicListBench::RackClient
     def login!
@@ -41,62 +38,42 @@ module QsqlTopicListPhase3
     end
   end
   WARMUPS = QsqlTopicListMeasure::WARMUPS
-  ROUNDS = 16 # Four forward/reverse cycles; four visits to each slot on each page.
   REQUESTS = QsqlTopicListMeasure::REQUESTS
 
   # Share Phase 2's Rack client, raw PG and notification observers, split/span
   # accounting, load/CPU snapshots and artifact writer without editing that arm.
   class Run < QsqlTopicListMeasure::Run
-    include Explain
     include Inventory
-    include Experiments
     include Regressions
-    include PreparedWorkload
 
     def run
       $stdout.sync = true
       puts "[qsql-phase3] artifacts: #{@output}"
       stage("boot") do
-        @mode == "prepared-workload" ? audit_boot : QsqlTopicListPhase3.boot!
-        refresh_native_statements
-        raise "No Phase 3 statements loaded at boot" if @native_sql.empty?
+        QsqlTopicListPhase3.boot!
+        Legacy.boot! if %w[smoke parity timed all].include?(@mode)
       end
-      member_only = %w[smoke retime].include?(@mode) || REGRESSIONS.include?(@mode)
+      member_only = %w[smoke timed].include?(@mode) || REGRESSIONS.include?(@mode)
       users = member_only ? USERS.first(1) : USERS
       stage("login") { login(users) }
-      if @mode == "prepared-workload"
-        stage(@mode) { prepared_workload }
-        write_json("success.json", passed: true, mode: @mode)
-        return
-      end
       if REGRESSIONS.include?(@mode)
         stage(@mode) { regression }
-        write_json("success.json", passed: true, mode: @mode)
-        return
+      else
+        stage("parity") { parity("parity", users) } unless @mode == "zero-sql"
+        if %w[smoke zero-sql all].include?(@mode)
+          stage("zero-sql") { sql_samples(users, arms: NATIVE_GATE_ARMS, label: "zero-sql") }
+        end
+        if %w[timed all].include?(@mode)
+          stage("warmup") { warmup }
+          stage("timed") { timed }
+          stage("split") { sql_samples(USERS.first(1), arms: ARMS.keys, label: "time-split", repeats: 10) }
+          stage("parity-after") { parity("parity-after", users) }
+        end
       end
-      stage("zero-sql") { zero_sql(users) } if %w[smoke zero-sql all].include?(@mode)
-      stage("parity") { parity("parity", users) } unless %w[zero-sql explain experiments].include?(@mode)
-      if %w[timed retime split all].include?(@mode)
-        stage("warmup") { warmup }
-        stage("timed") { timed } if %w[timed retime all].include?(@mode)
-        stage("split") { split } if %w[split all].include?(@mode)
-        stage("parity-after") { parity("parity-after", users) }
-      end
-      stage("explain") { explain(users) } if @mode == "explain"
-      stage("experiments") { experiments } if @mode == "experiments"
       write_json("success.json", passed: true, mode: @mode)
     end
 
     private
-
-    def refresh_native_statements
-      @native_statements = Qsql.queries.flat_map(&:known_statements).select do |stmt|
-        path = stmt.query.location.to_s
-        stmt.compiled? &&
-          (path.match?(%r{(?:\A|/)lib/topic_list_data/}) || path.match?(%r{(?:\A|/)plugins/[^/]+/.*_queries\.rb:\d+}))
-      end
-      @native_sql = @native_statements.to_h { |stmt| [stmt.sql, stmt.label] }
-    end
 
     def login(users)
       restricted = Category.where(read_restricted: true)
@@ -131,17 +108,19 @@ module QsqlTopicListPhase3
         eager_load: Rails.application.config.eager_load,
         middleware: Rails.application.middleware.map { |entry| entry.klass.to_s },
         ar_database: pool.db_config.configuration_hash.slice(:adapter, :database, :socket, :host, :port, :pool, :prepared_statements),
-        ar_prepared_statements_effective: ar_prepared, native_max_prepared: MAX_PREPARED,
+        ar_prepared_statements_effective: ar_prepared, native_max_prepared: Rails.application.config.qsql.max_prepared,
         gems: %w[activerecord pg qsql mini_sql rack redis redis-client].to_h { |name| [name, Gem.loaded_specs[name]&.version&.to_s] },
         qsql_db_source: Qsql::DB.instance_method(:exec).source_location.fetch(0), qsql_version: Qsql::VERSION,
         qsql_file_digests: qsql_file_digests,
         plugins_enabled: Discourse.plugins.select(&:enabled?).map(&:name).sort,
         users: fixtures, restricted_category_ids: @restricted_ids, paths: @pages, variant_headers: ARMS,
         timed_user: USERS.first, page_size: @bench::PAGE_SIZE, warmups_per_variant_per_page: WARMUPS,
-        rounds: timed_rounds, requests_per_variant_per_page_per_round: REQUESTS,
-        timed_order: timed_rounds.times.map { |index| order(index, arms: timed_arms).map { |page, arm, _| [page, arm] } },
-        split_repeats: QsqlTopicListMeasure::INVENTORY_REPEATS, inventory_repeats: Inventory::REPEATS,
-        native_statement_labels: @native_statements.map(&:label).sort,
+        rounds: ROUNDS, requests_per_variant_per_page_per_round: REQUESTS,
+        timed_order: ROUNDS.times.map { |index| order(index).map { |page, arm, _| [page, arm] } },
+        split_repeats: 10, inventory_repeats: Inventory::REPEATS,
+        phase3_sequential_source: Legacy::REVISION,
+        transport: ENV.fetch("QSQL_TRANSPORT", "unix"),
+        rtt_calibration: ENV["QSQL_RTT_EVIDENCE"] && JSON.parse(File.read(ENV.fetch("QSQL_RTT_EVIDENCE"))),
       )
     end
 
@@ -222,24 +201,20 @@ module QsqlTopicListPhase3
       fail_gate!(stage_name, errors)
     end
 
-    def timed_arms = @mode == "retime" ? RETIME_ARMS : ARMS.keys
-    def timed_rounds = @mode == "retime" ? RETIME_ROUNDS : ROUNDS
-
     def warmup
-      return super unless @mode == "retime"
-
       WARMUPS.times do |index|
-        order(index, arms: timed_arms).each do |_, arm, path|
+        order(index).each do |_, arm, path|
           assert_page!(USERS.first, path, request(USERS.first, path, arm))
         end
       end
     end
 
     def order(index, arms: ARMS.keys)
+      # One forward/reverse pair per rotation; every arm visits each slot twice.
       arms = arms.rotate((index / 2) % arms.size)
       arms.reverse! if index.odd?
       pages = @pages.to_a
-      pages.reverse! if index.odd? != (index / 8).odd?
+      pages.reverse! if index.odd?
       pages.flat_map do |page, path|
         page_arms = page == @pages.keys.first ? arms : arms.reverse
         page_arms.map { |arm| [page, arm, path] }
@@ -249,13 +224,14 @@ module QsqlTopicListPhase3
     def timed
       # Do not install SQL notifications, physical PG wrappers or native split
       # hooks here. The frozen Phase 2 dispatch/profile guards themselves remain.
-      raise "SQL observer unexpectedly active" if @bench.sql_trace
+      raise "SQL observer unexpectedly active" if @bench.sql_trace || Qsql.subscribers
+      raise "Disable qsql notifications for timing" if Rails.application.config.qsql.notifications
 
       artifact("timed-rounds.jsonl") do |file|
         artifact("timed-round-environment.jsonl") do |env_file|
-          timed_rounds.times do |index|
+          ROUNDS.times do |index|
             before = snapshot
-            order(index, arms: timed_arms).each_with_index do |(page, arm, path), slot|
+            order(index).each_with_index do |(page, arm, path), slot|
               samples = Array.new(REQUESTS)
               gc_before = GC.stat
               REQUESTS.times do |i|
@@ -265,55 +241,13 @@ module QsqlTopicListPhase3
                 assert_page!(USERS.first, path, response)
               end
               gc_after = GC.stat
-              jsonl(file, round: index + 1, position: slot + 1, position_on_page: slot % timed_arms.size + 1,
+              jsonl(file, round: index + 1, position: slot + 1, position_on_page: slot % ARMS.size + 1,
                     page: page, variant: arm, request_ns: samples, gc_before: gc_before, gc_after: gc_after)
             end
             jsonl(env_file, round: index + 1, before: before, after: snapshot)
           end
         end
       end
-    end
-
-    def split
-      page_hook = Module.new do
-        def load(...)
-          Phase2.measure(:data) { super }
-        end
-      end
-      renderer_hook = Module.new do
-        def dump(...)
-          Phase2.measure(:serialization) { super }
-        end
-      end
-      query_hook = Module.new do
-        def exec(...)
-          Phase2.measure(:data) { super }
-        end
-      end
-      auth_hook = Module.new do
-        def lookup(...)
-          Phase2.measure(:data) { super }
-        end
-      end
-      native_token = TopicListData::Auth::CookieToken
-      Qsql::DB.prepend(query_hook)
-      native_token.singleton_class.prepend(auth_hook)
-      TopicListData::Page.singleton_class.prepend(page_hook)
-      TopicListData::Renderer.singleton_class.prepend(renderer_hook)
-      time_split
-    ensure
-      detach(page_hook)
-      detach(renderer_hook)
-      detach(query_hook)
-      detach(auth_hook)
-    end
-
-    def time_split_request(page, arm, path, repeat)
-      row = super
-      unless row.fetch(:data_including_pg_ns).positive? && row.fetch(:serialization_including_pg_ns).positive?
-        raise "Missing data or serialization split hook for #{page}/#{arm}"
-      end
-      row
     end
 
     def fail_gate!(name, errors)

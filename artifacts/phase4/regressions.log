@@ -1,0 +1,12 @@
+[qsql-phase3] artifacts: plugins/discourse-qsql-bench/phase4/results/regression-ties-20261206-47722-sfk33x
+[qsql-phase3] boot
+[qsql-phase3] login
+[qsql-phase3] regression-ties
+[qsql-phase3] artifacts: plugins/discourse-qsql-bench/phase4/results/regression-hook-20261206-47766-706q5p
+[qsql-phase3] boot
+[qsql-phase3] login
+[qsql-phase3] regression-hook
+[qsql-phase3] artifacts: plugins/discourse-qsql-bench/phase4/results/regression-shape-20261206-47809-6vstfi
+[qsql-phase3] boot
+[qsql-phase3] login
+[qsql-phase3] regression-shape

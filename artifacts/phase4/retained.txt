@@ -1,0 +1,4 @@
+cpu.max: 600000 100000
+memory.max: 12884901888
+Temporary roles left: 0
+Staged Phase 4 overlay matches local hashes.

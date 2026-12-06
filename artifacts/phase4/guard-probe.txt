@@ -1,0 +1,2 @@
+qsql one UPDATE RETURNING with logical write prevention: 1
+explicit qsql write policy: ActiveRecord::ReadOnlyError

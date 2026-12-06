@@ -97,14 +97,12 @@ module QsqlTopicListPhase3
           super
         end
       end
-      query = Module.new do
-        def exec(...)
-          Thread.current[:qsql_regression_trace][:qsql] += 1 if Thread.current[:qsql_regression_trace]
-          super
+      TopicListData::Auth::CookieToken.singleton_class.prepend(auth)
+      qsql = ActiveSupport::Notifications.subscribe("sql.qsql") do |_event|
+        if trace = Thread.current[:qsql_regression_trace]
+          trace[:qsql] += 1
         end
       end
-      TopicListData::Auth::CookieToken.singleton_class.prepend(auth)
-      Qsql::DB.prepend(query)
       sql = ActiveSupport::Notifications.subscribe("sql.active_record") do
         if trace = Thread.current[:qsql_regression_trace]
           trace[:ar] += 1
@@ -143,7 +141,7 @@ module QsqlTopicListPhase3
       end
     ensure
       ActiveSupport::Notifications.unsubscribe(sql) if sql
-      detach(query)
+      ActiveSupport::Notifications.unsubscribe(qsql) if qsql
       detach(auth)
     end
   end

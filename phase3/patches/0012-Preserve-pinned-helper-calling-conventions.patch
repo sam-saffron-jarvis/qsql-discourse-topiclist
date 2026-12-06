@@ -1,7 +1,7 @@
 From edd4f0137dfc1532664efcbf7b241a20880055ba Mon Sep 17 00:00:00 2001
 From: Jarvis <sam+jarvis@samsaffron.com>
 Date: Sun, 6 Dec 2026 03:09:21 +0000
-Subject: [PATCH 12/13] Preserve pinned helper calling conventions
+Subject: [PATCH 12/14] Preserve pinned helper calling conventions
 
 ---
  lib/topic_query.rb                         | 6 ++----
@@ -9,13 +9,13 @@ Subject: [PATCH 12/13] Preserve pinned helper calling conventions
  2 files changed, 3 insertions(+), 5 deletions(-)
 
 diff --git a/lib/topic_query.rb b/lib/topic_query.rb
-index 1f743b8b2b..fc6f1933f5 100644
+index 1f743b8b2b9..fc6f1933f56 100644
 --- a/lib/topic_query.rb
 +++ b/lib/topic_query.rb
 @@ -543,7 +543,7 @@ class TopicQuery
      category_scope.or(tag_scope)
    end
-
+ 
 -  def prioritize_pinned_topics(topics, options, stable_order: false)
 +  def prioritize_pinned_topics(topics, options, stable_order = false)
      pinned_clause =
@@ -24,24 +24,27 @@ index 1f743b8b2b..fc6f1933f5 100644
 @@ -591,9 +591,7 @@ class TopicQuery
      apply_pinning &&= %w[activity default].include?(options[:order] || "activity")
      apply_pinning &&= !options[:unordered] || options[:prioritize_pinned]
-
+ 
 -    if apply_pinning
 -      topics = prioritize_pinned_topics(topics, options, stable_order: filter == :latest)
 -    end
 +    topics = prioritize_pinned_topics(topics, options, filter == :latest) if apply_pinning
-
+ 
      topics = topics.to_a
-
+ 
 diff --git a/spec/lib/topic_list_data/extension_spec.rb b/spec/lib/topic_list_data/extension_spec.rb
-index c6a99f1505..bd9937bced 100644
+index c6a99f15050..bd9937bcedf 100644
 --- a/spec/lib/topic_list_data/extension_spec.rb
 +++ b/spec/lib/topic_list_data/extension_spec.rb
 @@ -29,7 +29,7 @@ RSpec.describe TopicListData do
    end
-
+ 
    it "raises when an extension returns a field it does not own" do
 -    allow(loader).to receive(:fields).and_return(other_field: true)
 +    def loader.fields(*) = { other_field: true }
      described_class.register(:first, loader:, fields: [:plugin_field])
      extension = described_class.extensions.fetch(:first)
      page = TopicListData::Page.new(nil, nil, nil, {}, nil)
+-- 
+2.56.1
+

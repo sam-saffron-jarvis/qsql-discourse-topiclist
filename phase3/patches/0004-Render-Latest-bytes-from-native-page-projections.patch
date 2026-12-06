@@ -1,7 +1,7 @@
 From fb629e713871891a22fca87df1fdfae0a99af063 Mon Sep 17 00:00:00 2001
 From: Jarvis <sam+jarvis@samsaffron.com>
 Date: Sun, 6 Dec 2026 12:59:29 +1100
-Subject: [PATCH 04/13] Render Latest bytes from native page projections
+Subject: [PATCH 04/14] Render Latest bytes from native page projections
 
 ---
  lib/topic_list_data/categories_queries.rb |   4 +-
@@ -18,12 +18,12 @@ Subject: [PATCH 04/13] Render Latest bytes from native page projections
  create mode 100644 lib/topic_list_data/renderer/posters.rb
 
 diff --git a/lib/topic_list_data/categories_queries.rb b/lib/topic_list_data/categories_queries.rb
-index f831b7a399..a0d0c64e1c 100644
+index f831b7a399f..a0d0c64e1cd 100644
 --- a/lib/topic_list_data/categories_queries.rb
 +++ b/lib/topic_list_data/categories_queries.rb
 @@ -5,8 +5,10 @@ module TopicListData
      extend Qsql::Queries
-
+ 
      PageCategories = many <<~SQL
 -      SELECT id, name, slug, color, text_color, parent_category_id, read_restricted
 +      SELECT id, name, slug, color, text_color, parent_category_id, read_restricted,
@@ -31,23 +31,23 @@ index f831b7a399..a0d0c64e1c 100644
        FROM categories WHERE id = ANY(:ids)
 +        OR id IN (SELECT parent_category_id FROM categories WHERE id = ANY(:ids))
      SQL
-
+ 
      CategoryUsers = many <<~SQL
 diff --git a/lib/topic_list_data/media_queries.rb b/lib/topic_list_data/media_queries.rb
-index 07811b2f3e..d6ca565751 100644
+index 07811b2f3e1..d6ca5657512 100644
 --- a/lib/topic_list_data/media_queries.rb
 +++ b/lib/topic_list_data/media_queries.rb
 @@ -5,7 +5,7 @@ module TopicListData
      extend Qsql::Queries
-
+ 
      Uploads = many <<~SQL
 -      SELECT id, url, width, height, thumbnail_width, thumbnail_height, secure, animated, extension
 +      SELECT id, url, width, height, filesize, secure
        FROM uploads WHERE id = ANY(:ids)
      SQL
-
+ 
 diff --git a/lib/topic_list_data/page.rb b/lib/topic_list_data/page.rb
-index 718c5ac325..8cb2efa1d4 100644
+index 718c5ac3259..8cb2efa1d48 100644
 --- a/lib/topic_list_data/page.rb
 +++ b/lib/topic_list_data/page.rb
 @@ -49,6 +49,7 @@ module TopicListData
@@ -55,11 +55,11 @@ index 718c5ac325..8cb2efa1d4 100644
      def translated_topic?(_topic) = false # Localized lists are not supported by this source.
      def group_ids = viewer.belonging_to_group_ids
 +    def theme_modifiers = guardian.topic_list_theme_modifiers
-
+ 
      def plugin_fields(topic)
        @extensions.each_with_object({}) do |(extension, by_topic), fields|
 @@ -93,7 +94,12 @@ module TopicListData
-
+ 
      def load_media
        topic_upload_ids = topics.filter_map(&:image_upload_id).uniq
 -      upload_ids = (topic_upload_ids + groups.values.filter_map(&:flair_upload_id)).uniq
@@ -74,7 +74,7 @@ index 718c5ac325..8cb2efa1d4 100644
        optimized_ids = thumbnails_by_upload.values.flatten.filter_map(&:optimized_image_id).uniq
 diff --git a/lib/topic_list_data/renderer.rb b/lib/topic_list_data/renderer.rb
 new file mode 100644
-index 0000000000..b671c57310
+index 00000000000..b671c57310b
 --- /dev/null
 +++ b/lib/topic_list_data/renderer.rb
 @@ -0,0 +1,236 @@
@@ -316,7 +316,7 @@ index 0000000000..b671c57310
 +end
 diff --git a/lib/topic_list_data/renderer/images.rb b/lib/topic_list_data/renderer/images.rb
 new file mode 100644
-index 0000000000..10e4e58a95
+index 00000000000..10e4e58a950
 --- /dev/null
 +++ b/lib/topic_list_data/renderer/images.rb
 @@ -0,0 +1,87 @@
@@ -409,7 +409,7 @@ index 0000000000..10e4e58a95
 +end
 diff --git a/lib/topic_list_data/renderer/posters.rb b/lib/topic_list_data/renderer/posters.rb
 new file mode 100644
-index 0000000000..2ea1653070
+index 00000000000..2ea16530708
 --- /dev/null
 +++ b/lib/topic_list_data/renderer/posters.rb
 @@ -0,0 +1,125 @@
@@ -539,26 +539,26 @@ index 0000000000..2ea1653070
 +  end
 +end
 diff --git a/lib/topic_list_data/topics.rb b/lib/topic_list_data/topics.rb
-index 65526a1461..751174d485 100644
+index 65526a14618..751174d4851 100644
 --- a/lib/topic_list_data/topics.rb
 +++ b/lib/topic_list_data/topics.rb
 @@ -13,7 +13,7 @@ module TopicListData
        parts << :first_page if page.zero?
        binds = { viewer: viewer.id, per_page:, page_offset: page * per_page }
-
+ 
 -      unless guardian.is_admin? && !SiteSetting.suppress_secured_categories_from_admin
 +      unless Access.all_categories_allowed?(guardian)
          parts << :restricted_categories
          binds[:allowed_categories] = guardian.allowed_category_ids
        end
 diff --git a/lib/topic_list_data/topics_queries.rb b/lib/topic_list_data/topics_queries.rb
-index 0076af269c..b25b44c104 100644
+index 0076af269cd..b25b44c1049 100644
 --- a/lib/topic_list_data/topics_queries.rb
 +++ b/lib/topic_list_data/topics_queries.rb
 @@ -48,6 +48,10 @@ module TopicListData
        ORDER BY p.pinned DESC, CASE WHEN p.pinned THEN p.pinned_at ELSE p.bumped_at END DESC
      SQL
-
+ 
 +    Latest.row do
 +      def private_message? = false # Latest never selects private messages.
 +    end
@@ -568,10 +568,13 @@ index 0076af269c..b25b44c104 100644
          SELECT 1 FROM categories c WHERE c.id = t.category_id
 @@ -123,7 +127,7 @@ module TopicListData
      SQL
-
+ 
      TopicTags = many <<~SQL
 -      SELECT tt.topic_id, t.id, t.name, t.slug, t.description, t.description_cooked
 +      SELECT tt.topic_id, t.id, t.name, t.slug, t.description, t.staff_topic_count, t.public_topic_count
        FROM topic_tags tt JOIN tags t ON t.id = tt.tag_id
        WHERE tt.topic_id = ANY(:ids)
      SQL
+-- 
+2.56.1
+

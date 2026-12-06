@@ -1,0 +1,2717 @@
+From 1a63b6c582cc7defc48aacf85339f816063664cf Mon Sep 17 00:00:00 2001
+From: Jarvis <jarvis@example.invalid>
+Date: Sun, 6 Dec 2026 05:37:31 +0000
+Subject: [PATCH 14/14] Use the qsql Railtie and pipeline native Latest page
+ reads
+
+---
+ Gemfile                                       |   1 +
+ Gemfile.lock                                  |   8 +
+ app/models/topic_list.rb                      |   6 +-
+ config/application.rb                         |   7 +
+ lib/discourse_plugin_registry.rb              |  12 +-
+ lib/topic_list_data.rb                        |   4 -
+ lib/topic_list_data/AGENTS.md                 |  52 ++---
+ lib/topic_list_data/access_queries.rb         | 124 ++++++-----
+ lib/topic_list_data/auth.rb                   |  37 ++--
+ lib/topic_list_data/auth_queries.rb           | 124 ++++++-----
+ lib/topic_list_data/auth_theme_queries.rb     |  88 ++++----
+ lib/topic_list_data/categories_queries.rb     |  56 +++--
+ lib/topic_list_data/flags_queries.rb          |  14 +-
+ lib/topic_list_data/media_queries.rb          |  26 +--
+ lib/topic_list_data/page.rb                   | 117 ++++++----
+ lib/topic_list_data/tags.rb                   |  28 ++-
+ lib/topic_list_data/tags_queries.rb           |  98 ++++-----
+ lib/topic_list_data/topics_queries.rb         | 206 +++++++++---------
+ lib/topic_list_data/users_queries.rb          |  22 +-
+ plugins/boards/lib/boards/latest.rb           |  16 +-
+ plugins/boards/lib/boards/latest_queries.rb   |  52 +++--
+ plugins/boards/plugin.rb                      |  18 +-
+ .../lib/summarization/entry_point.rb          |  18 +-
+ .../discourse-ai/lib/summarization/latest.rb  |  29 +--
+ .../lib/summarization/latest_queries.rb       |  20 +-
+ .../assignment_permissions.rb                 |  16 +-
+ .../lib/discourse_assign/helpers.rb           |  52 +++--
+ .../discourse_assign/topic_list_queries.rb    |  40 ++--
+ plugins/discourse-assign/plugin.rb            |  30 ++-
+ .../lib/discourse_events/latest.rb            |  15 +-
+ .../lib/discourse_events/latest_queries.rb    |  16 +-
+ plugins/discourse-events/plugin.rb            |  14 +-
+ .../lib/post_voting/latest.rb                 |   4 -
+ plugins/discourse-post-voting/plugin.rb       |   6 +-
+ .../reactions_serializer_helpers.rb           |  72 +++---
+ .../discourse_reactions/topic_list_queries.rb | 144 ++++++------
+ plugins/discourse-reactions/plugin.rb         |  18 +-
+ .../lib/discourse_solved/latest.rb            |  62 +++---
+ .../lib/discourse_solved/latest_queries.rb    |  48 ++--
+ plugins/discourse-solved/plugin.rb            |  18 +-
+ .../lib/discourse_topic_voting/latest.rb      |  16 +-
+ .../discourse_topic_voting/latest_queries.rb  |  32 ++-
+ plugins/discourse-topic-voting/plugin.rb      |  16 +-
+ spec/lib/topic_list_data/auth_spec.rb         |  22 ++
+ spec/lib/topic_list_data/page_spec.rb         |  42 ++++
+ 45 files changed, 958 insertions(+), 908 deletions(-)
+ create mode 100644 spec/lib/topic_list_data/auth_spec.rb
+ create mode 100644 spec/lib/topic_list_data/page_spec.rb
+
+diff --git a/Gemfile b/Gemfile
+index 646d619df89..57ef678e906 100644
+--- a/Gemfile
++++ b/Gemfile
+@@ -92,6 +92,7 @@ gem "omniauth-google-oauth2", require: false
+ gem "oj"
+ 
+ gem "pg"
++gem "qsql", path: "plugins/discourse-qsql-bench/vendor/qsql-phase4", require: false
+ gem "mini_sql"
+ gem "pry-rails", require: false
+ gem "rtlcss", require: false
+diff --git a/Gemfile.lock b/Gemfile.lock
+index f0894e23d19..4edae0f3e1e 100644
+--- a/Gemfile.lock
++++ b/Gemfile.lock
+@@ -55,6 +55,12 @@ PATH
+       migrations-core
+       zeitwerk
+ 
++PATH
++  remote: plugins/discourse-qsql-bench/vendor/qsql-phase4
++  specs:
++    qsql (0.1.0)
++      pg (>= 1.5)
++
+ GEM
+   remote: https://rubygems.org/
+   specs:
+@@ -931,6 +937,7 @@ DEPENDENCIES
+   propshaft
+   pry-rails
+   puma
++  qsql!
+   rack (< 3)
+   rack-mini-profiler
+   rack-protection
+@@ -1204,6 +1211,7 @@ CHECKSUMS
+   pry-rails (0.3.11) sha256=a69e28e24a34d75d1f60bcf241192a54253f8f7ef8a62cba1e75750a9653593d
+   public_suffix (7.0.5) sha256=1a8bb08f1bbea19228d3bed6e5ed908d1cb4f7c2726d18bd9cadf60bc676f623
+   puma (8.0.2) sha256=c8ed871dfbbe66448ea9ffd46692342d9804d4071522b52b5331b7b6e7b686fb
++  qsql (0.1.0)
+   racc (1.8.1) sha256=4a7f6929691dbec8b5209a0b373bc2614882b55fc5d2e447a21aaa691303d62f
+   rack (2.2.25) sha256=a5b3cd8f2df29c36ede21aa797c21e643f06792fae7487926102e06abe6da0b8
+   rack-mini-profiler (5.0.0) sha256=99c5ba087fa91c8d9ba80a43f6b2213f1ebead6e863d49286170129d391302e1
+diff --git a/app/models/topic_list.rb b/app/models/topic_list.rb
+index 8a7525f87bd..a7a0f184826 100644
+--- a/app/models/topic_list.rb
++++ b/app/models/topic_list.rb
+@@ -8,14 +8,14 @@ class TopicList
+ 
+   def self.on_preload(plugin: nil, &block)
+     (@preload ||= {})[block] = plugin
+-    TopicListData::Compatibility.hooks_changed! if defined?(Qsql)
++    TopicListData::Compatibility.hooks_changed!
+   end
+ 
+   def self.cancel_preload(&blk)
+     if @preload
+       @preload.delete blk
+       @preload = nil if @preload.empty?
+-      TopicListData::Compatibility.hooks_changed! if defined?(Qsql)
++      TopicListData::Compatibility.hooks_changed!
+     end
+   end
+ 
+@@ -25,7 +25,7 @@ class TopicList
+ 
+   def self.on_preload_user_ids(enabled: -> { true }, plugin: nil, &block)
+     (@preload_user_ids ||= Set.new) << { block:, enabled:, plugin: }
+-    TopicListData::Compatibility.hooks_changed! if defined?(Qsql)
++    TopicListData::Compatibility.hooks_changed!
+   end
+ 
+   def self.each_preload_registration
+diff --git a/config/application.rb b/config/application.rb
+index a41ca6092d5..64081175a1b 100644
+--- a/config/application.rb
++++ b/config/application.rb
+@@ -5,6 +5,7 @@ require "active_record/railtie"
+ require "action_controller/railtie"
+ require "action_view/railtie"
+ require "action_mailer/railtie"
++require "qsql/rails"
+ 
+ # Plugin related stuff
+ require_relative "../lib/plugin"
+@@ -91,6 +92,12 @@ module Discourse
+     require "highlight_js"
+ 
+     config.load_defaults 8.1
++    config.qsql.query_globs = %w[
++      lib/topic_list_data/*_queries.rb
++      plugins/*/lib/**/{latest_queries,topic_list_queries}.rb
++    ]
++    config.qsql.skip_boot = GlobalSetting.skip_db?
++    config.qsql.notifications = ENV["QSQL_NOTIFICATIONS"] != "0"
+     # Existing permalink targets and redirect settings can contain path-relative URLs.
+     config.action_controller.action_on_path_relative_redirect = :log
+     config.yjit = GlobalSetting.yjit_enabled
+diff --git a/lib/discourse_plugin_registry.rb b/lib/discourse_plugin_registry.rb
+index 68df81e9753..adbc0745095 100644
+--- a/lib/discourse_plugin_registry.rb
++++ b/lib/discourse_plugin_registry.rb
+@@ -100,7 +100,7 @@ class DiscoursePluginRegistry
+   define_filtered_register :topic_preloader_associations do
+     def self.register_topic_preloader_association(value, plugin)
+       result = _raw_topic_preloader_associations << { plugin:, value: }
+-      TopicListData::Compatibility.hooks_changed! if defined?(Qsql)
++      TopicListData::Compatibility.hooks_changed!
+       result
+     end
+   end
+@@ -296,14 +296,14 @@ class DiscoursePluginRegistry
+       raise "Clearing modifiers during a plugin spec run will affect all future specs. Use unregister_modifier instead."
+     end
+     @modifiers = nil
+-    TopicListData::Compatibility.hooks_changed! if defined?(Qsql)
++    TopicListData::Compatibility.hooks_changed!
+   end
+ 
+   def self.register_modifier(plugin_instance, name, &blk)
+     @modifiers ||= {}
+     modifiers = @modifiers[name] ||= []
+     result = modifiers << [plugin_instance, blk]
+-    TopicListData::Compatibility.modifier_changed!(name) if defined?(Qsql)
++    TopicListData::Compatibility.modifier_changed!(name)
+     result
+   end
+ 
+@@ -321,7 +321,7 @@ class DiscoursePluginRegistry
+     raise "no modifier found for that plugin/block combination" if !i
+ 
+     result = modifiers_for_name.delete_at(i)
+-    TopicListData::Compatibility.modifier_changed!(name) if defined?(Qsql)
++    TopicListData::Compatibility.modifier_changed!(name)
+     result
+   end
+ 
+@@ -354,8 +354,6 @@ class DiscoursePluginRegistry
+     found_register = @@register_names.detect { |name| name == register_name }
+ 
+     instance_variable_set(:"@#{found_register}", nil) if found_register
+-    if register_name == :topic_preloader_associations && defined?(Qsql)
+-      TopicListData::Compatibility.hooks_changed!
+-    end
++    TopicListData::Compatibility.hooks_changed! if register_name == :topic_preloader_associations
+   end
+ end
+diff --git a/lib/topic_list_data.rb b/lib/topic_list_data.rb
+index e0dbf25117e..337e7cb4e55 100644
+--- a/lib/topic_list_data.rb
++++ b/lib/topic_list_data.rb
+@@ -15,10 +15,6 @@ module TopicListData
+     Thread.current[:topic_list_data_db] = previous
+   end
+ 
+-  def self.load_queries!
+-    Dir[File.join(__dir__, "topic_list_data", "*_queries.rb")].sort.each { |file| require file }
+-  end
+-
+   def self.extensions = (@extensions ||= {})
+ 
+   def self.register(name, loader:, fields:, plugin: nil, ported_hooks: [])
+diff --git a/lib/topic_list_data/AGENTS.md b/lib/topic_list_data/AGENTS.md
+index 6d6a8ce6676..0fc953b93eb 100644
+--- a/lib/topic_list_data/AGENTS.md
++++ b/lib/topic_list_data/AGENTS.md
+@@ -1,40 +1,34 @@
+ # Native Latest
+ 
+-The benchmark Rack selector checks compatibility **before auth**. `ListController` →
++The benchmark Rack selector checks compatibility before auth. `ListController` →
+ `Page.load` → named queries and plugin loaders → `Renderer.dump`. Unknown legacy
+ list/query/preload hooks fall back to AR. Only declare `ported_hooks` for legacy
+ hooks the native extension actually replaces; pass the owning plugin instance.
+ 
+ `Latest.variant(*parts)` selects the statement on each request. Unseen variants
+-compile on first use; `qsql check` covers every valid combination independently.
++compile on first use; `rake qsql:check:json` checks every valid combination.
++Declare standalone queries in `lib/topic_list_data/*_queries.rb` or a plugin's
++`lib/**/{latest_queries,topic_list_queries}.rb`. They must load without Rails.
+ 
+-## Add a field: Post Voting title length
++## Add a field
+ 
+-The example emits `verify3_vote_topic_title_length` **only** on post-voting topics.
+-All four files live in `plugins/discourse-post-voting/`:
++Register the extension with `TopicListData.register` in the plugin's initialization.
++Extension names and field ownership must be unique. Only return declared keys.
++Add the field to the legacy serializer as well so both paths agree, including order.
+ 
+-1. `lib/post_voting/latest_queries.rb`: standalone `PostVoting::LatestQueries`
+-   (no Rails dependencies). Inside `if defined?(Qsql)`, `extend Qsql::Queries` and
+-   declare `TitleLengths = many("SELECT id, char_length(title) AS title_length FROM topics WHERE id = ANY(:ids)")`.
+-   The guard lets ordinary Rails eager loading work without qsql. The checker
+-   finds **tracked** `*_queries.rb` files containing `extend Qsql::Queries`; stage
+-   a new file before running it.
+-2. `lib/post_voting/latest.rb`: `require_relative "latest_queries"` so boot loads
+-   the query before qsql compiles it. `load(page)` calls
+-   `LatestQueries::TitleLengths.call(page.db, ids: page.ids).index_by(&:id)`, or
+-   returns `nil` if disabled. In the existing post-voting branch of
+-   `fields(page, topic, attachment)`, return
+-   `{ is_post_voting: true, verify3_vote_topic_title_length: attachment.title_length }`;
+-   return `{}` in the other branch. Omission is not `nil`. Don't access AR here.
+-3. `plugin.rb`: inside the existing `if defined?(Qsql)`, require `latest` and
+-   add `verify3_vote_topic_title_length` to `TopicListData.register(:post_voting, …, fields: …)`.
+-   Extension names and field ownership must be unique. Only declared keys may be returned.
+-4. `extensions/topic_list_item_serializer_extension.rb`: also declare the legacy
+-   attribute **after** `:is_post_voting` (`base.attributes :is_post_voting, :verify3_vote_topic_title_length`).
+-   Return `object.title.length`; `include_verify3_vote_topic_title_length?` returns
+-   `object.is_post_voting?`. The native renderer uses the legacy declaration order,
+-   not the order in the loader's hash. Keep the include conditions identical.
++- `queue(page, pipeline)` optionally queues reads based on `page.ids`,
++  `page.category_ids`, page topics, and viewer permissions. Return a result
++  handle (or related handles/context), or `nil` to disable the extension for
++  this request. Do not read handles inside `queue`; do not perform writes.
++- `load(page, queued)` consumes the queued handles via `.value` after the
++  shared batch drains. Return attachments keyed by topic ID. Queries that
++  need the first batch's results can run here; batch them if independent.
++- `fields(page, topic, attachment)` returns the fields to serialize; a field
++  omitted from the hash is not the same as `nil`. No database reads here.
++  A fields-only extension can omit `queue` and `load`; its attachment is `nil`.
++- `poster_user_ids(attachment)` optionally contributes IDs for poster hydration.
+ 
+-The full worked diff is `verify3/scratch.patch` in the benchmark checkout.
+-From there run `bash phase3/check.sh`, `bash phase3/run.sh parity`, and
+-`bash phase3/run.sh zero-sql`. Check both the field value and omission in the captured JSON.
++For example, a title-length field can declare `TitleLengths = many(<<~SQL).index_by(:id).skip_if_empty(:ids)`
++with `SELECT id, char_length(title) AS title_length FROM topics WHERE id = ANY(:ids)`.
++Queue it with `pipeline.call(LatestQueries::TitleLengths, ids: page.ids)` and return
++`queued.value` from `load`. In `fields`, emit the length from the topic's attachment.
+diff --git a/lib/topic_list_data/access_queries.rb b/lib/topic_list_data/access_queries.rb
+index e7c2ca48f67..ede75ee65cf 100644
+--- a/lib/topic_list_data/access_queries.rb
++++ b/lib/topic_list_data/access_queries.rb
+@@ -2,76 +2,74 @@
+ 
+ module TopicListData
+   module AccessQueries
+-    if defined?(Qsql)
+-      extend Qsql::Queries
++    extend Qsql::Queries
+ 
+-      GroupIds = column "SELECT group_id FROM group_users WHERE user_id = :user_id"
+-      PublicCategoryIds = column "SELECT id FROM categories WHERE NOT read_restricted"
+-      AdminSecureCategoryIds = column "SELECT id FROM categories WHERE read_restricted ORDER BY id"
++    GroupIds = column "SELECT group_id FROM group_users WHERE user_id = :user_id"
++    PublicCategoryIds = column "SELECT id FROM categories WHERE NOT read_restricted"
++    AdminSecureCategoryIds = column "SELECT id FROM categories WHERE read_restricted ORDER BY id"
+ 
+-      SecureCategoryIds = column <<~SQL
+-        SELECT c.id
+-        FROM categories c
+-        WHERE c.id IN (
+-          SELECT cg.category_id FROM category_groups cg
+-          WHERE cg.group_id = :logged_in
+-          UNION
+-          SELECT cg.category_id FROM category_groups cg
+-          JOIN groups g ON g.id = cg.group_id
+-          JOIN group_users gu ON gu.group_id = g.id AND gu.user_id = :user_id
+-        )
+-        ORDER BY c.id
+-      SQL
++    SecureCategoryIds = column <<~SQL
++      SELECT c.id
++      FROM categories c
++      WHERE c.id IN (
++        SELECT cg.category_id FROM category_groups cg
++        WHERE cg.group_id = :logged_in
++        UNION
++        SELECT cg.category_id FROM category_groups cg
++        JOIN groups g ON g.id = cg.group_id
++        JOIN group_users gu ON gu.group_id = g.id AND gu.user_id = :user_id
++      )
++      ORDER BY c.id
++    SQL
+ 
+-      CanCreateTopic = value <<~SQL
+-        SELECT EXISTS (
+-          SELECT 1 FROM categories c
+-          WHERE
+-            /*uncategorized*/
+-            (
+-              /*staged*/
+-              (NOT c.read_restricted AND NOT EXISTS (
+-                SELECT 1 FROM category_groups WHERE category_id = c.id
+-              ))
+-              OR EXISTS (
+-                SELECT 1 FROM category_groups cg
+-                WHERE cg.category_id = c.id AND cg.permission_type = :full
+-                  AND (cg.group_id = :everyone OR cg.group_id = :logged_in OR cg.group_id IN (
+-                    SELECT group_id FROM group_users WHERE user_id = :user_id
+-                  ))
+-              )
++    CanCreateTopic = value <<~SQL
++      SELECT EXISTS (
++        SELECT 1 FROM categories c
++        WHERE
++          /*uncategorized*/
++          (
++            /*staged*/
++            (NOT c.read_restricted AND NOT EXISTS (
++              SELECT 1 FROM category_groups WHERE category_id = c.id
++            ))
++            OR EXISTS (
++              SELECT 1 FROM category_groups cg
++              WHERE cg.category_id = c.id AND cg.permission_type = :full
++                AND (cg.group_id = :everyone OR cg.group_id = :logged_in OR cg.group_id IN (
++                  SELECT group_id FROM group_users WHERE user_id = :user_id
++                ))
+             )
+-        ) AS allowed
+-      SQL
++          )
++      ) AS allowed
++    SQL
+ 
+-      CanCreateTopic.optional :uncategorized, "c.id <> :uncategorized AND"
+-      CanCreateTopic.optional :staged,
+-                              "(length(coalesce(c.email_in, '')) > 0 AND c.email_in_allow_strangers) OR"
+-      CanCreateTopicUncategorizedRestricted = CanCreateTopic.variant(:uncategorized)
+-      CanCreateTopicStaged = CanCreateTopic.variant(:staged)
+-      CanCreateTopicStagedUncategorizedRestricted = CanCreateTopic.variant(:staged, :uncategorized)
++    CanCreateTopic.optional :uncategorized, "c.id <> :uncategorized AND"
++    CanCreateTopic.optional :staged,
++                            "(length(coalesce(c.email_in, '')) > 0 AND c.email_in_allow_strangers) OR"
++    CanCreateTopicUncategorizedRestricted = CanCreateTopic.variant(:uncategorized)
++    CanCreateTopicStaged = CanCreateTopic.variant(:staged)
++    CanCreateTopicStagedUncategorizedRestricted = CanCreateTopic.variant(:staged, :uncategorized)
+ 
+-      ModeratedCategoryIds = column <<~SQL
+-        SELECT cmg.category_id
+-        FROM category_moderation_groups cmg
+-        JOIN groups g ON g.id = cmg.group_id
+-        JOIN group_users gu ON gu.group_id = g.id
+-        JOIN categories c ON c.id = cmg.category_id
+-        WHERE gu.user_id = :user_id
+-      SQL
++    ModeratedCategoryIds = column <<~SQL
++      SELECT cmg.category_id
++      FROM category_moderation_groups cmg
++      JOIN groups g ON g.id = cmg.group_id
++      JOIN group_users gu ON gu.group_id = g.id
++      JOIN categories c ON c.id = cmg.category_id
++      WHERE gu.user_id = :user_id
++    SQL
+ 
+-      SpamStats = one <<~SQL
+-        SELECT COALESCE(SUM(rs.score), 0) AS total_spam_score,
+-               COUNT(DISTINCT rs.user_id) AS spam_user_count
+-        FROM reviewables r JOIN reviewable_scores rs ON rs.reviewable_id = r.id
+-        WHERE r.target_created_by_id = :user_id AND rs.reviewable_score_type = :spam_type
+-          AND rs.status IN (:pending, :agreed)
+-      SQL
++    SpamStats = one <<~SQL
++      SELECT COALESCE(SUM(rs.score), 0) AS total_spam_score,
++             COUNT(DISTINCT rs.user_id) AS spam_user_count
++      FROM reviewables r JOIN reviewable_scores rs ON rs.reviewable_id = r.id
++      WHERE r.target_created_by_id = :user_id AND rs.reviewable_score_type = :spam_type
++        AND rs.status IN (:pending, :agreed)
++    SQL
+ 
+-      PluginValue = one <<~SQL
+-        SELECT type_name, value FROM plugin_store_rows WHERE plugin_name = :plugin_name AND key = :key
+-        LIMIT 1
+-      SQL
+-    end
++    PluginValue = one <<~SQL
++      SELECT type_name, value FROM plugin_store_rows WHERE plugin_name = :plugin_name AND key = :key
++      LIMIT 1
++    SQL
+   end
+ end
+diff --git a/lib/topic_list_data/auth.rb b/lib/topic_list_data/auth.rb
+index c6a021b255e..36fa9daf837 100644
+--- a/lib/topic_list_data/auth.rb
++++ b/lib/topic_list_data/auth.rb
+@@ -8,21 +8,10 @@ module TopicListData
+       end
+     end
+ 
+-    # qsql issues these writes on Rails' lease but does not go through the
+-    # adapter SQL classifier. Honor Rails' logical write-prevention role too.
+-    def self.write(statement, **binds)
+-      adapter = ActiveRecord::Base.lease_connection
+-      raise ActiveRecord::ReadOnlyError, "Write blocked on read-only connection" if adapter.preventing_writes?
+-
+-      statement.call(TopicListData.db, **binds)
+-    rescue PG::ReadOnlySqlTransaction => error
+-      raise ActiveRecord::ReadOnlyError, error.message
+-    end
+-
+     def self.developer_ids
+-      Developer.id_cache.defer_get_set("ids") do
+-        AuthQueries::DeveloperIds.call(TopicListData.db).to_set
+-      end
++      Developer
++        .id_cache
++        .defer_get_set("ids") { AuthQueries::DeveloperIds.call(TopicListData.db).to_set }
+     end
+ 
+     class Viewer
+@@ -151,7 +140,8 @@ module TopicListData
+       end
+ 
+       def avatar_template
+-        if is_system_user? && SiteSetting.logo_small && SiteSetting.use_site_small_logo_as_system_avatar
++        if is_system_user? && SiteSetting.logo_small &&
++             SiteSetting.use_site_small_logo_as_system_avatar
+           Discourse.store.cdn_url(SiteSetting.logo_small.url)
+         else
+           User.avatar_template(username, uploaded_avatar_id)
+@@ -179,7 +169,8 @@ module TopicListData
+ 
+       def treat_as_new_topic_start_date
+         duration =
+-          @row.new_topic_duration_minutes || SiteSetting.default_other_new_topic_duration_minutes.to_i
++          @row.new_topic_duration_minutes ||
++            SiteSetting.default_other_new_topic_duration_minutes.to_i
+         start =
+           case duration
+           when User::NewTopicDuration::ALWAYS
+@@ -222,8 +213,8 @@ module TopicListData
+       end
+ 
+       def self.log(action, record, token, info)
+-        Auth.write(
+-          AuthQueries::TokenLog,
++        AuthQueries::TokenLog.call(
++          TopicListData.db,
+           action:,
+           token_id: record&.id,
+           user_id: record&.user_id,
+@@ -238,12 +229,12 @@ module TopicListData
+       def record_seen(token, info)
+         if auth_token != token && @row.prev_auth_token == token && auth_token_seen
+           changed =
+-            Auth.write(AuthQueries::MarkUnseen, id:, token:, cutoff: 1.minute.ago)
++            AuthQueries::MarkUnseen.call(TopicListData.db, id:, token:, cutoff: 1.minute.ago)
+           # Keep the previous seen state in this request so the client has another
+           # chance to receive the current cookie, matching UserAuthToken.lookup.
+           action = changed.zero? ? "prev seen token unchanged" : "prev seen token"
+         elsif info&.[](:seen) && !auth_token_seen && auth_token == token
+-          changed = Auth.write(AuthQueries::MarkSeen, id:, token:, now: Time.zone.now)
++          changed = AuthQueries::MarkSeen.call(TopicListData.db, id:, token:, now: Time.zone.now)
+           @auth_token_seen = true if changed == 1
+           action = changed.zero? ? "seen wrong token" : "seen token"
+         end
+@@ -268,9 +259,11 @@ module TopicListData
+         token = SecureRandom.hex(16)
+         user_agent = info&.[](:user_agent) || @row.user_agent
+         client_ip = (info&.[](:client_ip) || @row.client_ip)&.to_s
++        # qsql's Rails pre-send write guard only covers exec, not UPDATE RETURNING.
++        TopicListData.db.check_write!(AuthQueries::Rotate)
+         row =
+-          Auth.write(
+-            AuthQueries::Rotate,
++          AuthQueries::Rotate.call(
++            TopicListData.db,
+             id:,
+             user_agent:,
+             client_ip:,
+diff --git a/lib/topic_list_data/auth_queries.rb b/lib/topic_list_data/auth_queries.rb
+index 1753b712dd8..e96acf5e8a4 100644
+--- a/lib/topic_list_data/auth_queries.rb
++++ b/lib/topic_list_data/auth_queries.rb
+@@ -2,80 +2,78 @@
+ 
+ module TopicListData
+   module AuthQueries
+-    if defined?(Qsql)
+-      extend Qsql::Queries
++    extend Qsql::Queries
+ 
+-      fragment :token_columns, <<~SQL
+-        id, user_id, auth_token, prev_auth_token, auth_token_seen,
+-        authenticated_with_oauth, host(client_ip) AS client_ip, user_agent, rotated_at,
+-        impersonated_user_id, impersonation_expires_at
+-      SQL
++    fragment :token_columns, <<~SQL
++      id, user_id, auth_token, prev_auth_token, auth_token_seen,
++      authenticated_with_oauth, host(client_ip) AS client_ip, user_agent, rotated_at,
++      impersonated_user_id, impersonation_expires_at
++    SQL
+ 
+-      Token = one <<~SQL
+-        SELECT {token_columns}
+-        FROM user_auth_tokens
+-        WHERE rotated_at > :cutoff AND (auth_token = :token OR prev_auth_token = :token)
+-        ORDER BY id
+-        LIMIT 1
+-      SQL
++    Token = one <<~SQL
++      SELECT {token_columns}
++      FROM user_auth_tokens
++      WHERE rotated_at > :cutoff AND (auth_token = :token OR prev_auth_token = :token)
++      ORDER BY id
++      LIMIT 1
++    SQL
+ 
+-      Viewer = one <<~SQL
+-        SELECT id, username, username_lower, name, active, approved, admin, moderator, staged,
+-               trust_level, locale, suspended_till, silenced_till, uploaded_avatar_id,
+-               created_at, first_seen_at, previous_visit_at, host(ip_address) AS ip_address
+-        FROM users
+-        WHERE id = :id
+-      SQL
++    Viewer = one <<~SQL
++      SELECT id, username, username_lower, name, active, approved, admin, moderator, staged,
++             trust_level, locale, suspended_till, silenced_till, uploaded_avatar_id,
++             created_at, first_seen_at, previous_visit_at, host(ip_address) AS ip_address
++      FROM users
++      WHERE id = :id
++    SQL
+ 
+-      Options = one <<~SQL
+-        SELECT theme_ids, theme_key_seq, homepage_id, new_topic_duration_minutes,
+-               watched_precedence_over_muted, show_original_content, understood_languages
+-        FROM user_options
+-        WHERE user_id = :id
+-      SQL
++    Options = one <<~SQL
++      SELECT theme_ids, theme_key_seq, homepage_id, new_topic_duration_minutes,
++             watched_precedence_over_muted, show_original_content, understood_languages
++      FROM user_options
++      WHERE user_id = :id
++    SQL
+ 
+-      Stats = one <<~SQL
+-        SELECT first_unread_at, new_since
+-        FROM user_stats
+-        WHERE user_id = :id
+-      SQL
++    Stats = one <<~SQL
++      SELECT first_unread_at, new_since
++      FROM user_stats
++      WHERE user_id = :id
++    SQL
+ 
+-      Email = value <<~SQL
+-        SELECT email FROM user_emails WHERE user_id = :id AND "primary"
+-        LIMIT 1
+-      SQL
++    Email = value <<~SQL
++      SELECT email FROM user_emails WHERE user_id = :id AND "primary"
++      LIMIT 1
++    SQL
+ 
+-      IsAnonymous = value <<~SQL
+-        SELECT EXISTS (SELECT 1 FROM anonymous_users WHERE user_id = :id) AS anonymous
+-      SQL
++    IsAnonymous = value <<~SQL
++      SELECT EXISTS (SELECT 1 FROM anonymous_users WHERE user_id = :id) AS anonymous
++    SQL
+ 
+-      DeveloperIds = column "SELECT user_id FROM developers"
++    DeveloperIds = column "SELECT user_id FROM developers"
+ 
+-      MarkUnseen = exec <<~SQL
+-        UPDATE user_auth_tokens SET auth_token_seen = FALSE
+-        WHERE id = :id AND prev_auth_token = :token AND rotated_at < :cutoff
+-      SQL
++    MarkUnseen = exec <<~SQL
++      UPDATE user_auth_tokens SET auth_token_seen = FALSE
++      WHERE id = :id AND prev_auth_token = :token AND rotated_at < :cutoff
++    SQL
+ 
+-      MarkSeen = exec <<~SQL
+-        UPDATE user_auth_tokens SET auth_token_seen = TRUE, seen_at = :now
+-        WHERE id = :id AND auth_token = :token
+-      SQL
++    MarkSeen = exec <<~SQL
++      UPDATE user_auth_tokens SET auth_token_seen = TRUE, seen_at = :now
++      WHERE id = :id AND auth_token = :token
++    SQL
+ 
+-      Rotate = one <<~SQL
+-        UPDATE user_auth_tokens
+-        SET auth_token_seen = FALSE, seen_at = NULL,
+-            user_agent = :user_agent, client_ip = :client_ip,
+-            prev_auth_token = CASE WHEN auth_token_seen THEN auth_token ELSE prev_auth_token END,
+-            auth_token = :token, rotated_at = :now
+-        WHERE id = :id AND (auth_token_seen OR rotated_at < :safeguard)
+-        RETURNING {token_columns}
+-      SQL
++    Rotate = one <<~SQL
++      UPDATE user_auth_tokens
++      SET auth_token_seen = FALSE, seen_at = NULL,
++          user_agent = :user_agent, client_ip = :client_ip,
++          prev_auth_token = CASE WHEN auth_token_seen THEN auth_token ELSE prev_auth_token END,
++          auth_token = :token, rotated_at = :now
++      WHERE id = :id AND (auth_token_seen OR rotated_at < :safeguard)
++      RETURNING {token_columns}
++    SQL
+ 
+-      TokenLog = exec <<~SQL
+-        INSERT INTO user_auth_token_logs
+-          (action, user_auth_token_id, user_id, auth_token, user_agent, client_ip, path, created_at)
+-        VALUES (:action, :token_id, :user_id, :token, :user_agent, :client_ip, :path, :now)
+-      SQL
+-    end
++    TokenLog = exec <<~SQL
++      INSERT INTO user_auth_token_logs
++        (action, user_auth_token_id, user_id, auth_token, user_agent, client_ip, path, created_at)
++      VALUES (:action, :token_id, :user_id, :token, :user_agent, :client_ip, :path, :now)
++    SQL
+   end
+ end
+diff --git a/lib/topic_list_data/auth_theme_queries.rb b/lib/topic_list_data/auth_theme_queries.rb
+index 6dcef67eccc..d3ab8b09458 100644
+--- a/lib/topic_list_data/auth_theme_queries.rb
++++ b/lib/topic_list_data/auth_theme_queries.rb
+@@ -2,50 +2,48 @@
+ 
+ module TopicListData
+   module AuthThemeQueries
+-    if defined?(Qsql)
+-      extend Qsql::Queries
+-
+-      ThemeIds = column "SELECT id FROM themes"
+-      ParentThemeIds = column "SELECT id FROM themes WHERE NOT component"
+-      UserThemeIds = column "SELECT id FROM themes WHERE user_selectable OR id = :default_id"
+-
+-      ThemeComponents = column <<~SQL
+-        SELECT child_theme_id FROM child_themes WHERE parent_theme_id = :parent_id
+-      SQL
+-
+-      AllowedRemoteThemeIds = column <<~SQL
+-        SELECT t.id FROM themes t JOIN remote_themes r ON r.id = t.remote_theme_id
+-        WHERE r.remote_url = ANY(:urls)
+-      SQL
+-
+-      ThemeAvailability = many <<~SQL
+-        SELECT t.id, t.enabled, r.minimum_discourse_version, r.maximum_discourse_version
+-        FROM themes t LEFT JOIN remote_themes r ON r.id = t.remote_theme_id
+-        WHERE t.id = ANY(:ids)
+-      SQL
+-
+-      ThumbnailSizes = column <<~SQL
+-        SELECT topic_thumbnail_sizes FROM theme_modifier_sets
+-        WHERE theme_id = ANY(:ids) AND topic_thumbnail_sizes IS NOT NULL
+-      SQL
+-
+-      SerializeExcerpts = value <<~SQL
+-        SELECT EXISTS (
+-          SELECT 1 FROM theme_modifier_sets WHERE theme_id = ANY(:ids) AND serialize_topic_excerpts
+-        ) AS enabled
+-      SQL
+-
+-      SerializeOpLikesData = value <<~SQL
+-        SELECT EXISTS (
+-          SELECT 1 FROM theme_modifier_sets WHERE theme_id = ANY(:ids) AND serialize_topic_op_likes_data
+-        ) AS enabled
+-      SQL
+-
+-      SerializeIsHot = value <<~SQL
+-        SELECT EXISTS (
+-          SELECT 1 FROM theme_modifier_sets WHERE theme_id = ANY(:ids) AND serialize_topic_is_hot
+-        ) AS enabled
+-      SQL
+-    end
++    extend Qsql::Queries
++
++    ThemeIds = column "SELECT id FROM themes"
++    ParentThemeIds = column "SELECT id FROM themes WHERE NOT component"
++    UserThemeIds = column "SELECT id FROM themes WHERE user_selectable OR id = :default_id"
++
++    ThemeComponents = column <<~SQL
++      SELECT child_theme_id FROM child_themes WHERE parent_theme_id = :parent_id
++    SQL
++
++    AllowedRemoteThemeIds = column <<~SQL
++      SELECT t.id FROM themes t JOIN remote_themes r ON r.id = t.remote_theme_id
++      WHERE r.remote_url = ANY(:urls)
++    SQL
++
++    ThemeAvailability = many <<~SQL
++      SELECT t.id, t.enabled, r.minimum_discourse_version, r.maximum_discourse_version
++      FROM themes t LEFT JOIN remote_themes r ON r.id = t.remote_theme_id
++      WHERE t.id = ANY(:ids)
++    SQL
++
++    ThumbnailSizes = column <<~SQL
++      SELECT topic_thumbnail_sizes FROM theme_modifier_sets
++      WHERE theme_id = ANY(:ids) AND topic_thumbnail_sizes IS NOT NULL
++    SQL
++
++    SerializeExcerpts = value <<~SQL
++      SELECT EXISTS (
++        SELECT 1 FROM theme_modifier_sets WHERE theme_id = ANY(:ids) AND serialize_topic_excerpts
++      ) AS enabled
++    SQL
++
++    SerializeOpLikesData = value <<~SQL
++      SELECT EXISTS (
++        SELECT 1 FROM theme_modifier_sets WHERE theme_id = ANY(:ids) AND serialize_topic_op_likes_data
++      ) AS enabled
++    SQL
++
++    SerializeIsHot = value <<~SQL
++      SELECT EXISTS (
++        SELECT 1 FROM theme_modifier_sets WHERE theme_id = ANY(:ids) AND serialize_topic_is_hot
++      ) AS enabled
++    SQL
+   end
+ end
+diff --git a/lib/topic_list_data/categories_queries.rb b/lib/topic_list_data/categories_queries.rb
+index bf0ee2b4411..b792eaeb2cb 100644
+--- a/lib/topic_list_data/categories_queries.rb
++++ b/lib/topic_list_data/categories_queries.rb
+@@ -2,37 +2,35 @@
+ 
+ module TopicListData
+   module CategoriesQueries
+-    if defined?(Qsql)
+-      extend Qsql::Queries
++    extend Qsql::Queries
+ 
+-      PageCategories = many <<~SQL
+-        SELECT id, name, slug, color, text_color, parent_category_id, read_restricted,
+-               style_type, icon, emoji
+-        FROM categories WHERE id = ANY(:ids)
+-          OR id IN (SELECT parent_category_id FROM categories WHERE id = ANY(:ids))
+-      SQL
++    PageCategories = many(<<~SQL).index_by(:id).skip_if_empty(:ids)
++      SELECT id, name, slug, color, text_color, parent_category_id, read_restricted,
++             style_type, icon, emoji
++      FROM categories WHERE id = ANY(:ids)
++        OR id IN (SELECT parent_category_id FROM categories WHERE id = ANY(:ids))
++    SQL
+ 
+-      CategoryUsers = many <<~SQL
+-        SELECT category_id, notification_level FROM category_users
+-        WHERE user_id = :viewer AND category_id = ANY(:ids)
+-      SQL
++    CategoryUsers = many(<<~SQL).index_by(:category_id).skip_if_empty(:ids)
++      SELECT category_id, notification_level FROM category_users
++      WHERE user_id = :viewer AND category_id = ANY(:ids)
++    SQL
+ 
+-      # Explicit settings override parents; absence inherits the nearest setting.
+-      Notifications = many <<~SQL
+-        SELECT c.id AS category_id, cu.notification_level,
+-               COALESCE(cu.notification_level, pu.notification_level, /*grandparent_level*/ :default_level) AS effective_level
+-        FROM categories c
+-        LEFT JOIN category_users cu ON cu.category_id = c.id AND cu.user_id = :viewer
+-        LEFT JOIN category_users pu ON pu.category_id = c.parent_category_id AND pu.user_id = :viewer
+-        /*grandparent_join*/
+-      SQL
+-      Notifications.optional :three_levels,
+-                             grandparent_level: "gu.notification_level,",
+-                             grandparent_join: <<~SQL
+-                               LEFT JOIN categories p ON p.id = c.parent_category_id
+-                               LEFT JOIN category_users gu ON gu.category_id = p.parent_category_id AND gu.user_id = :viewer
+-                             SQL
+-      ThreeLevelNotifications = Notifications.variant(:three_levels)
+-    end
++    # Explicit settings override parents; absence inherits the nearest setting.
++    Notifications = many <<~SQL
++      SELECT c.id AS category_id, cu.notification_level,
++             COALESCE(cu.notification_level, pu.notification_level, /*grandparent_level*/ :default_level) AS effective_level
++      FROM categories c
++      LEFT JOIN category_users cu ON cu.category_id = c.id AND cu.user_id = :viewer
++      LEFT JOIN category_users pu ON pu.category_id = c.parent_category_id AND pu.user_id = :viewer
++      /*grandparent_join*/
++    SQL
++    Notifications.optional :three_levels,
++                           grandparent_level: "gu.notification_level,",
++                           grandparent_join: <<~SQL
++                             LEFT JOIN categories p ON p.id = c.parent_category_id
++                             LEFT JOIN category_users gu ON gu.category_id = p.parent_category_id AND gu.user_id = :viewer
++                           SQL
++    ThreeLevelNotifications = Notifications.variant(:three_levels)
+   end
+ end
+diff --git a/lib/topic_list_data/flags_queries.rb b/lib/topic_list_data/flags_queries.rb
+index 7db4f50bf20..7024efcd937 100644
+--- a/lib/topic_list_data/flags_queries.rb
++++ b/lib/topic_list_data/flags_queries.rb
+@@ -2,14 +2,12 @@
+ 
+ module TopicListData
+   module FlagsQueries
+-    if defined?(Qsql)
+-      extend Qsql::Queries
++    extend Qsql::Queries
+ 
+-      AllFlags = tuples <<~SQL
+-        SELECT id, name, name_key, description, notify_type, auto_action_type, require_message,
+-               applies_to, position, enabled, score_type
+-        FROM flags ORDER BY position
+-      SQL
+-    end
++    AllFlags = tuples <<~SQL
++      SELECT id, name, name_key, description, notify_type, auto_action_type, require_message,
++             applies_to, position, enabled, score_type
++      FROM flags ORDER BY position
++    SQL
+   end
+ end
+diff --git a/lib/topic_list_data/media_queries.rb b/lib/topic_list_data/media_queries.rb
+index 2ab80288e71..ff33a679a28 100644
+--- a/lib/topic_list_data/media_queries.rb
++++ b/lib/topic_list_data/media_queries.rb
+@@ -2,22 +2,20 @@
+ 
+ module TopicListData
+   module MediaQueries
+-    if defined?(Qsql)
+-      extend Qsql::Queries
++    extend Qsql::Queries
+ 
+-      Uploads = many <<~SQL
+-        SELECT id, url, width, height, filesize, secure
+-        FROM uploads WHERE id = ANY(:ids)
+-      SQL
++    Uploads = many(<<~SQL).index_by(:id).skip_if_empty(:ids)
++      SELECT id, url, width, height, filesize, secure
++      FROM uploads WHERE id = ANY(:ids)
++    SQL
+ 
+-      Thumbnails = many <<~SQL
+-        SELECT id, upload_id, optimized_image_id, max_width, max_height
+-        FROM topic_thumbnails WHERE upload_id = ANY(:ids)
+-      SQL
++    Thumbnails = many(<<~SQL).group_by(:upload_id).skip_if_empty(:ids)
++      SELECT id, upload_id, optimized_image_id, max_width, max_height
++      FROM topic_thumbnails WHERE upload_id = ANY(:ids)
++    SQL
+ 
+-      OptimizedImages = many <<~SQL
+-        SELECT id, url, width, height, upload_id, extension FROM optimized_images WHERE id = ANY(:ids)
+-      SQL
+-    end
++    OptimizedImages = many(<<~SQL).index_by(:id).skip_if_empty(:ids)
++      SELECT id, url, width, height, upload_id, extension FROM optimized_images WHERE id = ANY(:ids)
++    SQL
+   end
+ end
+diff --git a/lib/topic_list_data/page.rb b/lib/topic_list_data/page.rb
+index b0c2e2bea1f..900a023dff7 100644
+--- a/lib/topic_list_data/page.rb
++++ b/lib/topic_list_data/page.rb
+@@ -13,6 +13,7 @@ module TopicListData
+                 :more_topics_url,
+                 :topics,
+                 :ids,
++                :category_ids,
+                 :topic_users,
+                 :category_users,
+                 :categories,
+@@ -46,30 +47,9 @@ module TopicListData
+     def load
+       @topics = Topics.load(db, viewer, guardian, options, per_page)
+       @ids = topics.map(&:id)
+-      category_ids = topics.filter_map(&:category_id).uniq
+-      @topic_users = rows(TopicsQueries::TopicUsers, ids, viewer: viewer.id).index_by(&:topic_id)
+-      @dismissed_topic_ids = rows(TopicsQueries::Dismissed, ids, viewer: viewer.id).to_set
+-      @first_posts = rows(TopicsQueries::FirstPosts, ids).index_by(&:topic_id)
+-      ids.each { |id| @first_posts[id] = nil unless @first_posts.key?(id) }
+-      @categories = rows(CategoriesQueries::PageCategories, category_ids).index_by(&:id)
+-      @category_users = load_category_users(category_ids)
+-      @tags_by_topic =
+-        (
+-          if SiteSetting.tagging_enabled
+-            rows(TopicsQueries::TopicTags, ids).group_by(&:topic_id)
+-          else
+-            EMPTY_HASH
+-          end
+-        )
+-      @nested_topic_ids =
+-        (
+-          if SiteSetting.nested_replies_enabled
+-            rows(TopicsQueries::NestedTopicIds, ids).to_set
+-          else
+-            EMPTY_LIST
+-          end
+-        )
+-      @extensions = load_extensions
++      @category_ids = topics.filter_map(&:category_id).uniq
++      @topic_upload_ids = topics.filter_map(&:image_upload_id).uniq
++      load_page_rows
+       load_posters
+       load_media
+       self
+@@ -108,19 +88,62 @@ module TopicListData
+ 
+     private
+ 
+-    def load_extensions
+-      return EMPTY_LIST if ids.empty?
+-
+-      TopicListData.extensions.values.filter_map do |extension|
+-        attachments = extension.loader.load(self)
+-        [extension, attachments] if attachments
+-      end
++    def load_page_rows
++      core, extensions =
++        db.pipeline do |pipeline|
++          [
++            queue_page_rows(pipeline),
++            (
++              if ids.empty?
++                EMPTY_LIST
++              else
++                TopicListData.extensions.values.map do |extension|
++                  loader = extension.loader
++                  [extension, (loader.queue(self, pipeline) if loader.respond_to?(:queue))]
++                end
++              end
++            ),
++          ]
++        end
++      @topic_users = core.fetch(:topic_users).value
++      @dismissed_topic_ids = core[:dismissed]&.value&.to_set || EMPTY_LIST
++      @first_posts = core.fetch(:first_posts).value
++      ids.each { |id| @first_posts[id] = nil unless @first_posts.key?(id) }
++      @categories = core.fetch(:categories).value
++      @category_users = core.fetch(:category_users).value
++      @tags_by_topic = core[:tags]&.value || EMPTY_HASH
++      @nested_topic_ids = core[:nested]&.value&.to_set || EMPTY_LIST
++      @thumbnails_by_upload = core.fetch(:thumbnails).value
++      @extensions =
++        extensions.filter_map do |extension, queued|
++          attachments =
++            if queued
++              extension.loader.load(self, queued)
++            elsif !extension.loader.respond_to?(:queue)
++              EMPTY_HASH
++            end
++          [extension, attachments] if attachments
++        end
+     end
+ 
+-    def load_category_users(category_ids)
+-      rows(CategoriesQueries::CategoryUsers, category_ids, viewer: viewer.id).index_by(
+-        &:category_id
+-      )
++    def queue_page_rows(pipeline)
++      {
++        topic_users: pipeline.call(TopicsQueries::TopicUsers, ids:, viewer: viewer.id),
++        dismissed:
++          (pipeline.call(TopicsQueries::Dismissed, ids:, viewer: viewer.id) unless ids.empty?),
++        first_posts: pipeline.call(TopicsQueries::FirstPosts, ids:),
++        categories: pipeline.call(CategoriesQueries::PageCategories, ids: category_ids),
++        category_users:
++          pipeline.call(CategoriesQueries::CategoryUsers, ids: category_ids, viewer: viewer.id),
++        tags: (pipeline.call(TopicsQueries::TopicTags, ids:) if SiteSetting.tagging_enabled),
++        nested:
++          (
++            if SiteSetting.nested_replies_enabled && !ids.empty?
++              pipeline.call(TopicsQueries::NestedTopicIds, ids:)
++            end
++          ),
++        thumbnails: pipeline.call(MediaQueries::Thumbnails, ids: @topic_upload_ids),
++      }
+     end
+ 
+     def load_posters
+@@ -136,28 +159,28 @@ module TopicListData
+             *poster_user_ids(topic),
+           ]
+         end
+-      @users = rows(UsersQueries::Posters, user_ids.compact.uniq).index_by(&:id)
++      @users = UsersQueries::Posters.call(db, ids: user_ids.compact.uniq)
+       group_ids =
+         users.values.flat_map { |user| [user.primary_group_id, user.flair_group_id] }.compact.uniq
+-      @groups = rows(UsersQueries::PosterGroups, group_ids).index_by(&:id)
++      @groups = UsersQueries::PosterGroups.call(db, ids: group_ids)
+     end
+ 
+     def load_media
+-      topic_upload_ids = topics.filter_map(&:image_upload_id).uniq
+-      upload_ids = topic_upload_ids + groups.values.filter_map(&:flair_upload_id)
++      upload_ids = @topic_upload_ids + groups.values.filter_map(&:flair_upload_id)
+       if users.key?(Discourse::SYSTEM_USER_ID) && SiteSetting.use_site_small_logo_as_system_avatar
+         logo_id = SiteSetting.current[:logo_small].to_i
+         upload_ids << logo_id if logo_id != Upload::SEEDED_ID_THRESHOLD
+       end
+-      upload_ids.uniq!
+-      @uploads = rows(MediaQueries::Uploads, upload_ids).index_by(&:id)
+-      @thumbnails_by_upload = rows(MediaQueries::Thumbnails, topic_upload_ids).group_by(&:upload_id)
+       optimized_ids = thumbnails_by_upload.values.flatten.filter_map(&:optimized_image_id).uniq
+-      @optimized_images = rows(MediaQueries::OptimizedImages, optimized_ids).index_by(&:id)
+-    end
+-
+-    def rows(statement, ids, **binds)
+-      ids.empty? ? EMPTY_LIST : statement.call(db, ids:, **binds)
++      uploads, optimized_images =
++        db.pipeline do |pipeline|
++          [
++            pipeline.call(MediaQueries::Uploads, ids: upload_ids.uniq),
++            pipeline.call(MediaQueries::OptimizedImages, ids: optimized_ids),
++          ]
++        end
++      @uploads = uploads.value
++      @optimized_images = optimized_images.value
+     end
+   end
+ end
+diff --git a/lib/topic_list_data/tags.rb b/lib/topic_list_data/tags.rb
+index 88f41b5e3ec..6611dd08afd 100644
+--- a/lib/topic_list_data/tags.rb
++++ b/lib/topic_list_data/tags.rb
+@@ -35,7 +35,11 @@ module TopicListData
+         end
+       names = localized_names(rows)
+       rows.map do |row|
+-        { id: row.id, name: names.fetch(row.id, row.name), slug: row.slug.presence || "#{row.id}-tag" }
++        {
++          id: row.id,
++          name: names.fetch(row.id, row.name),
++          slug: row.slug.presence || "#{row.id}-tag",
++        }
+       end
+     end
+ 
+@@ -55,17 +59,19 @@ module TopicListData
+       return {} if ids.empty?
+ 
+       locale = I18n.locale.to_s.sub("-", "_")
+-      translations = TagsQueries::Localizations.call(TopicListData.db, tag_ids: ids).group_by(&:tag_id)
+-      translations.transform_values do |localizations|
+-        match =
+-          localizations.find { |row| row.locale == locale } ||
+-            localizations.find { |row| LocaleNormalizer.is_same?(row.locale, locale) }
+-        if match.nil? && SiteSetting.content_localization_use_default_locale_when_unsupported
+-          fallback = SiteSetting.default_locale.to_s.sub("-", "_")
+-          match = localizations.find { |row| LocaleNormalizer.is_same?(row.locale, fallback) }
++      translations = TagsQueries::Localizations.call(TopicListData.db, tag_ids: ids)
++      translations
++        .transform_values do |localizations|
++          match =
++            localizations.find { |row| row.locale == locale } ||
++              localizations.find { |row| LocaleNormalizer.is_same?(row.locale, locale) }
++          if match.nil? && SiteSetting.content_localization_use_default_locale_when_unsupported
++            fallback = SiteSetting.default_locale.to_s.sub("-", "_")
++            match = localizations.find { |row| LocaleNormalizer.is_same?(row.locale, fallback) }
++          end
++          match&.name
+         end
+-        match&.name
+-      end.compact
++        .compact
+     end
+     private_class_method :permitted_group_ids, :localized_names
+   end
+diff --git a/lib/topic_list_data/tags_queries.rb b/lib/topic_list_data/tags_queries.rb
+index ff2f50da9aa..818357fe237 100644
+--- a/lib/topic_list_data/tags_queries.rb
++++ b/lib/topic_list_data/tags_queries.rb
+@@ -2,60 +2,58 @@
+ 
+ module TopicListData
+   module TagsQueries
+-    if defined?(Qsql)
+-      extend Qsql::Queries
+-
+-      fragment :group_visibility, <<~SQL
+-        NOT EXISTS (
++    extend Qsql::Queries
++
++    fragment :group_visibility, <<~SQL
++      NOT EXISTS (
++        SELECT 1 FROM tag_group_memberships tgm
++        JOIN tag_group_permissions tgp ON tgp.tag_group_id = tgm.tag_group_id
++        WHERE tgm.tag_id = t.id
++      ) OR EXISTS (
++        SELECT 1 FROM tag_group_memberships tgm
++        JOIN tag_group_permissions tgp ON tgp.tag_group_id = tgm.tag_group_id
++        WHERE tgm.tag_id = t.id AND tgp.group_id = ANY(:group_ids)
++      )
++    SQL
++
++    fragment :category_visibility, <<~SQL
++      NOT EXISTS (SELECT 1 FROM category_tags ct WHERE ct.tag_id = t.id)
++        AND NOT EXISTS (
+           SELECT 1 FROM tag_group_memberships tgm
+-          JOIN tag_group_permissions tgp ON tgp.tag_group_id = tgm.tag_group_id
++          JOIN category_tag_groups ctg ON ctg.tag_group_id = tgm.tag_group_id
+           WHERE tgm.tag_id = t.id
++        ) OR EXISTS (
++          SELECT 1 FROM category_tags ct WHERE ct.tag_id = t.id AND ct.category_id = ANY(:category_ids)
+         ) OR EXISTS (
+           SELECT 1 FROM tag_group_memberships tgm
+-          JOIN tag_group_permissions tgp ON tgp.tag_group_id = tgm.tag_group_id
+-          WHERE tgm.tag_id = t.id AND tgp.group_id = ANY(:group_ids)
++          JOIN category_tag_groups ctg ON ctg.tag_group_id = tgm.tag_group_id
++          WHERE tgm.tag_id = t.id AND ctg.category_id = ANY(:category_ids)
+         )
+-      SQL
+-
+-      fragment :category_visibility, <<~SQL
+-        NOT EXISTS (SELECT 1 FROM category_tags ct WHERE ct.tag_id = t.id)
+-          AND NOT EXISTS (
+-            SELECT 1 FROM tag_group_memberships tgm
+-            JOIN category_tag_groups ctg ON ctg.tag_group_id = tgm.tag_group_id
+-            WHERE tgm.tag_id = t.id
+-          ) OR EXISTS (
+-            SELECT 1 FROM category_tags ct WHERE ct.tag_id = t.id AND ct.category_id = ANY(:category_ids)
+-          ) OR EXISTS (
+-            SELECT 1 FROM tag_group_memberships tgm
+-            JOIN category_tag_groups ctg ON ctg.tag_group_id = tgm.tag_group_id
+-            WHERE tgm.tag_id = t.id AND ctg.category_id = ANY(:category_ids)
+-          )
+-      SQL
+-
+-      fragment :visibility, "({group_visibility}) AND ({category_visibility})"
+-
+-      AllTagIds = column "SELECT id FROM tags"
+-      VisibleTagIds = column "SELECT t.id FROM tags t WHERE {visibility}"
+-      HiddenTagNames = column "SELECT t.name FROM tags t WHERE NOT ({group_visibility})"
+-
+-      TopTags = many <<~SQL
+-        SELECT t.id, t.name, t.slug, t.locale, SUM(stats.topic_count) AS sum_topic_count
+-        FROM category_tag_stats stats
+-        JOIN tags t ON stats.tag_id = t.id AND stats.topic_count > 0
+-        WHERE stats.category_id = ANY(:scope_category_ids) AND t.target_tag_id IS NULL
+-        /*visibility_filter*/
+-        GROUP BY t.id
+-        ORDER BY sum_topic_count DESC, t.name ASC
+-        LIMIT :limit
+-      SQL
+-
+-      TopTags.optional :visibility_filter, "AND {visibility}"
+-      TopVisibleTags = TopTags.variant(:visibility_filter)
+-
+-      Localizations = many <<~SQL
+-        SELECT tag_id, locale, name FROM tag_localizations
+-        WHERE tag_id = ANY(:tag_ids)
+-      SQL
+-    end
++    SQL
++
++    fragment :visibility, "({group_visibility}) AND ({category_visibility})"
++
++    AllTagIds = column "SELECT id FROM tags"
++    VisibleTagIds = column "SELECT t.id FROM tags t WHERE {visibility}"
++    HiddenTagNames = column "SELECT t.name FROM tags t WHERE NOT ({group_visibility})"
++
++    TopTags = many <<~SQL
++      SELECT t.id, t.name, t.slug, t.locale, SUM(stats.topic_count) AS sum_topic_count
++      FROM category_tag_stats stats
++      JOIN tags t ON stats.tag_id = t.id AND stats.topic_count > 0
++      WHERE stats.category_id = ANY(:scope_category_ids) AND t.target_tag_id IS NULL
++      /*visibility_filter*/
++      GROUP BY t.id
++      ORDER BY sum_topic_count DESC, t.name ASC
++      LIMIT :limit
++    SQL
++
++    TopTags.optional :visibility_filter, "AND {visibility}"
++    TopVisibleTags = TopTags.variant(:visibility_filter)
++
++    Localizations = many(<<~SQL).group_by(:tag_id).skip_if_empty(:tag_ids)
++      SELECT tag_id, locale, name FROM tag_localizations
++      WHERE tag_id = ANY(:tag_ids)
++    SQL
+   end
+ end
+diff --git a/lib/topic_list_data/topics_queries.rb b/lib/topic_list_data/topics_queries.rb
+index efbc5cfd081..457be3d8346 100644
+--- a/lib/topic_list_data/topics_queries.rb
++++ b/lib/topic_list_data/topics_queries.rb
+@@ -2,121 +2,119 @@
+ 
+ module TopicListData
+   module TopicsQueries
+-    if defined?(Qsql)
+-      extend Qsql::Queries
++    extend Qsql::Queries
+ 
+-      fragment :pinned, <<~SQL
+-        t.pinned_globally AND t.pinned_at IS NOT NULL
+-          AND (t.pinned_at > tu.cleared_pinned_at OR tu.cleared_pinned_at IS NULL)
+-      SQL
++    fragment :pinned, <<~SQL
++      t.pinned_globally AND t.pinned_at IS NOT NULL
++        AND (t.pinned_at > tu.cleared_pinned_at OR tu.cleared_pinned_at IS NULL)
++    SQL
+ 
+-      fragment :viewers_watch_category, <<~SQL
+-        OR t.category_id = ANY(:watched_categories)
+-      SQL
++    fragment :viewers_watch_category, <<~SQL
++      OR t.category_id = ANY(:watched_categories)
++    SQL
+ 
+-      # The eligible relation contains only IDs and sort keys. A page hydrates its
+-      # projection after the two bounded sorts. Later pages still discount pins.
+-      Latest = many <<~SQL
+-        WITH eligible AS (
+-          SELECT t.id, t.pinned_at, t.bumped_at, ({pinned}) AS pinned
+-          FROM topics t
+-          LEFT JOIN topic_users tu ON tu.topic_id = t.id AND tu.user_id = :viewer
+-          WHERE t.deleted_at IS NULL AND t.archetype <> 'private_message'
+-            AND COALESCE(tu.notification_level, 1) > 0
+-            /*restricted_categories*/
+-            /*visible_only*/
+-            /*no_definitions*/
+-            /*without_drafts*/
+-            /*category_mutes*/
+-            /*tag_mutes*/
+-        ), pins AS (
+-          SELECT id, pinned_at, bumped_at, pinned FROM eligible WHERE pinned
+-          ORDER BY pinned_at DESC, id DESC LIMIT :per_page
+-        ), page_ids AS (
+-          (SELECT id, pinned_at, bumped_at, pinned FROM eligible WHERE NOT pinned
+-           ORDER BY bumped_at DESC, id DESC LIMIT (:per_page /*first_page_limit*/)
+-           OFFSET GREATEST(:page_offset - (SELECT count(*) FROM pins), 0))
+-          /*first_page_pins*/
+-        )
+-        SELECT t.id, t.title, t.slug, t.fancy_title, t.created_at, t.last_posted_at,
+-               t.bumped_at, t.views, t.posts_count, t.reply_count, t.like_count,
+-               t.user_id, t.last_post_user_id, t.featured_user1_id, t.featured_user2_id,
+-               t.featured_user3_id, t.featured_user4_id, t.highest_post_number,
+-               t.highest_staff_post_number, t.category_id, t.visible, t.closed, t.archived,
+-               t.has_summary, t.archetype, t.subtype, t.pinned_at, t.pinned_globally,
+-               t.excerpt, t.featured_link, t.image_upload_id, t.visibility_reason_id, t.locale
+-        FROM page_ids p JOIN topics t ON t.id = p.id
+-        ORDER BY p.pinned DESC, CASE WHEN p.pinned THEN p.pinned_at ELSE p.bumped_at END DESC, p.id DESC
+-      SQL
++    # The eligible relation contains only IDs and sort keys. A page hydrates its
++    # projection after the two bounded sorts. Later pages still discount pins.
++    Latest = many <<~SQL
++      WITH eligible AS (
++        SELECT t.id, t.pinned_at, t.bumped_at, ({pinned}) AS pinned
++        FROM topics t
++        LEFT JOIN topic_users tu ON tu.topic_id = t.id AND tu.user_id = :viewer
++        WHERE t.deleted_at IS NULL AND t.archetype <> 'private_message'
++          AND COALESCE(tu.notification_level, 1) > 0
++          /*restricted_categories*/
++          /*visible_only*/
++          /*no_definitions*/
++          /*without_drafts*/
++          /*category_mutes*/
++          /*tag_mutes*/
++      ), pins AS (
++        SELECT id, pinned_at, bumped_at, pinned FROM eligible WHERE pinned
++        ORDER BY pinned_at DESC, id DESC LIMIT :per_page
++      ), page_ids AS (
++        (SELECT id, pinned_at, bumped_at, pinned FROM eligible WHERE NOT pinned
++         ORDER BY bumped_at DESC, id DESC LIMIT (:per_page /*first_page_limit*/)
++         OFFSET GREATEST(:page_offset - (SELECT count(*) FROM pins), 0))
++        /*first_page_pins*/
++      )
++      SELECT t.id, t.title, t.slug, t.fancy_title, t.created_at, t.last_posted_at,
++             t.bumped_at, t.views, t.posts_count, t.reply_count, t.like_count,
++             t.user_id, t.last_post_user_id, t.featured_user1_id, t.featured_user2_id,
++             t.featured_user3_id, t.featured_user4_id, t.highest_post_number,
++             t.highest_staff_post_number, t.category_id, t.visible, t.closed, t.archived,
++             t.has_summary, t.archetype, t.subtype, t.pinned_at, t.pinned_globally,
++             t.excerpt, t.featured_link, t.image_upload_id, t.visibility_reason_id, t.locale
++      FROM page_ids p JOIN topics t ON t.id = p.id
++      ORDER BY p.pinned DESC, CASE WHEN p.pinned THEN p.pinned_at ELSE p.bumped_at END DESC, p.id DESC
++    SQL
+ 
+-      Latest.row do
+-        def private_message? = false # Latest never selects private messages.
+-      end
++    Latest.row do
++      def private_message? = false # Latest never selects private messages.
++    end
+ 
+-      Latest.optional :restricted_categories, <<~SQL
+-        AND (t.category_id = ANY(:allowed_categories) OR NOT EXISTS (
+-          SELECT 1 FROM categories c WHERE c.id = t.category_id
+-        ))
+-      SQL
+-      Latest.optional :visible_only, "AND t.visible"
+-      Latest.optional :no_definitions, <<~SQL
+-        AND NOT EXISTS (SELECT 1 FROM categories c WHERE c.id = t.category_id AND c.topic_id = t.id)
+-      SQL
+-      Latest.optional :without_drafts, "AND t.category_id <> :drafts_category"
+-      Latest.optional :category_mutes, <<~SQL
+-        AND (t.category_id IS NULL OR t.category_id <> ALL(:muted_categories) OR tu.notification_level > 1)
+-      SQL
+-      Latest.optional :category_mutes_with_watched_tags, category_mutes: <<~SQL
+-                        AND (t.category_id IS NULL OR t.category_id <> ALL(:muted_categories)
+-                          OR tu.notification_level > 1 OR EXISTS (
+-                            SELECT 1 FROM topic_tags tt
+-                            WHERE tt.topic_id = t.id AND tt.tag_id = ANY(:watched_tags)
+-                          ))
+-                      SQL
++    Latest.optional :restricted_categories, <<~SQL
++      AND (t.category_id = ANY(:allowed_categories) OR NOT EXISTS (
++        SELECT 1 FROM categories c WHERE c.id = t.category_id
++      ))
++    SQL
++    Latest.optional :visible_only, "AND t.visible"
++    Latest.optional :no_definitions, <<~SQL
++      AND NOT EXISTS (SELECT 1 FROM categories c WHERE c.id = t.category_id AND c.topic_id = t.id)
++    SQL
++    Latest.optional :without_drafts, "AND t.category_id <> :drafts_category"
++    Latest.optional :category_mutes, <<~SQL
++      AND (t.category_id IS NULL OR t.category_id <> ALL(:muted_categories) OR tu.notification_level > 1)
++    SQL
++    Latest.optional :category_mutes_with_watched_tags, category_mutes: <<~SQL
++                      AND (t.category_id IS NULL OR t.category_id <> ALL(:muted_categories)
++                        OR tu.notification_level > 1 OR EXISTS (
++                          SELECT 1 FROM topic_tags tt
++                          WHERE tt.topic_id = t.id AND tt.tag_id = ANY(:watched_tags)
++                        ))
++                    SQL
+ 
+-      Latest.optional :any_muted_tag, tag_mutes: <<~SQL
+-                        AND (NOT EXISTS (
+-                          SELECT 1 FROM topic_tags tt WHERE tt.topic_id = t.id AND tt.tag_id = ANY(:muted_tags)
+-                        ) {viewers_watch_category})
+-                      SQL
+-      Latest.optional :all_muted_tags, tag_mutes: <<~SQL
+-                        AND (NOT EXISTS (SELECT 1 FROM topic_tags tt WHERE tt.topic_id = t.id)
+-                          OR EXISTS (SELECT 1 FROM topic_tags tt WHERE tt.topic_id = t.id AND tt.tag_id <> ALL(:muted_tags))
+-                          {viewers_watch_category})
+-                      SQL
+-      Latest.optional :first_page,
+-                      first_page_limit: "- (SELECT count(*) FROM pins)",
+-                      first_page_pins: "UNION ALL SELECT id, pinned_at, bumped_at, pinned FROM pins"
++    Latest.optional :any_muted_tag, tag_mutes: <<~SQL
++                      AND (NOT EXISTS (
++                        SELECT 1 FROM topic_tags tt WHERE tt.topic_id = t.id AND tt.tag_id = ANY(:muted_tags)
++                      ) {viewers_watch_category})
++                    SQL
++    Latest.optional :all_muted_tags, tag_mutes: <<~SQL
++                      AND (NOT EXISTS (SELECT 1 FROM topic_tags tt WHERE tt.topic_id = t.id)
++                        OR EXISTS (SELECT 1 FROM topic_tags tt WHERE tt.topic_id = t.id AND tt.tag_id <> ALL(:muted_tags))
++                        {viewers_watch_category})
++                    SQL
++    Latest.optional :first_page,
++                    first_page_limit: "- (SELECT count(*) FROM pins)",
++                    first_page_pins: "UNION ALL SELECT id, pinned_at, bumped_at, pinned FROM pins"
+ 
+-      TopicUsers = many <<~SQL
+-        SELECT topic_id, last_read_post_number, last_visited_at, notification_level,
+-               cleared_pinned_at, bookmarked, liked
+-        FROM topic_users WHERE user_id = :viewer AND topic_id = ANY(:ids)
+-      SQL
++    TopicUsers = many(<<~SQL).index_by(:topic_id).skip_if_empty(:ids)
++      SELECT topic_id, last_read_post_number, last_visited_at, notification_level,
++             cleared_pinned_at, bookmarked, liked
++      FROM topic_users WHERE user_id = :viewer AND topic_id = ANY(:ids)
++    SQL
+ 
+-      Dismissed = column <<~SQL
+-        SELECT topic_id FROM dismissed_topic_users WHERE user_id = :viewer AND topic_id = ANY(:ids)
+-      SQL
++    Dismissed = column <<~SQL
++      SELECT topic_id FROM dismissed_topic_users WHERE user_id = :viewer AND topic_id = ANY(:ids)
++    SQL
+ 
+-      FirstPosts = many <<~SQL
+-        SELECT id, topic_id, user_id, post_number, post_type, hidden, deleted_at, created_at, like_count
+-        FROM posts WHERE topic_id = ANY(:ids) AND post_number = 1 AND deleted_at IS NULL
+-      SQL
++    FirstPosts = many(<<~SQL).index_by(:topic_id).skip_if_empty(:ids)
++      SELECT id, topic_id, user_id, post_number, post_type, hidden, deleted_at, created_at, like_count
++      FROM posts WHERE topic_id = ANY(:ids) AND post_number = 1 AND deleted_at IS NULL
++    SQL
+ 
+-      NestedTopicIds = column <<~SQL
+-        SELECT topic_id FROM nested_topics WHERE topic_id = ANY(:ids)
+-      SQL
++    NestedTopicIds = column <<~SQL
++      SELECT topic_id FROM nested_topics WHERE topic_id = ANY(:ids)
++    SQL
+ 
+-      TagNotifications = many <<~SQL
+-        SELECT tag_id, notification_level FROM tag_users
+-        WHERE user_id = :viewer AND (notification_level = 0 OR notification_level >= 3)
+-      SQL
++    TagNotifications = many <<~SQL
++      SELECT tag_id, notification_level FROM tag_users
++      WHERE user_id = :viewer AND (notification_level = 0 OR notification_level >= 3)
++    SQL
+ 
+-      TopicTags = many <<~SQL
+-        SELECT tt.topic_id, t.id, t.name, t.slug, t.description, t.staff_topic_count, t.public_topic_count
+-        FROM topic_tags tt JOIN tags t ON t.id = tt.tag_id
+-        WHERE tt.topic_id = ANY(:ids)
+-      SQL
+-    end
++    TopicTags = many(<<~SQL).group_by(:topic_id).skip_if_empty(:ids)
++      SELECT tt.topic_id, t.id, t.name, t.slug, t.description, t.staff_topic_count, t.public_topic_count
++      FROM topic_tags tt JOIN tags t ON t.id = tt.tag_id
++      WHERE tt.topic_id = ANY(:ids)
++    SQL
+   end
+ end
+diff --git a/lib/topic_list_data/users_queries.rb b/lib/topic_list_data/users_queries.rb
+index c05b978d8d8..b98a9696e08 100644
+--- a/lib/topic_list_data/users_queries.rb
++++ b/lib/topic_list_data/users_queries.rb
+@@ -2,19 +2,17 @@
+ 
+ module TopicListData
+   module UsersQueries
+-    if defined?(Qsql)
+-      extend Qsql::Queries
++    extend Qsql::Queries
+ 
+-      Posters = many <<~SQL
+-        SELECT id, username, name, uploaded_avatar_id, primary_group_id, flair_group_id,
+-               admin, moderator, trust_level
+-        FROM users WHERE id = ANY(:ids)
+-      SQL
++    Posters = many(<<~SQL).index_by(:id).skip_if_empty(:ids)
++      SELECT id, username, name, uploaded_avatar_id, primary_group_id, flair_group_id,
++             admin, moderator, trust_level
++      FROM users WHERE id = ANY(:ids)
++    SQL
+ 
+-      PosterGroups = many <<~SQL
+-        SELECT id, name, flair_icon, flair_upload_id, flair_bg_color, flair_color
+-        FROM groups WHERE id = ANY(:ids)
+-      SQL
+-    end
++    PosterGroups = many(<<~SQL).index_by(:id).skip_if_empty(:ids)
++      SELECT id, name, flair_icon, flair_upload_id, flair_bg_color, flair_color
++      FROM groups WHERE id = ANY(:ids)
++    SQL
+   end
+ end
+diff --git a/plugins/boards/lib/boards/latest.rb b/plugins/boards/lib/boards/latest.rb
+index b533abffdeb..25f8e7e74f1 100644
+--- a/plugins/boards/lib/boards/latest.rb
++++ b/plugins/boards/lib/boards/latest.rb
+@@ -1,11 +1,9 @@
+ # frozen_string_literal: true
+ 
+-require_relative "latest_queries"
+-
+ module Boards
+   module Latest
+-    def self.load(page)
+-      return {} if !SiteSetting.boards_enabled || page.ids.empty?
++    def self.queue(page, pipeline)
++      return if !SiteSetting.boards_enabled
+ 
+       auto_groups = Group::AUTO_GROUPS
+       viewer_group_ids = page.group_ids.to_a + [auto_groups.fetch(:logged_in_users)]
+@@ -18,13 +16,17 @@ module Boards
+         viewer_group_ids.concat(auto_groups.values_at(:admins, :staff, :moderators))
+       end
+ 
+-      LatestQueries::TopicCards.call(
+-        page.db,
++      pipeline.call(
++        LatestQueries::TopicCards,
+         topic_ids: page.ids,
+         viewer_id: page.viewer.id,
+         viewer_group_ids:,
+         anonymous_group_ids:,
+-      ).group_by(&:topic_id)
++      )
++    end
++
++    def self.load(_page, cards)
++      cards.value
+     end
+ 
+     def self.fields(_page, _topic, cards)
+diff --git a/plugins/boards/lib/boards/latest_queries.rb b/plugins/boards/lib/boards/latest_queries.rb
+index aca1106c3a5..906707e58aa 100644
+--- a/plugins/boards/lib/boards/latest_queries.rb
++++ b/plugins/boards/lib/boards/latest_queries.rb
+@@ -2,33 +2,31 @@
+ 
+ module Boards
+   module LatestQueries
+-    if defined?(Qsql)
+-      extend Qsql::Queries
++    extend Qsql::Queries
+ 
+-      TopicCards = many <<~SQL
+-        SELECT cards.topic_id, cards.id AS card_id, boards.id AS board_id,
+-               boards.name AS board_name, boards.slug AS board_slug,
+-               columns.id AS column_id,
+-               columns.title AS column_title, columns.color AS column_color,
+-               columns.icon AS column_icon
+-        FROM discourse_kanban_cards cards
+-        JOIN discourse_kanban_boards boards ON boards.id = cards.board_id
+-        JOIN discourse_kanban_columns columns ON columns.id = cards.column_id
+-        WHERE cards.card_type = 1 AND cards.topic_id = ANY(:topic_ids)
+-          AND EXISTS (
+-            SELECT 1
+-            FROM access_control_lists acl
+-            WHERE acl.target_id = boards.id AND acl.target_type = 'Boards::Board'
+-              AND (
+-                (acl.permission IN ('view', 'edit', 'manage', 'owner') AND (
+-                  acl.allowed_user_ids @> ARRAY[:viewer_id]::bigint[] OR
+-                  acl.allowed_group_ids && :viewer_group_ids
+-                )) OR
+-                (acl.permission IN ('view', 'owner') AND acl.allowed_group_ids && :anonymous_group_ids)
+-              )
+-          )
+-        ORDER BY columns.position, columns.id, cards.id
+-      SQL
+-    end
++    TopicCards = many(<<~SQL).group_by(:topic_id).skip_if_empty(:topic_ids)
++      SELECT cards.topic_id, cards.id AS card_id, boards.id AS board_id,
++             boards.name AS board_name, boards.slug AS board_slug,
++             columns.id AS column_id,
++             columns.title AS column_title, columns.color AS column_color,
++             columns.icon AS column_icon
++      FROM discourse_kanban_cards cards
++      JOIN discourse_kanban_boards boards ON boards.id = cards.board_id
++      JOIN discourse_kanban_columns columns ON columns.id = cards.column_id
++      WHERE cards.card_type = 1 AND cards.topic_id = ANY(:topic_ids)
++        AND EXISTS (
++          SELECT 1
++          FROM access_control_lists acl
++          WHERE acl.target_id = boards.id AND acl.target_type = 'Boards::Board'
++            AND (
++              (acl.permission IN ('view', 'edit', 'manage', 'owner') AND (
++                acl.allowed_user_ids @> ARRAY[:viewer_id]::bigint[] OR
++                acl.allowed_group_ids && :viewer_group_ids
++              )) OR
++              (acl.permission IN ('view', 'owner') AND acl.allowed_group_ids && :anonymous_group_ids)
++            )
++        )
++      ORDER BY columns.position, columns.id, cards.id
++    SQL
+   end
+ end
+diff --git a/plugins/boards/plugin.rb b/plugins/boards/plugin.rb
+index 26bf6418170..6910049b04b 100644
+--- a/plugins/boards/plugin.rb
++++ b/plugins/boards/plugin.rb
+@@ -56,16 +56,14 @@ after_initialize do
+ 
+   reloadable_patch { |plugin| Guardian.prepend Boards::GuardianExtensions }
+ 
+-  if defined?(Qsql)
+-    require_relative "lib/boards/latest"
+-    TopicListData.register(
+-      :boards,
+-      loader: Boards::Latest,
+-      fields: %i[board_memberships],
+-      plugin: self,
+-      ported_hooks: %i[topic_list_preload],
+-    )
+-  end
++  require_relative "lib/boards/latest"
++  TopicListData.register(
++    :boards,
++    loader: Boards::Latest,
++    fields: %i[board_memberships],
++    plugin: self,
++    ported_hooks: %i[topic_list_preload],
++  )
+ 
+   # Column icons are picked by admins, so the sprite has to be told about whichever
+   # ones are in use.
+diff --git a/plugins/discourse-ai/lib/summarization/entry_point.rb b/plugins/discourse-ai/lib/summarization/entry_point.rb
+index 52a7c54c3d7..31746d88348 100644
+--- a/plugins/discourse-ai/lib/summarization/entry_point.rb
++++ b/plugins/discourse-ai/lib/summarization/entry_point.rb
+@@ -4,16 +4,14 @@ module DiscourseAi
+   module Summarization
+     class EntryPoint
+       def inject_into(plugin)
+-        if defined?(Qsql)
+-          require_relative "latest"
+-          TopicListData.register(
+-            :ai_gists,
+-            plugin:,
+-            ported_hooks: %i[topic_query_create_list_topics],
+-            loader: Summarization::Latest,
+-            fields: %i[ai_topic_gist],
+-          )
+-        end
++        require_relative "latest"
++        TopicListData.register(
++          :ai_gists,
++          plugin:,
++          ported_hooks: %i[topic_query_create_list_topics],
++          loader: Summarization::Latest,
++          fields: %i[ai_topic_gist],
++        )
+ 
+         plugin.register_html_builder("server:topic-show-before-posts") do |controller, topic_view:|
+           publication =
+diff --git a/plugins/discourse-ai/lib/summarization/latest.rb b/plugins/discourse-ai/lib/summarization/latest.rb
+index b0f1cdec5f2..1f97271154c 100644
+--- a/plugins/discourse-ai/lib/summarization/latest.rb
++++ b/plugins/discourse-ai/lib/summarization/latest.rb
+@@ -1,28 +1,29 @@
+ # frozen_string_literal: true
+ 
+-require_relative "latest_queries"
+-
+ module DiscourseAi
+   module Summarization
+     module Latest
+       NO_GIST = { ai_topic_gist: nil }.freeze
+ 
+-      def self.load(page)
++      def self.queue(page, pipeline)
+         if !SiteSetting.discourse_ai_enabled || !SiteSetting.ai_summarization_enabled ||
+-             !SiteSetting.ai_summary_gists_enabled || page.ids.empty?
+-          return {}
++             !SiteSetting.ai_summary_gists_enabled
++          return
+         end
+ 
+         agent_id = SiteSetting.ai_summary_gists_agent
+-        return {} if agent_id.blank?
+-
+-        rows =
+-          LatestQueries::Gists.call(
+-            page.db,
+-            topic_ids: page.ids,
+-            agent_id:,
+-            group_ids: gist_group_ids(page),
+-          )
++        return if agent_id.blank?
++
++        pipeline.call(
++          LatestQueries::Gists,
++          topic_ids: page.ids,
++          agent_id:,
++          group_ids: gist_group_ids(page),
++        )
++      end
++
++      def self.load(page, result)
++        rows = result.value
+         return {} if rows.empty?
+ 
+         # The LEFT JOIN distinguishes viewers who cannot see the field from
+diff --git a/plugins/discourse-ai/lib/summarization/latest_queries.rb b/plugins/discourse-ai/lib/summarization/latest_queries.rb
+index 913a6edee49..02865999c5a 100644
+--- a/plugins/discourse-ai/lib/summarization/latest_queries.rb
++++ b/plugins/discourse-ai/lib/summarization/latest_queries.rb
+@@ -3,18 +3,16 @@
+ module DiscourseAi
+   module Summarization
+     module LatestQueries
+-      if defined?(Qsql)
+-        extend Qsql::Queries
++      extend Qsql::Queries
+ 
+-        Gists = tuples <<~SQL
+-          SELECT gist.target_id AS topic_id, gist.locale, gist.summarized_text
+-          FROM ai_agents agent
+-          LEFT JOIN ai_summaries gist
+-            ON gist.target_type = 'Topic' AND gist.summary_type = 1
+-              AND gist.target_id = ANY(:topic_ids) AND gist.locale IS NOT NULL
+-          WHERE agent.id = :agent_id AND agent.allowed_group_ids && :group_ids
+-        SQL
+-      end
++      Gists = tuples <<~SQL
++        SELECT gist.target_id AS topic_id, gist.locale, gist.summarized_text
++        FROM ai_agents agent
++        LEFT JOIN ai_summaries gist
++          ON gist.target_type = 'Topic' AND gist.summary_type = 1
++            AND gist.target_id = ANY(:topic_ids) AND gist.locale IS NOT NULL
++        WHERE agent.id = :agent_id AND agent.allowed_group_ids && :group_ids
++      SQL
+     end
+   end
+ end
+diff --git a/plugins/discourse-assign/lib/discourse_assign/assignment_permissions.rb b/plugins/discourse-assign/lib/discourse_assign/assignment_permissions.rb
+index 952d25c3f14..59da0a3e3d3 100644
+--- a/plugins/discourse-assign/lib/discourse_assign/assignment_permissions.rb
++++ b/plugins/discourse-assign/lib/discourse_assign/assignment_permissions.rb
+@@ -55,18 +55,10 @@ module DiscourseAssign
+         allowed_group_ids.present? && (allowed_group_ids & yield).present?
+       end
+ 
+-      def scoped_category_ids_for_topic_list(page)
+-        group_ids = page.viewer.belonging_to_group_ids
+-        return [] if group_ids.empty?
+-
+-        category_ids = page.topics.filter_map(&:category_id).uniq
+-        return [] if category_ids.empty?
+-
+-        TopicListQueries::CategoryAssignGroups
+-          .call(page.db, name: CATEGORY_ADDITIONAL_ASSIGN_ALLOWED_GROUPS, category_ids:)
+-          .filter_map do |category_id, value|
+-            category_id if (group_ids_from_value(value) & group_ids).present?
+-          end
++      def scoped_category_ids_for_topic_list(group_ids, fields)
++        fields.filter_map do |category_id, value|
++          category_id if (group_ids_from_value(value) & group_ids).present?
++        end
+       end
+ 
+       def all_scoped_group_ids
+diff --git a/plugins/discourse-assign/lib/discourse_assign/helpers.rb b/plugins/discourse-assign/lib/discourse_assign/helpers.rb
+index c043d64bb49..e4dad22ab4d 100644
+--- a/plugins/discourse-assign/lib/discourse_assign/helpers.rb
++++ b/plugins/discourse-assign/lib/discourse_assign/helpers.rb
+@@ -58,37 +58,47 @@ module DiscourseAssign
+       EMPTY_FIELDS = {}.freeze
+       Attachment = Struct.new(:can_assign, :assignments)
+ 
+-      def self.load(page)
+-        return EMPTY_FIELDS unless SiteSetting.assign_enabled? && page.ids.present?
++      def self.queue(page, pipeline)
++        return if !SiteSetting.assign_enabled?
+ 
+         viewer = page.viewer
+-        globally_allowed =
+-          AssignmentPermissions.can_assign_globally?(viewer) { viewer.belonging_to_group_ids }
+-        scoped_categories =
+-          AssignmentPermissions.scoped_category_ids_for_topic_list(page) if viewer &&
+-          !globally_allowed
++        globally_allowed = AssignmentPermissions.can_assign_globally?(viewer) { page.group_ids }
++        if viewer && !globally_allowed && page.group_ids.present? && page.category_ids.present?
++          scoped =
++            pipeline.call(
++              TopicListQueries::CategoryAssignGroups,
++              name: AssignmentPermissions::CATEGORY_ADDITIONAL_ASSIGN_ALLOWED_GROUPS,
++              category_ids: page.category_ids,
++            )
++        end
++        if globally_allowed || SiteSetting.assigns_public
++          assignments = pipeline.call(TopicListQueries::Assignments, topic_ids: page.ids)
++        end
++        [globally_allowed, scoped, assignments]
++      end
+ 
++      def self.load(page, queued)
++        globally_allowed, scoped, assignments = queued
+         assignable_ids =
+           if globally_allowed
+             page.ids
+-          elsif scoped_categories.present?
+-            page.topics.filter_map do |topic|
+-              topic.id if scoped_categories.include?(topic.category_id)
+-            end
++          elsif scoped
++            categories =
++              AssignmentPermissions.scoped_category_ids_for_topic_list(page.group_ids, scoped.value)
++            page.topics.filter_map { |topic| topic.id if categories.include?(topic.category_id) }
+           else
+             []
+           end
++        by_topic =
++          (
++            if assignments
++              assignments.value
++            else
++              TopicListQueries::Assignments.call(page.db, topic_ids: assignable_ids)
++            end
++          )
+         assignable_ids = assignable_ids.to_set
+-
+-        visible_ids = SiteSetting.assigns_public ? page.ids : assignable_ids.to_a
+-        assignments =
+-          if visible_ids.present?
+-            TopicListQueries::Assignments.call(page.db, topic_ids: visible_ids).group_by(&:topic_id)
+-          else
+-            EMPTY_FIELDS
+-          end
+-
+-        page.ids.to_h { |id| [id, Attachment.new(assignable_ids.include?(id), assignments[id])] }
++        page.ids.to_h { |id| [id, Attachment.new(assignable_ids.include?(id), by_topic[id])] }
+       end
+ 
+       def self.fields(page, topic, attachment)
+diff --git a/plugins/discourse-assign/lib/discourse_assign/topic_list_queries.rb b/plugins/discourse-assign/lib/discourse_assign/topic_list_queries.rb
+index 9fe36348f27..e6f82a0f08b 100644
+--- a/plugins/discourse-assign/lib/discourse_assign/topic_list_queries.rb
++++ b/plugins/discourse-assign/lib/discourse_assign/topic_list_queries.rb
+@@ -2,28 +2,26 @@
+ 
+ module DiscourseAssign
+   module TopicListQueries
+-    if defined?(Qsql)
+-      extend Qsql::Queries
++    extend Qsql::Queries
+ 
+-      CategoryAssignGroups = tuples <<~SQL
+-        SELECT DISTINCT ON (category_id) category_id, value
+-        FROM category_custom_fields
+-        WHERE name = :name AND category_id = ANY(:category_ids)
+-        ORDER BY category_id, id
+-      SQL
++    CategoryAssignGroups = tuples <<~SQL
++      SELECT DISTINCT ON (category_id) category_id, value
++      FROM category_custom_fields
++      WHERE name = :name AND category_id = ANY(:category_ids)
++      ORDER BY category_id, id
++    SQL
+ 
+-      Assignments = many <<~SQL
+-        SELECT a.topic_id, a.target_id, a.target_type, a.assigned_to_id, a.assigned_to_type,
+-               a.status, p.post_number, (u.id IS NOT NULL OR g.id IS NOT NULL) AS assignee_exists,
+-               COALESCE(u.name, g.name) AS name, u.username, u.uploaded_avatar_id,
+-               g.flair_bg_color, g.flair_color, g.flair_icon, g.flair_upload_id
+-        FROM assignments a
+-        LEFT JOIN posts p ON a.target_type = 'Post' AND p.id = a.target_id AND p.deleted_at IS NULL
+-        LEFT JOIN users u ON a.assigned_to_type = 'User' AND u.id = a.assigned_to_id
+-        LEFT JOIN groups g ON a.assigned_to_type = 'Group' AND g.id = a.assigned_to_id
+-        WHERE a.active AND a.topic_id = ANY(:topic_ids)
+-        ORDER BY a.id
+-      SQL
+-    end
++    Assignments = many(<<~SQL).group_by(:topic_id).skip_if_empty(:topic_ids)
++      SELECT a.topic_id, a.target_id, a.target_type, a.assigned_to_id, a.assigned_to_type,
++             a.status, p.post_number, (u.id IS NOT NULL OR g.id IS NOT NULL) AS assignee_exists,
++             COALESCE(u.name, g.name) AS name, u.username, u.uploaded_avatar_id,
++             g.flair_bg_color, g.flair_color, g.flair_icon, g.flair_upload_id
++      FROM assignments a
++      LEFT JOIN posts p ON a.target_type = 'Post' AND p.id = a.target_id AND p.deleted_at IS NULL
++      LEFT JOIN users u ON a.assigned_to_type = 'User' AND u.id = a.assigned_to_id
++      LEFT JOIN groups g ON a.assigned_to_type = 'Group' AND g.id = a.assigned_to_id
++      WHERE a.active AND a.topic_id = ANY(:topic_ids)
++      ORDER BY a.id
++    SQL
+   end
+ end
+diff --git a/plugins/discourse-assign/plugin.rb b/plugins/discourse-assign/plugin.rb
+index 6a8f3ff5066..befa2842341 100644
+--- a/plugins/discourse-assign/plugin.rb
++++ b/plugins/discourse-assign/plugin.rb
+@@ -37,23 +37,19 @@ after_initialize do
+       ]
+     end
+   end
+-  if defined?(Qsql)
+-    require_relative "lib/discourse_assign/topic_list_queries"
+-
+-    TopicListData.register(
+-      :assign,
+-      plugin: self,
+-      ported_hooks: %i[topic_list_preload],
+-      loader: DiscourseAssign::Helpers::TopicList,
+-      fields: %i[
+-        can_assign
+-        indirectly_assigned_to
+-        assigned_to_user
+-        assigned_to_group
+-        assignment_status
+-      ],
+-    )
+-  end
++  TopicListData.register(
++    :assign,
++    plugin: self,
++    ported_hooks: %i[topic_list_preload],
++    loader: DiscourseAssign::Helpers::TopicList,
++    fields: %i[
++      can_assign
++      indirectly_assigned_to
++      assigned_to_user
++      assigned_to_group
++      assignment_status
++    ],
++  )
+ 
+   UserUpdater::OPTION_ATTR.push(:notification_level_when_assigned)
+ 
+diff --git a/plugins/discourse-events/lib/discourse_events/latest.rb b/plugins/discourse-events/lib/discourse_events/latest.rb
+index 4f14a16210e..7aa73ed0974 100644
+--- a/plugins/discourse-events/lib/discourse_events/latest.rb
++++ b/plugins/discourse-events/lib/discourse_events/latest.rb
+@@ -1,7 +1,5 @@
+ # frozen_string_literal: true
+ 
+-require_relative "latest_queries"
+-
+ module DiscourseEvents
+   module Latest
+     FIELDS = {
+@@ -10,15 +8,18 @@ module DiscourseEvents
+       Events::TOPIC_POST_EVENT_ALL_DAY => :event_all_day,
+     }.freeze
+ 
+-    def self.load(page)
++    def self.queue(page, pipeline)
+       if !SiteSetting.discourse_events_enabled || !SiteSetting.discourse_post_event_enabled ||
+-           !SiteSetting.display_post_event_date_on_topic_title || page.ids.empty?
+-        return {}
++           !SiteSetting.display_post_event_date_on_topic_title
++        return
+       end
+ 
++      pipeline.call(LatestQueries::TopicFields, topic_ids: page.ids, names: FIELDS.keys)
++    end
++
++    def self.load(_page, result)
+       by_topic = {}
+-      rows = LatestQueries::TopicFields.call(page.db, topic_ids: page.ids, names: FIELDS.keys)
+-      rows.each do |topic_id, name, value|
++      result.value.each do |topic_id, name, value|
+         fields = (by_topic[topic_id] ||= {})
+         if fields.key?(name)
+           fields[name] = [fields[name]] unless fields[name].is_a?(Array)
+diff --git a/plugins/discourse-events/lib/discourse_events/latest_queries.rb b/plugins/discourse-events/lib/discourse_events/latest_queries.rb
+index b4b5d388ab4..2df7d6e0bd8 100644
+--- a/plugins/discourse-events/lib/discourse_events/latest_queries.rb
++++ b/plugins/discourse-events/lib/discourse_events/latest_queries.rb
+@@ -2,15 +2,13 @@
+ 
+ module DiscourseEvents
+   module LatestQueries
+-    if defined?(Qsql)
+-      extend Qsql::Queries
++    extend Qsql::Queries
+ 
+-      TopicFields = tuples <<~SQL
+-        SELECT topic_id, name, value
+-        FROM topic_custom_fields
+-        WHERE topic_id = ANY(:topic_ids) AND name = ANY(:names)
+-        ORDER BY id
+-      SQL
+-    end
++    TopicFields = tuples <<~SQL
++      SELECT topic_id, name, value
++      FROM topic_custom_fields
++      WHERE topic_id = ANY(:topic_ids) AND name = ANY(:names)
++      ORDER BY id
++    SQL
+   end
+ end
+diff --git a/plugins/discourse-events/plugin.rb b/plugins/discourse-events/plugin.rb
+index af9f0e1a015..4c855bce134 100644
+--- a/plugins/discourse-events/plugin.rb
++++ b/plugins/discourse-events/plugin.rb
+@@ -259,14 +259,12 @@ after_initialize do
+   UserOption.prepend DiscourseEvents::UserOptionExtension
+   UserUpdater::OPTION_ATTR.push(:event_reminder_preference)
+ 
+-  if defined?(Qsql)
+-    require_relative "lib/discourse_events/latest"
+-    TopicListData.register(
+-      :events,
+-      loader: DiscourseEvents::Latest,
+-      fields: %i[event_starts_at event_ends_at event_all_day],
+-    )
+-  end
++  require_relative "lib/discourse_events/latest"
++  TopicListData.register(
++    :events,
++    loader: DiscourseEvents::Latest,
++    fields: %i[event_starts_at event_ends_at event_all_day],
++  )
+   add_to_serializer(:user_option, :event_reminder_preference) { object.event_reminder_preference }
+ 
+   if respond_to?(:register_discourse_workflows_node)
+diff --git a/plugins/discourse-post-voting/lib/post_voting/latest.rb b/plugins/discourse-post-voting/lib/post_voting/latest.rb
+index 596c9c6c8e9..8db4c4817ad 100644
+--- a/plugins/discourse-post-voting/lib/post_voting/latest.rb
++++ b/plugins/discourse-post-voting/lib/post_voting/latest.rb
+@@ -2,10 +2,6 @@
+ 
+ module PostVoting
+   module Latest
+-    def self.load(_page)
+-      {}
+-    end
+-
+     def self.fields(page, topic, _attachment)
+       if SiteSetting.post_voting_enabled && topic.subtype == Topic::POST_VOTING_SUBTYPE &&
+            (!SiteSetting.nested_replies_enabled || !page.nested_topic?(topic))
+diff --git a/plugins/discourse-post-voting/plugin.rb b/plugins/discourse-post-voting/plugin.rb
+index b478a268e5f..42577a672af 100644
+--- a/plugins/discourse-post-voting/plugin.rb
++++ b/plugins/discourse-post-voting/plugin.rb
+@@ -21,10 +21,8 @@ require_relative "lib/post_voting/engine"
+ after_initialize do
+   Discourse::Application.routes.append { mount PostVoting::Engine, at: "post_voting" }
+ 
+-  if defined?(Qsql)
+-    require_relative "lib/post_voting/latest"
+-    TopicListData.register(:post_voting, loader: PostVoting::Latest, fields: %i[is_post_voting])
+-  end
++  require_relative "lib/post_voting/latest"
++  TopicListData.register(:post_voting, loader: PostVoting::Latest, fields: %i[is_post_voting])
+ 
+   require_relative "lib/post_voting/vote_manager"
+   require_relative "lib/post_voting/guardian_extension"
+diff --git a/plugins/discourse-reactions/lib/discourse_reactions/reactions_serializer_helpers.rb b/plugins/discourse-reactions/lib/discourse_reactions/reactions_serializer_helpers.rb
+index 393b1f4ec7c..87c496a96cf 100644
+--- a/plugins/discourse-reactions/lib/discourse_reactions/reactions_serializer_helpers.rb
++++ b/plugins/discourse-reactions/lib/discourse_reactions/reactions_serializer_helpers.rb
+@@ -309,52 +309,56 @@ module DiscourseReactions::ReactionsSerializerHelpers
+     EMPTY_FIELDS = {}.freeze
+     NO_FIRST_POST = Object.new.freeze
+ 
+-    def self.load(page)
+-      return EMPTY_FIELDS if !SiteSetting.discourse_reactions_enabled || page.first_posts.empty?
++    def self.queue(page, pipeline)
++      return if !SiteSetting.discourse_reactions_enabled
+       unless DiscoursePluginRegistry.apply_modifier(
+                :include_discourse_reactions_data_on_topic_list,
+                false,
+                page.viewer,
+              )
+-        return EMPTY_FIELDS
++        return
+       end
+ 
++      pipeline.call(DiscourseReactions::TopicListQueries::IgnoredUserIds, viewer_id: page.viewer.id)
++    end
++
++    def self.load(page, queued)
+       posts = page.first_posts.values.compact
+       return page.first_posts.transform_values { NO_FIRST_POST } if posts.empty?
+ 
+       post_ids = posts.map(&:id)
+       viewer = page.viewer
+-      viewer_id = viewer&.id
+-      ignored_user_ids =
+-        if viewer
+-          DiscourseReactions::TopicListQueries::IgnoredUserIds.call(page.db, viewer_id:)
+-        else
+-          []
+-        end
++      viewer_id = viewer.id
++      ignored_user_ids = queued.value
+       anonymous_mode = viewer&.anonymous?
+       main_reaction = DiscourseReactions::Reaction.main_reaction_id
+       like_type = PostActionType::LIKE_POST_ACTION_ID
+       types = PostActionTypeView.new(db: page.db).types if viewer
+       toggle_type = types ? types[:like] : like_type
+ 
+-      summaries =
+-        DiscourseReactions::TopicListQueries::PostReactionSummary.call(
+-          page.db,
+-          post_ids:,
+-          viewer_id:,
+-          like_type:,
+-          toggle_type:,
+-          ignored_user_ids:,
+-          main_reaction:,
+-          excluded: DiscourseReactions::Reaction.reactions_excluded_from_like,
+-        ).index_by(&:post_id)
+-      reactions =
+-        DiscourseReactions::TopicListQueries::PostReactions.call(
+-          page.db,
+-          post_ids:,
+-          viewer_id:,
+-          ignored_user_ids:,
+-        )
++      summaries, reactions =
++        page.db.pipeline do |pipeline|
++          [
++            pipeline.call(
++              DiscourseReactions::TopicListQueries::PostReactionSummary,
++              post_ids:,
++              viewer_id:,
++              like_type:,
++              toggle_type:,
++              ignored_user_ids:,
++              main_reaction:,
++              excluded: DiscourseReactions::Reaction.reactions_excluded_from_like,
++            ),
++            pipeline.call(
++              DiscourseReactions::TopicListQueries::PostReactions,
++              post_ids:,
++              viewer_id:,
++              ignored_user_ids:,
++            ),
++          ]
++        end
++      summaries = summaries.value
++      reactions = reactions.value
+       valid_emoji = known_emoji_values(page.db, reactions.map(&:reaction_value).uniq)
+       emoji_reactions = reactions.select { |row| valid_emoji.include?(row.reaction_value) }
+       reactions_by_post = emoji_reactions.group_by(&:post_id)
+@@ -390,7 +394,7 @@ module DiscourseReactions::ReactionsSerializerHelpers
+       viewer_rows = rows.select(&:viewer_reacted_at)
+       reactions =
+         rows.filter_map do |row|
+-          next unless row.reaction_users_count.to_i > 0 && row.visible_count.to_i > 0
++          next if row.reaction_users_count.to_i <= 0 || row.visible_count.to_i <= 0
+ 
+           { id: row.reaction_value, type: :emoji, count: row.visible_count }
+         end
+@@ -416,11 +420,11 @@ module DiscourseReactions::ReactionsSerializerHelpers
+ 
+         used_main_reaction =
+           !!summary.viewer_liked_at &&
+-            viewer_rows.none? do |reaction|
++            viewer_rows.none? do |viewer_row|
+               if SiteSetting.discourse_reactions_allow_any_emoji
+-                reaction.reaction_value != main_reaction
++                viewer_row.reaction_value != main_reaction
+               else
+-                attachment.fetch(:counting_as_like).include?(reaction.reaction_value)
++                attachment.fetch(:counting_as_like).include?(viewer_row.reaction_value)
+               end
+             end
+       end
+@@ -481,8 +485,8 @@ module DiscourseReactions::ReactionsSerializerHelpers
+           names = possible_custom.values.flatten.uniq
+           custom.merge(DiscourseReactions::TopicListQueries::CustomEmojiNames.call(db, names:))
+         end
+-        possible_custom.each do |value, names|
+-          valid << value if names.any? { |name| custom.include?(name) }
++        possible_custom.each do |value, aliases|
++          valid << value if aliases.any? { |name| custom.include?(name) }
+         end
+       end
+ 
+diff --git a/plugins/discourse-reactions/lib/discourse_reactions/topic_list_queries.rb b/plugins/discourse-reactions/lib/discourse_reactions/topic_list_queries.rb
+index 54695348b52..61440aca1dd 100644
+--- a/plugins/discourse-reactions/lib/discourse_reactions/topic_list_queries.rb
++++ b/plugins/discourse-reactions/lib/discourse_reactions/topic_list_queries.rb
+@@ -2,83 +2,81 @@
+ 
+ module DiscourseReactions
+   module TopicListQueries
+-    if defined?(Qsql)
+-      extend Qsql::Queries
++    extend Qsql::Queries
+ 
+-      IgnoredUserIds = column <<~SQL
+-        SELECT u.id FROM users u JOIN ignored_users iu ON iu.ignored_user_id = u.id
+-        WHERE iu.user_id = :viewer_id
+-      SQL
++    IgnoredUserIds = column <<~SQL
++      SELECT u.id FROM users u JOIN ignored_users iu ON iu.ignored_user_id = u.id
++      WHERE iu.user_id = :viewer_id
++    SQL
+ 
+-      PostReactions = many <<~SQL
+-        SELECT r.post_id, r.reaction_value, r.reaction_users_count,
+-               viewer_reaction.created_at AS viewer_reacted_at,
+-               CASE WHEN cardinality(:ignored_user_ids::integer[]) = 0 THEN r.reaction_users_count
+-                    ELSE (SELECT COUNT(*)
+-                          FROM discourse_reactions_reaction_users ru
+-                          WHERE ru.reaction_id = r.id
+-                            AND (ru.user_id IS NULL OR NOT (ru.user_id = ANY(:ignored_user_ids))))
+-               END AS visible_count
+-        FROM discourse_reactions_reactions r
+-        LEFT JOIN discourse_reactions_reaction_users viewer_reaction
+-          ON viewer_reaction.reaction_id = r.id AND viewer_reaction.user_id = :viewer_id
+-        WHERE r.post_id = ANY(:post_ids)
+-        ORDER BY r.id
+-      SQL
++    PostReactions = many <<~SQL
++      SELECT r.post_id, r.reaction_value, r.reaction_users_count,
++             viewer_reaction.created_at AS viewer_reacted_at,
++             CASE WHEN cardinality(:ignored_user_ids::integer[]) = 0 THEN r.reaction_users_count
++                  ELSE (SELECT COUNT(*)
++                        FROM discourse_reactions_reaction_users ru
++                        WHERE ru.reaction_id = r.id
++                          AND (ru.user_id IS NULL OR NOT (ru.user_id = ANY(:ignored_user_ids))))
++             END AS visible_count
++      FROM discourse_reactions_reactions r
++      LEFT JOIN discourse_reactions_reaction_users viewer_reaction
++        ON viewer_reaction.reaction_id = r.id AND viewer_reaction.user_id = :viewer_id
++      WHERE r.post_id = ANY(:post_ids)
++      ORDER BY r.id
++    SQL
+ 
+-      # An accompanying like counts as a participant but not as a second emoji.
+-      # Include historical reactions even if their emoji is no longer available.
+-      PostReactionSummary = many <<~SQL
+-        WITH post_likes AS (
+-          SELECT post_id, user_id
+-          FROM post_actions
+-          WHERE post_id = ANY(:post_ids) AND post_action_type_id = :like_type AND deleted_at IS NULL
+-            AND NOT (user_id = ANY(:ignored_user_ids))
+-        ), reaction_members AS (
+-          SELECT r.post_id, r.reaction_value, ru.user_id
+-          FROM discourse_reactions_reactions r
+-          JOIN discourse_reactions_reaction_users ru ON ru.reaction_id = r.id
+-          WHERE r.post_id = ANY(:post_ids) AND NOT (ru.user_id = ANY(:ignored_user_ids))
+-        ), reactors AS (
+-          SELECT post_id, user_id FROM post_likes
+-          UNION
+-          SELECT post_id, user_id FROM reaction_members
+-        ), user_counts AS (
+-          SELECT post_id, COUNT(user_id) AS reaction_users_count FROM reactors GROUP BY post_id
+-        ), plain_likes AS (
+-          SELECT l.post_id, COUNT(*) AS likes_count
+-          FROM post_likes l
+-          WHERE NOT EXISTS (
+-            SELECT 1 FROM reaction_members rm
+-            WHERE rm.post_id = l.post_id AND rm.user_id = l.user_id
+-              AND (rm.reaction_value = :main_reaction OR (
+-                rm.reaction_value != :main_reaction AND NOT (rm.reaction_value = ANY(:excluded))
+-              ))
+-          )
+-          GROUP BY l.post_id
+-        ), viewer_actions AS (
+-          SELECT DISTINCT ON (post_id, post_action_type_id) post_id, post_action_type_id, created_at
+-          FROM post_actions
+-          WHERE post_id = ANY(:post_ids) AND user_id = :viewer_id AND deleted_at IS NULL
+-            AND post_action_type_id IN (:like_type, :toggle_type)
+-          ORDER BY post_id, post_action_type_id, id
++    # An accompanying like counts as a participant but not as a second emoji.
++    # Include historical reactions even if their emoji is no longer available.
++    PostReactionSummary = many(<<~SQL).index_by(:post_id)
++      WITH post_likes AS (
++        SELECT post_id, user_id
++        FROM post_actions
++        WHERE post_id = ANY(:post_ids) AND post_action_type_id = :like_type AND deleted_at IS NULL
++          AND NOT (user_id = ANY(:ignored_user_ids))
++      ), reaction_members AS (
++        SELECT r.post_id, r.reaction_value, ru.user_id
++        FROM discourse_reactions_reactions r
++        JOIN discourse_reactions_reaction_users ru ON ru.reaction_id = r.id
++        WHERE r.post_id = ANY(:post_ids) AND NOT (ru.user_id = ANY(:ignored_user_ids))
++      ), reactors AS (
++        SELECT post_id, user_id FROM post_likes
++        UNION
++        SELECT post_id, user_id FROM reaction_members
++      ), user_counts AS (
++        SELECT post_id, COUNT(user_id) AS reaction_users_count FROM reactors GROUP BY post_id
++      ), plain_likes AS (
++        SELECT l.post_id, COUNT(*) AS likes_count
++        FROM post_likes l
++        WHERE NOT EXISTS (
++          SELECT 1 FROM reaction_members rm
++          WHERE rm.post_id = l.post_id AND rm.user_id = l.user_id
++            AND (rm.reaction_value = :main_reaction OR (
++              rm.reaction_value != :main_reaction AND NOT (rm.reaction_value = ANY(:excluded))
++            ))
+         )
+-        SELECT p.id AS post_id, uc.reaction_users_count, pl.likes_count,
+-               viewer_like.created_at AS "viewer_liked_at?",
+-               viewer_toggle.created_at AS "viewer_toggled_at?"
+-        FROM posts p
+-        LEFT JOIN user_counts uc ON uc.post_id = p.id
+-        LEFT JOIN plain_likes pl ON pl.post_id = p.id
+-        LEFT JOIN viewer_actions viewer_like ON viewer_like.post_id = p.id
+-          AND viewer_like.post_action_type_id = :like_type
+-        LEFT JOIN viewer_actions viewer_toggle ON viewer_toggle.post_id = p.id
+-          AND viewer_toggle.post_action_type_id = :toggle_type
+-        WHERE p.id = ANY(:post_ids)
+-      SQL
++        GROUP BY l.post_id
++      ), viewer_actions AS (
++        SELECT DISTINCT ON (post_id, post_action_type_id) post_id, post_action_type_id, created_at
++        FROM post_actions
++        WHERE post_id = ANY(:post_ids) AND user_id = :viewer_id AND deleted_at IS NULL
++          AND post_action_type_id IN (:like_type, :toggle_type)
++        ORDER BY post_id, post_action_type_id, id
++      )
++      SELECT p.id AS post_id, uc.reaction_users_count, pl.likes_count,
++             viewer_like.created_at AS "viewer_liked_at?",
++             viewer_toggle.created_at AS "viewer_toggled_at?"
++      FROM posts p
++      LEFT JOIN user_counts uc ON uc.post_id = p.id
++      LEFT JOIN plain_likes pl ON pl.post_id = p.id
++      LEFT JOIN viewer_actions viewer_like ON viewer_like.post_id = p.id
++        AND viewer_like.post_action_type_id = :like_type
++      LEFT JOIN viewer_actions viewer_toggle ON viewer_toggle.post_id = p.id
++        AND viewer_toggle.post_action_type_id = :toggle_type
++      WHERE p.id = ANY(:post_ids)
++    SQL
+ 
+-      CustomEmojiNames = column <<~SQL
+-        SELECT name FROM custom_emojis WHERE name = ANY(:names)
+-      SQL
+-    end
++    CustomEmojiNames = column <<~SQL
++      SELECT name FROM custom_emojis WHERE name = ANY(:names)
++    SQL
+   end
+ end
+diff --git a/plugins/discourse-reactions/plugin.rb b/plugins/discourse-reactions/plugin.rb
+index 62dec2cdfbc..5c3f28cf24f 100644
+--- a/plugins/discourse-reactions/plugin.rb
++++ b/plugins/discourse-reactions/plugin.rb
+@@ -62,17 +62,13 @@ after_initialize do
+     app/jobs/scheduled/discourse_reactions/scheduled_like_synchronizer.rb
+   ].each { |path| require_relative path }
+ 
+-  if defined?(Qsql)
+-    require_relative "lib/discourse_reactions/topic_list_queries"
+-
+-    TopicListData.register(
+-      :reactions,
+-      plugin: self,
+-      ported_hooks: %i[topic_list_preload],
+-      loader: DiscourseReactions::ReactionsSerializerHelpers::TopicList,
+-      fields: %i[op_reactions_data],
+-    )
+-  end
++  TopicListData.register(
++    :reactions,
++    plugin: self,
++    ported_hooks: %i[topic_list_preload],
++    loader: DiscourseReactions::ReactionsSerializerHelpers::TopicList,
++    fields: %i[op_reactions_data],
++  )
+ 
+   reloadable_patch do |plugin|
+     Post.prepend DiscourseReactions::PostExtension
+diff --git a/plugins/discourse-solved/lib/discourse_solved/latest.rb b/plugins/discourse-solved/lib/discourse_solved/latest.rb
+index 8dbdacea5c8..071e8d18aaa 100644
+--- a/plugins/discourse-solved/lib/discourse_solved/latest.rb
++++ b/plugins/discourse-solved/lib/discourse_solved/latest.rb
+@@ -1,38 +1,42 @@
+ # frozen_string_literal: true
+ 
+-require_relative "latest_queries"
+-
+ module DiscourseSolved
+   module Latest
+     Attachment = Struct.new(:answer_author_ids, :can_have_answer, keyword_init: true)
+ 
+-    def self.load(page)
+-      return {} if !SiteSetting.solved_enabled || page.ids.empty?
+-
+-      by_topic = {}
+-      LatestQueries::AnswerAuthors
+-        .call(page.db, topic_ids: page.ids)
+-        .each do |topic_id, user_id|
+-          authors = (by_topic[topic_id] ||= Attachment.new(answer_author_ids: [])).answer_author_ids
+-          authors << user_id if user_id
+-        end
++    def self.queue(page, pipeline)
++      return if !SiteSetting.solved_enabled
+ 
+-      category_ids = page.topics.filter_map(&:category_id).uniq
+-      return by_topic if category_ids.empty?
+-
+-      category_fields =
+-        LatestQueries::CategoryFields
+-          .call(
+-            page.db,
+-            category_ids:,
++      answers = pipeline.call(LatestQueries::AnswerAuthors, topic_ids: page.ids)
++      if page.category_ids.present?
++        fields =
++          pipeline.call(
++            LatestQueries::CategoryFields,
++            category_ids: page.category_ids,
+             empty_box: EMPTY_BOX_ON_UNSOLVED_CUSTOM_FIELD,
+             enable_answers: ENABLE_ACCEPTED_ANSWERS_CUSTOM_FIELD,
+           )
+-          .to_h { |id, show_empty_box, enable_answers| [id, [show_empty_box, enable_answers]] }
++        tags = queue_solved_tags(page, pipeline)
++      end
++      [answers, fields, tags]
++    end
++
++    def self.load(page, queued)
++      answers, fields, tags = queued
++      by_topic = {}
++      answers.value.each do |topic_id, user_id|
++        authors = (by_topic[topic_id] ||= Attachment.new(answer_author_ids: [])).answer_author_ids
++        authors << user_id if user_id
++      end
++      return by_topic if !fields
+ 
++      category_fields =
++        fields.value.to_h do |id, show_empty_box, enable_answers|
++          [id, [show_empty_box, enable_answers]]
++        end
+       topics_with_empty_box =
+         page.topics.select { |topic| category_fields[topic.category_id]&.first }
+-      tagged_topic_ids = tagged_topic_ids(page, topics_with_empty_box)
++      tagged_topic_ids = tags&.value || []
+       topics_with_empty_box.each do |topic|
+         attachment = (by_topic[topic.id] ||= Attachment.new)
+         attachment.can_have_answer =
+@@ -57,18 +61,18 @@ module DiscourseSolved
+       attachment&.answer_author_ids || []
+     end
+ 
+-    def self.tagged_topic_ids(page, topics)
+-      return [] if SiteSetting.allow_solved_on_all_topics || SiteSetting.enable_solved_tags.blank?
++    def self.queue_solved_tags(page, pipeline)
++      return if SiteSetting.allow_solved_on_all_topics || SiteSetting.enable_solved_tags.blank?
+ 
+-      ids = topics.reject { |topic| topic.closed || topic.archived }.map(&:id)
+-      return [] if ids.empty?
++      ids = page.topics.filter_map { |topic| topic.id if !topic.closed && !topic.archived }
++      return if ids.empty?
+ 
+-      LatestQueries::TopicsWithSolvedTags.call(
+-        page.db,
++      pipeline.call(
++        LatestQueries::TopicsWithSolvedTags,
+         topic_ids: ids,
+         names: SiteSetting.enable_solved_tags.split("|"),
+       )
+     end
+-    private_class_method :tagged_topic_ids
++    private_class_method :queue_solved_tags
+   end
+ end
+diff --git a/plugins/discourse-solved/lib/discourse_solved/latest_queries.rb b/plugins/discourse-solved/lib/discourse_solved/latest_queries.rb
+index ae5424ff027..66b0d328a01 100644
+--- a/plugins/discourse-solved/lib/discourse_solved/latest_queries.rb
++++ b/plugins/discourse-solved/lib/discourse_solved/latest_queries.rb
+@@ -2,33 +2,31 @@
+ 
+ module DiscourseSolved
+   module LatestQueries
+-    if defined?(Qsql)
+-      extend Qsql::Queries
++    extend Qsql::Queries
+ 
+-      AnswerAuthors = tuples <<~SQL
+-        SELECT DISTINCT solved.topic_id, posts.user_id
+-        FROM discourse_solved_solved_topics solved
+-        JOIN discourse_solved_topic_answers answers ON answers.solved_topic_id = solved.id
+-        LEFT JOIN posts ON posts.id = answers.answer_post_id
+-        WHERE solved.topic_id = ANY(:topic_ids)
+-      SQL
++    AnswerAuthors = tuples <<~SQL
++      SELECT DISTINCT solved.topic_id, posts.user_id
++      FROM discourse_solved_solved_topics solved
++      JOIN discourse_solved_topic_answers answers ON answers.solved_topic_id = solved.id
++      LEFT JOIN posts ON posts.id = answers.answer_post_id
++      WHERE solved.topic_id = ANY(:topic_ids)
++    SQL
+ 
+-      CategoryFields = tuples <<~SQL
+-        SELECT category_id,
+-               COUNT(*) FILTER (WHERE name = :empty_box) = 1
+-                 AND BOOL_OR(name = :empty_box AND value = 'true') AS show_empty_box,
+-               BOOL_OR(name = :enable_answers AND value = 'true') AS enable_answers
+-        FROM category_custom_fields
+-        WHERE category_id = ANY(:category_ids) AND name IN (:empty_box, :enable_answers)
+-        GROUP BY category_id
+-      SQL
++    CategoryFields = tuples <<~SQL
++      SELECT category_id,
++             COUNT(*) FILTER (WHERE name = :empty_box) = 1
++               AND BOOL_OR(name = :empty_box AND value = 'true') AS show_empty_box,
++             BOOL_OR(name = :enable_answers AND value = 'true') AS enable_answers
++      FROM category_custom_fields
++      WHERE category_id = ANY(:category_ids) AND name IN (:empty_box, :enable_answers)
++      GROUP BY category_id
++    SQL
+ 
+-      TopicsWithSolvedTags = column <<~SQL
+-        SELECT DISTINCT topic_tags.topic_id
+-        FROM topic_tags
+-        JOIN tags ON tags.id = topic_tags.tag_id
+-        WHERE topic_tags.topic_id = ANY(:topic_ids) AND tags.name = ANY(:names)
+-      SQL
+-    end
++    TopicsWithSolvedTags = column <<~SQL
++      SELECT DISTINCT topic_tags.topic_id
++      FROM topic_tags
++      JOIN tags ON tags.id = topic_tags.tag_id
++      WHERE topic_tags.topic_id = ANY(:topic_ids) AND tags.name = ANY(:names)
++    SQL
+   end
+ end
+diff --git a/plugins/discourse-solved/plugin.rb b/plugins/discourse-solved/plugin.rb
+index fbd5e237e58..960b25d6a4d 100644
+--- a/plugins/discourse-solved/plugin.rb
++++ b/plugins/discourse-solved/plugin.rb
+@@ -49,16 +49,14 @@ after_initialize do
+ 
+   SeedFu.fixture_paths << Rails.root.join("plugins/discourse-solved/db/fixtures").to_s
+ 
+-  if defined?(Qsql)
+-    require_relative "lib/discourse_solved/latest"
+-    TopicListData.register(
+-      :solved,
+-      plugin: self,
+-      ported_hooks: %i[topic_preloader_associations topic_list_preload_user_ids],
+-      loader: DiscourseSolved::Latest,
+-      fields: %i[has_accepted_answer can_have_answer],
+-    )
+-  end
++  require_relative "lib/discourse_solved/latest"
++  TopicListData.register(
++    :solved,
++    plugin: self,
++    ported_hooks: %i[topic_preloader_associations topic_list_preload_user_ids],
++    loader: DiscourseSolved::Latest,
++    fields: %i[has_accepted_answer can_have_answer],
++  )
+ 
+   UserUpdater::OPTION_ATTR.push(:notify_on_solved)
+   add_to_serializer(:user_option, :notify_on_solved) { object.notify_on_solved }
+diff --git a/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest.rb b/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest.rb
+index 69a48364551..b9b2115755d 100644
+--- a/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest.rb
++++ b/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest.rb
+@@ -1,18 +1,20 @@
+ # frozen_string_literal: true
+ 
+-require_relative "latest_queries"
+-
+ module DiscourseTopicVoting
+   module Latest
+-    def self.load(page)
+-      return {} if !SiteSetting.topic_voting_enabled || page.ids.empty?
++    def self.queue(page, pipeline)
++      return if !SiteSetting.topic_voting_enabled
+ 
+-      LatestQueries::VotableTopics.call(
+-        page.db,
++      pipeline.call(
++        LatestQueries::VotableTopics,
+         topic_ids: page.ids,
+         viewer_id: page.viewer.id,
+         regular_archetype: Archetype.default,
+-      ).index_by(&:topic_id)
++      )
++    end
++
++    def self.load(_page, votes)
++      votes.value
+     end
+ 
+     def self.fields(_page, topic, vote)
+diff --git a/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest_queries.rb b/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest_queries.rb
+index 336c853ddf3..c14117f9e21 100644
+--- a/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest_queries.rb
++++ b/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest_queries.rb
+@@ -2,23 +2,21 @@
+ 
+ module DiscourseTopicVoting
+   module LatestQueries
+-    if defined?(Qsql)
+-      extend Qsql::Queries
++    extend Qsql::Queries
+ 
+-      VotableTopics = many <<~SQL
+-        SELECT topics.id AS topic_id, COALESCE(counts.votes_count, 0) AS vote_count,
+-               EXISTS (
+-                 SELECT 1
+-                 FROM topic_voting_votes votes
+-                 WHERE votes.topic_id = topics.id AND votes.user_id = :viewer_id
+-               ) AS user_voted
+-        FROM topics
+-        JOIN categories ON categories.id = topics.category_id
+-        JOIN topic_voting_category_settings settings ON settings.category_id = categories.id
+-        LEFT JOIN topic_voting_topic_vote_count counts ON counts.topic_id = topics.id
+-        WHERE topics.id = ANY(:topic_ids) AND topics.archetype = :regular_archetype
+-          AND categories.topic_id IS DISTINCT FROM topics.id
+-      SQL
+-    end
++    VotableTopics = many(<<~SQL).index_by(:topic_id).skip_if_empty(:topic_ids)
++      SELECT topics.id AS topic_id, COALESCE(counts.votes_count, 0) AS vote_count,
++             EXISTS (
++               SELECT 1
++               FROM topic_voting_votes votes
++               WHERE votes.topic_id = topics.id AND votes.user_id = :viewer_id
++             ) AS user_voted
++      FROM topics
++      JOIN categories ON categories.id = topics.category_id
++      JOIN topic_voting_category_settings settings ON settings.category_id = categories.id
++      LEFT JOIN topic_voting_topic_vote_count counts ON counts.topic_id = topics.id
++      WHERE topics.id = ANY(:topic_ids) AND topics.archetype = :regular_archetype
++        AND categories.topic_id IS DISTINCT FROM topics.id
++    SQL
+   end
+ end
+diff --git a/plugins/discourse-topic-voting/plugin.rb b/plugins/discourse-topic-voting/plugin.rb
+index c7d2df4bfc9..2b5140393b8 100755
+--- a/plugins/discourse-topic-voting/plugin.rb
++++ b/plugins/discourse-topic-voting/plugin.rb
+@@ -35,14 +35,12 @@ require_relative "lib/discourse_topic_voting/topic_votes_filter"
+ after_initialize do
+   SeedFu.fixture_paths << Rails.root.join("plugins/discourse-topic-voting/db/fixtures").to_s
+ 
+-  if defined?(Qsql)
+-    require_relative "lib/discourse_topic_voting/latest"
+-    TopicListData.register(
+-      :topic_voting,
+-      loader: DiscourseTopicVoting::Latest,
+-      fields: %i[vote_count can_vote user_voted],
+-    )
+-  end
++  require_relative "lib/discourse_topic_voting/latest"
++  TopicListData.register(
++    :topic_voting,
++    loader: DiscourseTopicVoting::Latest,
++    fields: %i[vote_count can_vote user_voted],
++  )
+ 
+   if respond_to?(:register_discourse_workflows_node)
+     register_discourse_workflows_node do
+@@ -106,7 +104,7 @@ after_initialize do
+   end
+ 
+   TopicQuery.results_filter_callbacks << voting_filter
+-  TopicListData::Compatibility.ported_results_filter = voting_filter if defined?(Qsql)
++  TopicListData::Compatibility.ported_results_filter = voting_filter
+ 
+   register_category_custom_field_type(DiscourseTopicVoting::ENABLE_TOPIC_VOTING_SETTING, :boolean)
+   register_preloaded_category_custom_fields DiscourseTopicVoting::ENABLE_TOPIC_VOTING_SETTING
+diff --git a/spec/lib/topic_list_data/auth_spec.rb b/spec/lib/topic_list_data/auth_spec.rb
+new file mode 100644
+index 00000000000..5240f22e147
+--- /dev/null
++++ b/spec/lib/topic_list_data/auth_spec.rb
+@@ -0,0 +1,22 @@
++# frozen_string_literal: true
++
++RSpec.describe TopicListData::Auth::CookieToken do
++  fab!(:user)
++
++  it "blocks marking a cookie seen and rotating it under Rails write prevention" do
++    token = UserAuthToken.generate!(user_id: user.id)
++    original_hash = token.auth_token
++    ActiveRecord::Base.connected_to(role: ActiveRecord.writing_role, prevent_writes: true) do
++      Qsql.with do |db|
++        TopicListData.with_db(db.unprepared) do
++          cookie = described_class.lookup(token.unhashed_auth_token, nil)
++          expect do
++            described_class.lookup(token.unhashed_auth_token, seen: true)
++          end.to raise_error(ActiveRecord::ReadOnlyError)
++          expect { cookie.rotate!(nil) }.to raise_error(ActiveRecord::ReadOnlyError)
++        end
++      end
++    end
++    expect(token.reload).to have_attributes(auth_token_seen: false, auth_token: original_hash)
++  end
++end
+diff --git a/spec/lib/topic_list_data/page_spec.rb b/spec/lib/topic_list_data/page_spec.rb
+new file mode 100644
+index 00000000000..36fb77545ac
+--- /dev/null
++++ b/spec/lib/topic_list_data/page_spec.rb
+@@ -0,0 +1,42 @@
++# frozen_string_literal: true
++
++RSpec.describe TopicListData::Page do
++  fab!(:user)
++  fab!(:topic, :topic_with_op)
++
++  it "loads pipelined extension attachments before rendering the fields" do
++    loader =
++      Module.new do
++        def self.queue(page, pipeline)
++          pipeline.call(TopicListData::TopicsQueries::FirstPosts, ids: page.ids)
++        end
++
++        def self.load(_page, posts)
++          posts.value
++        end
++
++        def self.fields(_page, _topic, post)
++          post ? { fixture_first_post_id: post.id } : {}
++        end
++      end
++    allow(TopicListData).to receive(:extensions).and_return({})
++    TopicListData.register(:fixture_posts, loader:, fields: [:fixture_first_post_id])
++
++    page =
++      Qsql.with do |db|
++        TopicListData.with_db(db) do
++          viewer = TopicListData::Auth.find_viewer(user.id)
++          described_class.load(
++            viewer:,
++            guardian: viewer.guardian,
++            options: {
++            },
++            more_topics_url: nil,
++          )
++        end
++      end
++
++    result = page.topics.find { |entry| entry.id == topic.id }
++    expect(page.plugin_fields(result)).to eq(fixture_first_post_id: topic.first_post.id)
++  end
++end
+-- 
+2.56.1
+

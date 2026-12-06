@@ -1,0 +1,419 @@
+{
+  "mode": "regression-hook",
+  "pid": 47766,
+  "rails": "8.1.4.1",
+  "rails_env": "production",
+  "ruby": "ruby 4.0.10 (2026-11-19 revision a704b7cd95) +YJIT +PRISM [x86_64-linux]",
+  "yjit_enabled": true,
+  "eager_load": true,
+  "middleware": [
+    "MarkdownEndpoint::VaryMiddleware",
+    "Middleware::ProcessingRequest",
+    "Middleware::OverloadProtections",
+    "ActionDispatch::RemoteIp",
+    "Middleware::RequestTracker",
+    "MessageBus::Rack::Middleware",
+    "Rack::Sendfile",
+    "ActionDispatch::Executor",
+    "Rack::MethodOverride",
+    "Middleware::EnforceHostname",
+    "ActionDispatch::RequestId",
+    "SilenceLogger",
+    "Middleware::DefaultHeaders",
+    "Logster::Middleware::Reporter",
+    "ActionDispatch::ShowExceptions",
+    "Logster::Middleware::DebugExceptions",
+    "ActionDispatch::Callbacks",
+    "ActionDispatch::Cookies",
+    "ActionDispatch::Session::DiscourseCookieStore",
+    "Discourse::Cors",
+    "ActionDispatch::Flash",
+    "Middleware::TrackViewSessionIdInjector",
+    "Middleware::CspScriptNonceInjector",
+    "Middleware::AnonymousCache",
+    "ContentSecurityPolicy::Middleware",
+    "Rack::Head",
+    "Rack::ConditionalGet",
+    "Rack::TempfileReaper",
+    "Middleware::CrawlerHooks",
+    "Middleware::OmniauthBypassMiddleware"
+  ],
+  "ar_database": {
+    "adapter": "postgresql",
+    "database": "discourse_qsql_production",
+    "socket": "/var/run/postgresql",
+    "pool": 8,
+    "prepared_statements": false
+  },
+  "ar_prepared_statements_effective": false,
+  "native_max_prepared": 1000,
+  "gems": {
+    "activerecord": "8.1.4.1",
+    "pg": "1.7.0",
+    "qsql": "0.1.0",
+    "mini_sql": "1.6.0",
+    "rack": "2.2.25",
+    "redis": "6.0.0",
+    "redis-client": "0.30.1"
+  },
+  "qsql_db_source": "/var/www/discourse/plugins/discourse-qsql-bench/vendor/qsql-phase4/lib/qsql/db.rb",
+  "qsql_version": "0.1.0",
+  "qsql_file_digests": {
+    "/var/www/discourse/plugins/discourse-qsql-bench/vendor/qsql-phase4/lib/qsql.rb": "ea9e976d81bcd0115c3af3d5e291c24f5bf5f3d17cd88fccbe1052405435064f",
+    "/var/www/discourse/plugins/discourse-qsql-bench/vendor/qsql-phase4/lib/qsql/association.rb": "3b1388a59cc2379d5ae52cefe7231fea00534392f8528d7b441e69309b45b5f5",
+    "/var/www/discourse/plugins/discourse-qsql-bench/vendor/qsql-phase4/lib/qsql/check.rb": "52f5d7a31dced71a060cbed376310e813cdf03c2947bfe524c29164313c3e1e8",
+    "/var/www/discourse/plugins/discourse-qsql-bench/vendor/qsql-phase4/lib/qsql/db.rb": "0a7f302fec11adf5f7378a10d6a569ab089c994b54422c9f74fc6bc38f2418c1",
+    "/var/www/discourse/plugins/discourse-qsql-bench/vendor/qsql-phase4/lib/qsql/instrumentation.rb": "89a9474dc4a2dac62c684febf783464cebab19702710502ccbd13aed1aec8812",
+    "/var/www/discourse/plugins/discourse-qsql-bench/vendor/qsql-phase4/lib/qsql/pipeline.rb": "ef3437cd10a87977cad35659af8635f7841e7db14f919b79f077f0c15cc65227",
+    "/var/www/discourse/plugins/discourse-qsql-bench/vendor/qsql-phase4/lib/qsql/pool.rb": "29fb0f3d16a7a303a3e620bcbb83ad11994dc06ccca7222efd7a5093056c3718",
+    "/var/www/discourse/plugins/discourse-qsql-bench/vendor/qsql-phase4/lib/qsql/queries.rb": "59b97711904752634190949b325fa2dea9a5fa14cbf74642f1f2fecf462d69bc",
+    "/var/www/discourse/plugins/discourse-qsql-bench/vendor/qsql-phase4/lib/qsql/rails.rb": "b26133c52a1767513e2cfae63305d65a3200187f0e3d228bcc9c3ee5350b39ce",
+    "/var/www/discourse/plugins/discourse-qsql-bench/vendor/qsql-phase4/lib/qsql/row.rb": "b5143088b3012c994bf5bb0df02bf014b8d82018c6cb0694e44b7f7078888463",
+    "/var/www/discourse/plugins/discourse-qsql-bench/vendor/qsql-phase4/lib/qsql/sql.rb": "bfcaeba9dfecff5bfc39fea66d5364feb286c82568c2e6abf05f364e3543cc96",
+    "/var/www/discourse/plugins/discourse-qsql-bench/vendor/qsql-phase4/lib/qsql/statement.rb": "e4d8f82cbf3240c599bf64a898a8006445130bfb17ab424c1b97ec7bc37e73bc",
+    "/var/www/discourse/plugins/discourse-qsql-bench/vendor/qsql-phase4/lib/qsql/version.rb": "efa3f3f9888284fc617f14619a5338e713867a178202ce0ca977b80293c57b4d"
+  },
+  "plugins_enabled": [
+    "automation",
+    "blog",
+    "boards",
+    "chat",
+    "checklist",
+    "discourse-adplugin",
+    "discourse-affiliate",
+    "discourse-ai",
+    "discourse-assign",
+    "discourse-cakeday",
+    "discourse-chat-integration",
+    "discourse-data-explorer",
+    "discourse-details",
+    "discourse-events",
+    "discourse-gamification",
+    "discourse-graphviz",
+    "discourse-lazy-videos",
+    "discourse-local-dates",
+    "discourse-math",
+    "discourse-narrative-bot",
+    "discourse-policy",
+    "discourse-post-voting",
+    "discourse-presence",
+    "discourse-qsql-bench",
+    "discourse-reactions",
+    "discourse-rewind",
+    "discourse-rss-polling",
+    "discourse-solved",
+    "discourse-templates",
+    "discourse-topic-voting",
+    "discourse-user-notes",
+    "discourse-workflows",
+    "footnote",
+    "live",
+    "poll",
+    "spoiler-alert"
+  ],
+  "users": {
+    "qsql_viewer": {
+      "id": 1,
+      "admin": false,
+      "staff": false,
+      "trust_level": 2
+    }
+  },
+  "restricted_category_ids": [
+    11
+  ],
+  "paths": {
+    "P1": "/latest.json",
+    "P2": "/latest.json?page=1"
+  },
+  "variant_headers": {
+    "ar": null,
+    "phase3-native": "phase3-native",
+    "native-prepared": "native-prepared",
+    "native-unprepared": "native-unprepared"
+  },
+  "timed_user": "qsql_viewer",
+  "page_size": 30,
+  "warmups_per_variant_per_page": 200,
+  "rounds": 8,
+  "requests_per_variant_per_page_per_round": 100,
+  "timed_order": [
+    [
+      [
+        "P1",
+        "ar"
+      ],
+      [
+        "P1",
+        "phase3-native"
+      ],
+      [
+        "P1",
+        "native-prepared"
+      ],
+      [
+        "P1",
+        "native-unprepared"
+      ],
+      [
+        "P2",
+        "native-unprepared"
+      ],
+      [
+        "P2",
+        "native-prepared"
+      ],
+      [
+        "P2",
+        "phase3-native"
+      ],
+      [
+        "P2",
+        "ar"
+      ]
+    ],
+    [
+      [
+        "P2",
+        "ar"
+      ],
+      [
+        "P2",
+        "phase3-native"
+      ],
+      [
+        "P2",
+        "native-prepared"
+      ],
+      [
+        "P2",
+        "native-unprepared"
+      ],
+      [
+        "P1",
+        "native-unprepared"
+      ],
+      [
+        "P1",
+        "native-prepared"
+      ],
+      [
+        "P1",
+        "phase3-native"
+      ],
+      [
+        "P1",
+        "ar"
+      ]
+    ],
+    [
+      [
+        "P1",
+        "phase3-native"
+      ],
+      [
+        "P1",
+        "native-prepared"
+      ],
+      [
+        "P1",
+        "native-unprepared"
+      ],
+      [
+        "P1",
+        "ar"
+      ],
+      [
+        "P2",
+        "ar"
+      ],
+      [
+        "P2",
+        "native-unprepared"
+      ],
+      [
+        "P2",
+        "native-prepared"
+      ],
+      [
+        "P2",
+        "phase3-native"
+      ]
+    ],
+    [
+      [
+        "P2",
+        "phase3-native"
+      ],
+      [
+        "P2",
+        "native-prepared"
+      ],
+      [
+        "P2",
+        "native-unprepared"
+      ],
+      [
+        "P2",
+        "ar"
+      ],
+      [
+        "P1",
+        "ar"
+      ],
+      [
+        "P1",
+        "native-unprepared"
+      ],
+      [
+        "P1",
+        "native-prepared"
+      ],
+      [
+        "P1",
+        "phase3-native"
+      ]
+    ],
+    [
+      [
+        "P1",
+        "native-prepared"
+      ],
+      [
+        "P1",
+        "native-unprepared"
+      ],
+      [
+        "P1",
+        "ar"
+      ],
+      [
+        "P1",
+        "phase3-native"
+      ],
+      [
+        "P2",
+        "phase3-native"
+      ],
+      [
+        "P2",
+        "ar"
+      ],
+      [
+        "P2",
+        "native-unprepared"
+      ],
+      [
+        "P2",
+        "native-prepared"
+      ]
+    ],
+    [
+      [
+        "P2",
+        "native-prepared"
+      ],
+      [
+        "P2",
+        "native-unprepared"
+      ],
+      [
+        "P2",
+        "ar"
+      ],
+      [
+        "P2",
+        "phase3-native"
+      ],
+      [
+        "P1",
+        "phase3-native"
+      ],
+      [
+        "P1",
+        "ar"
+      ],
+      [
+        "P1",
+        "native-unprepared"
+      ],
+      [
+        "P1",
+        "native-prepared"
+      ]
+    ],
+    [
+      [
+        "P1",
+        "native-unprepared"
+      ],
+      [
+        "P1",
+        "ar"
+      ],
+      [
+        "P1",
+        "phase3-native"
+      ],
+      [
+        "P1",
+        "native-prepared"
+      ],
+      [
+        "P2",
+        "native-prepared"
+      ],
+      [
+        "P2",
+        "phase3-native"
+      ],
+      [
+        "P2",
+        "ar"
+      ],
+      [
+        "P2",
+        "native-unprepared"
+      ]
+    ],
+    [
+      [
+        "P2",
+        "native-unprepared"
+      ],
+      [
+        "P2",
+        "ar"
+      ],
+      [
+        "P2",
+        "phase3-native"
+      ],
+      [
+        "P2",
+        "native-prepared"
+      ],
+      [
+        "P1",
+        "native-prepared"
+      ],
+      [
+        "P1",
+        "phase3-native"
+      ],
+      [
+        "P1",
+        "ar"
+      ],
+      [
+        "P1",
+        "native-unprepared"
+      ]
+    ]
+  ],
+  "split_repeats": 10,
+  "inventory_repeats": 3,
+  "phase3_sequential_source": "d176082b9908328157a15f20cd058a6daa53f081",
+  "transport": "unix",
+  "rtt_calibration": null
+}
