@@ -1,7 +1,7 @@
 From 031b63bfbeabf0e00d16209d1b969b0a133806a0 Mon Sep 17 00:00:00 2001
 From: Jarvis <sam+jarvis@samsaffron.com>
 Date: Sun, 6 Dec 2026 13:03:23 +1100
-Subject: [PATCH 6/8] Preserve AI gist access and legacy plugin field ordering
+Subject: [PATCH 6/9] Preserve AI gist access and legacy plugin field ordering
 
 ---
  lib/post_action_type_view.rb                     |  2 +-

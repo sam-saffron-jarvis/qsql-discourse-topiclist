@@ -1,0 +1,910 @@
+From 7eac4117acc644e5ab87259c508f6d95eebb65fb Mon Sep 17 00:00:00 2001
+From: Jarvis <sam+jarvis@samsaffron.com>
+Date: Sun, 6 Dec 2026 13:14:36 +1100
+Subject: [PATCH 9/9] Keep normal Rails eager loading independent of optional
+ qsql
+
+---
+ lib/topic_list_data/categories_queries.rb     |  56 +++--
+ lib/topic_list_data/flags_queries.rb          |  16 +-
+ lib/topic_list_data/media_queries.rb          |  26 +-
+ lib/topic_list_data/topics_queries.rb         | 234 +++++++++---------
+ lib/topic_list_data/users_queries.rb          |  22 +-
+ plugins/boards/lib/boards/latest_queries.rb   |  54 ++--
+ .../lib/summarization/latest_queries.rb       |  22 +-
+ .../discourse_assign/topic_list_queries.rb    |  42 ++--
+ .../lib/discourse_events/latest_queries.rb    |  18 +-
+ .../discourse_reactions/topic_list_queries.rb | 146 +++++------
+ .../lib/discourse_solved/latest_queries.rb    |  50 ++--
+ .../discourse_topic_voting/latest_queries.rb  |  34 +--
+ 12 files changed, 364 insertions(+), 356 deletions(-)
+
+diff --git a/lib/topic_list_data/categories_queries.rb b/lib/topic_list_data/categories_queries.rb
+index a0d0c64e1cd..bf0ee2b4411 100644
+--- a/lib/topic_list_data/categories_queries.rb
++++ b/lib/topic_list_data/categories_queries.rb
+@@ -2,35 +2,37 @@
+ 
+ module TopicListData
+   module CategoriesQueries
+-    extend Qsql::Queries
++    if defined?(Qsql)
++      extend Qsql::Queries
+ 
+-    PageCategories = many <<~SQL
+-      SELECT id, name, slug, color, text_color, parent_category_id, read_restricted,
+-             style_type, icon, emoji
+-      FROM categories WHERE id = ANY(:ids)
+-        OR id IN (SELECT parent_category_id FROM categories WHERE id = ANY(:ids))
+-    SQL
++      PageCategories = many <<~SQL
++        SELECT id, name, slug, color, text_color, parent_category_id, read_restricted,
++               style_type, icon, emoji
++        FROM categories WHERE id = ANY(:ids)
++          OR id IN (SELECT parent_category_id FROM categories WHERE id = ANY(:ids))
++      SQL
+ 
+-    CategoryUsers = many <<~SQL
+-      SELECT category_id, notification_level FROM category_users
+-      WHERE user_id = :viewer AND category_id = ANY(:ids)
+-    SQL
++      CategoryUsers = many <<~SQL
++        SELECT category_id, notification_level FROM category_users
++        WHERE user_id = :viewer AND category_id = ANY(:ids)
++      SQL
+ 
+-    # Explicit settings override parents; absence inherits the nearest setting.
+-    Notifications = many <<~SQL
+-      SELECT c.id AS category_id, cu.notification_level,
+-             COALESCE(cu.notification_level, pu.notification_level, /*grandparent_level*/ :default_level) AS effective_level
+-      FROM categories c
+-      LEFT JOIN category_users cu ON cu.category_id = c.id AND cu.user_id = :viewer
+-      LEFT JOIN category_users pu ON pu.category_id = c.parent_category_id AND pu.user_id = :viewer
+-      /*grandparent_join*/
+-    SQL
+-    Notifications.optional :three_levels,
+-                           grandparent_level: "gu.notification_level,",
+-                           grandparent_join: <<~SQL
+-                             LEFT JOIN categories p ON p.id = c.parent_category_id
+-                             LEFT JOIN category_users gu ON gu.category_id = p.parent_category_id AND gu.user_id = :viewer
+-                           SQL
+-    ThreeLevelNotifications = Notifications.variant(:three_levels)
++      # Explicit settings override parents; absence inherits the nearest setting.
++      Notifications = many <<~SQL
++        SELECT c.id AS category_id, cu.notification_level,
++               COALESCE(cu.notification_level, pu.notification_level, /*grandparent_level*/ :default_level) AS effective_level
++        FROM categories c
++        LEFT JOIN category_users cu ON cu.category_id = c.id AND cu.user_id = :viewer
++        LEFT JOIN category_users pu ON pu.category_id = c.parent_category_id AND pu.user_id = :viewer
++        /*grandparent_join*/
++      SQL
++      Notifications.optional :three_levels,
++                             grandparent_level: "gu.notification_level,",
++                             grandparent_join: <<~SQL
++                               LEFT JOIN categories p ON p.id = c.parent_category_id
++                               LEFT JOIN category_users gu ON gu.category_id = p.parent_category_id AND gu.user_id = :viewer
++                             SQL
++      ThreeLevelNotifications = Notifications.variant(:three_levels)
++    end
+   end
+ end
+diff --git a/lib/topic_list_data/flags_queries.rb b/lib/topic_list_data/flags_queries.rb
+index 4b62c8b66f7..7db4f50bf20 100644
+--- a/lib/topic_list_data/flags_queries.rb
++++ b/lib/topic_list_data/flags_queries.rb
+@@ -1,15 +1,15 @@
+ # frozen_string_literal: true
+ 
+-require "qsql"
+-
+ module TopicListData
+   module FlagsQueries
+-    extend Qsql::Queries
++    if defined?(Qsql)
++      extend Qsql::Queries
+ 
+-    AllFlags = tuples <<~SQL
+-      SELECT id, name, name_key, description, notify_type, auto_action_type, require_message,
+-             applies_to, position, enabled, score_type
+-      FROM flags ORDER BY position
+-    SQL
++      AllFlags = tuples <<~SQL
++        SELECT id, name, name_key, description, notify_type, auto_action_type, require_message,
++               applies_to, position, enabled, score_type
++        FROM flags ORDER BY position
++      SQL
++    end
+   end
+ end
+diff --git a/lib/topic_list_data/media_queries.rb b/lib/topic_list_data/media_queries.rb
+index d6ca5657512..2ab80288e71 100644
+--- a/lib/topic_list_data/media_queries.rb
++++ b/lib/topic_list_data/media_queries.rb
+@@ -2,20 +2,22 @@
+ 
+ module TopicListData
+   module MediaQueries
+-    extend Qsql::Queries
++    if defined?(Qsql)
++      extend Qsql::Queries
+ 
+-    Uploads = many <<~SQL
+-      SELECT id, url, width, height, filesize, secure
+-      FROM uploads WHERE id = ANY(:ids)
+-    SQL
++      Uploads = many <<~SQL
++        SELECT id, url, width, height, filesize, secure
++        FROM uploads WHERE id = ANY(:ids)
++      SQL
+ 
+-    Thumbnails = many <<~SQL
+-      SELECT id, upload_id, optimized_image_id, max_width, max_height
+-      FROM topic_thumbnails WHERE upload_id = ANY(:ids)
+-    SQL
++      Thumbnails = many <<~SQL
++        SELECT id, upload_id, optimized_image_id, max_width, max_height
++        FROM topic_thumbnails WHERE upload_id = ANY(:ids)
++      SQL
+ 
+-    OptimizedImages = many <<~SQL
+-      SELECT id, url, width, height, upload_id, extension FROM optimized_images WHERE id = ANY(:ids)
+-    SQL
++      OptimizedImages = many <<~SQL
++        SELECT id, url, width, height, upload_id, extension FROM optimized_images WHERE id = ANY(:ids)
++      SQL
++    end
+   end
+ end
+diff --git a/lib/topic_list_data/topics_queries.rb b/lib/topic_list_data/topics_queries.rb
+index b25b44c1049..4384dedd16d 100644
+--- a/lib/topic_list_data/topics_queries.rb
++++ b/lib/topic_list_data/topics_queries.rb
+@@ -2,134 +2,136 @@
+ 
+ module TopicListData
+   module TopicsQueries
+-    extend Qsql::Queries
++    if defined?(Qsql)
++      extend Qsql::Queries
+ 
+-    fragment :pinned, <<~SQL
+-      t.pinned_globally AND t.pinned_at IS NOT NULL
+-        AND (t.pinned_at > tu.cleared_pinned_at OR tu.cleared_pinned_at IS NULL)
+-    SQL
++      fragment :pinned, <<~SQL
++        t.pinned_globally AND t.pinned_at IS NOT NULL
++          AND (t.pinned_at > tu.cleared_pinned_at OR tu.cleared_pinned_at IS NULL)
++      SQL
+ 
+-    fragment :viewers_watch_category, <<~SQL
+-      OR t.category_id = ANY(:watched_categories)
+-    SQL
++      fragment :viewers_watch_category, <<~SQL
++        OR t.category_id = ANY(:watched_categories)
++      SQL
+ 
+-    # The eligible relation contains only IDs and sort keys. A page hydrates its
+-    # projection after the two bounded sorts. Later pages still discount pins.
+-    Latest = many <<~SQL
+-      WITH eligible AS (
+-        SELECT t.id, t.pinned_at, t.bumped_at, ({pinned}) AS pinned
+-        FROM topics t
+-        LEFT JOIN topic_users tu ON tu.topic_id = t.id AND tu.user_id = :viewer
+-        WHERE t.deleted_at IS NULL AND t.archetype <> 'private_message'
+-          AND COALESCE(tu.notification_level, 1) > 0
+-          /*restricted_categories*/
+-          /*visible_only*/
+-          /*no_definitions*/
+-          /*without_drafts*/
+-          /*category_mutes*/
+-          /*tag_mutes*/
+-      ), pins AS (
+-        SELECT id, pinned_at, bumped_at, pinned FROM eligible WHERE pinned
+-        ORDER BY pinned_at DESC LIMIT :per_page
+-      ), page_ids AS (
+-        (SELECT id, pinned_at, bumped_at, pinned FROM eligible WHERE NOT pinned
+-         ORDER BY bumped_at DESC LIMIT (:per_page /*first_page_limit*/)
+-         OFFSET GREATEST(:page_offset - (SELECT count(*) FROM pins), 0))
+-        /*first_page_pins*/
+-      )
+-      SELECT t.id, t.title, t.slug, t.fancy_title, t.created_at, t.last_posted_at,
+-             t.bumped_at, t.views, t.posts_count, t.reply_count, t.like_count,
+-             t.user_id, t.last_post_user_id, t.featured_user1_id, t.featured_user2_id,
+-             t.featured_user3_id, t.featured_user4_id, t.highest_post_number,
+-             t.highest_staff_post_number, t.category_id, t.visible, t.closed, t.archived,
+-             t.has_summary, t.archetype, t.subtype, t.pinned_at, t.pinned_globally,
+-             t.excerpt, t.featured_link, t.image_upload_id, t.visibility_reason_id, t.locale
+-      FROM page_ids p JOIN topics t ON t.id = p.id
+-      ORDER BY p.pinned DESC, CASE WHEN p.pinned THEN p.pinned_at ELSE p.bumped_at END DESC
+-    SQL
++      # The eligible relation contains only IDs and sort keys. A page hydrates its
++      # projection after the two bounded sorts. Later pages still discount pins.
++      Latest = many <<~SQL
++        WITH eligible AS (
++          SELECT t.id, t.pinned_at, t.bumped_at, ({pinned}) AS pinned
++          FROM topics t
++          LEFT JOIN topic_users tu ON tu.topic_id = t.id AND tu.user_id = :viewer
++          WHERE t.deleted_at IS NULL AND t.archetype <> 'private_message'
++            AND COALESCE(tu.notification_level, 1) > 0
++            /*restricted_categories*/
++            /*visible_only*/
++            /*no_definitions*/
++            /*without_drafts*/
++            /*category_mutes*/
++            /*tag_mutes*/
++        ), pins AS (
++          SELECT id, pinned_at, bumped_at, pinned FROM eligible WHERE pinned
++          ORDER BY pinned_at DESC LIMIT :per_page
++        ), page_ids AS (
++          (SELECT id, pinned_at, bumped_at, pinned FROM eligible WHERE NOT pinned
++           ORDER BY bumped_at DESC LIMIT (:per_page /*first_page_limit*/)
++           OFFSET GREATEST(:page_offset - (SELECT count(*) FROM pins), 0))
++          /*first_page_pins*/
++        )
++        SELECT t.id, t.title, t.slug, t.fancy_title, t.created_at, t.last_posted_at,
++               t.bumped_at, t.views, t.posts_count, t.reply_count, t.like_count,
++               t.user_id, t.last_post_user_id, t.featured_user1_id, t.featured_user2_id,
++               t.featured_user3_id, t.featured_user4_id, t.highest_post_number,
++               t.highest_staff_post_number, t.category_id, t.visible, t.closed, t.archived,
++               t.has_summary, t.archetype, t.subtype, t.pinned_at, t.pinned_globally,
++               t.excerpt, t.featured_link, t.image_upload_id, t.visibility_reason_id, t.locale
++        FROM page_ids p JOIN topics t ON t.id = p.id
++        ORDER BY p.pinned DESC, CASE WHEN p.pinned THEN p.pinned_at ELSE p.bumped_at END DESC
++      SQL
+ 
+-    Latest.row do
+-      def private_message? = false # Latest never selects private messages.
+-    end
++      Latest.row do
++        def private_message? = false # Latest never selects private messages.
++      end
+ 
+-    Latest.optional :restricted_categories, <<~SQL
+-      AND (t.category_id = ANY(:allowed_categories) OR NOT EXISTS (
+-        SELECT 1 FROM categories c WHERE c.id = t.category_id
+-      ))
+-    SQL
+-    Latest.optional :visible_only, "AND t.visible"
+-    Latest.optional :no_definitions, <<~SQL
+-      AND NOT EXISTS (SELECT 1 FROM categories c WHERE c.id = t.category_id AND c.topic_id = t.id)
+-    SQL
+-    Latest.optional :without_drafts, "AND t.category_id <> :drafts_category"
+-    Latest.optional :category_mutes, <<~SQL
+-      AND (t.category_id IS NULL OR t.category_id <> ALL(:muted_categories) OR tu.notification_level > 1)
+-    SQL
+-    Latest.optional :category_mutes_with_watched_tags,
+-                    category_mutes: <<~SQL
+-                      AND (t.category_id IS NULL OR t.category_id <> ALL(:muted_categories)
+-                        OR tu.notification_level > 1 OR EXISTS (
+-                          SELECT 1 FROM topic_tags tt
+-                          WHERE tt.topic_id = t.id AND tt.tag_id = ANY(:watched_tags)
+-                        ))
+-                    SQL
++      Latest.optional :restricted_categories, <<~SQL
++        AND (t.category_id = ANY(:allowed_categories) OR NOT EXISTS (
++          SELECT 1 FROM categories c WHERE c.id = t.category_id
++        ))
++      SQL
++      Latest.optional :visible_only, "AND t.visible"
++      Latest.optional :no_definitions, <<~SQL
++        AND NOT EXISTS (SELECT 1 FROM categories c WHERE c.id = t.category_id AND c.topic_id = t.id)
++      SQL
++      Latest.optional :without_drafts, "AND t.category_id <> :drafts_category"
++      Latest.optional :category_mutes, <<~SQL
++        AND (t.category_id IS NULL OR t.category_id <> ALL(:muted_categories) OR tu.notification_level > 1)
++      SQL
++      Latest.optional :category_mutes_with_watched_tags,
++                      category_mutes: <<~SQL
++                        AND (t.category_id IS NULL OR t.category_id <> ALL(:muted_categories)
++                          OR tu.notification_level > 1 OR EXISTS (
++                            SELECT 1 FROM topic_tags tt
++                            WHERE tt.topic_id = t.id AND tt.tag_id = ANY(:watched_tags)
++                          ))
++                      SQL
+ 
+-    Latest.optional :any_muted_tag,
+-                    tag_mutes: <<~SQL
+-                      AND (NOT EXISTS (
+-                        SELECT 1 FROM topic_tags tt WHERE tt.topic_id = t.id AND tt.tag_id = ANY(:muted_tags)
+-                      ) {viewers_watch_category})
+-                    SQL
+-    Latest.optional :all_muted_tags,
+-                    tag_mutes: <<~SQL
+-                      AND (NOT EXISTS (SELECT 1 FROM topic_tags tt WHERE tt.topic_id = t.id)
+-                        OR EXISTS (SELECT 1 FROM topic_tags tt WHERE tt.topic_id = t.id AND tt.tag_id <> ALL(:muted_tags))
+-                        {viewers_watch_category})
+-                    SQL
+-    Latest.optional :first_page,
+-                    first_page_limit: "- (SELECT count(*) FROM pins)",
+-                    first_page_pins: "UNION ALL SELECT id, pinned_at, bumped_at, pinned FROM pins"
++      Latest.optional :any_muted_tag,
++                      tag_mutes: <<~SQL
++                        AND (NOT EXISTS (
++                          SELECT 1 FROM topic_tags tt WHERE tt.topic_id = t.id AND tt.tag_id = ANY(:muted_tags)
++                        ) {viewers_watch_category})
++                      SQL
++      Latest.optional :all_muted_tags,
++                      tag_mutes: <<~SQL
++                        AND (NOT EXISTS (SELECT 1 FROM topic_tags tt WHERE tt.topic_id = t.id)
++                          OR EXISTS (SELECT 1 FROM topic_tags tt WHERE tt.topic_id = t.id AND tt.tag_id <> ALL(:muted_tags))
++                          {viewers_watch_category})
++                      SQL
++      Latest.optional :first_page,
++                      first_page_limit: "- (SELECT count(*) FROM pins)",
++                      first_page_pins: "UNION ALL SELECT id, pinned_at, bumped_at, pinned FROM pins"
+ 
+-    # Optional states on one axis are mutually exclusive. Declare the product
+-    # here so both qsql boot and the standalone schema checker see every plan.
+-    VARIANTS =
+-      [nil, :first_page].product(
+-        [nil, :restricted_categories],
+-        [nil, :visible_only],
+-        [nil, :no_definitions],
+-        [nil, :without_drafts],
+-        [nil, :category_mutes, :category_mutes_with_watched_tags],
+-        [nil, :any_muted_tag, :all_muted_tags],
+-      ).to_h { |parts| [parts.compact.freeze, Latest.variant(*parts.compact)] }.freeze
++      # Optional states on one axis are mutually exclusive. Declare the product
++      # here so both qsql boot and the standalone schema checker see every plan.
++      VARIANTS =
++        [nil, :first_page].product(
++          [nil, :restricted_categories],
++          [nil, :visible_only],
++          [nil, :no_definitions],
++          [nil, :without_drafts],
++          [nil, :category_mutes, :category_mutes_with_watched_tags],
++          [nil, :any_muted_tag, :all_muted_tags],
++        ).to_h { |parts| [parts.compact.freeze, Latest.variant(*parts.compact)] }.freeze
+ 
+-    TopicUsers = many <<~SQL
+-      SELECT topic_id, last_read_post_number, last_visited_at, notification_level,
+-             cleared_pinned_at, bookmarked, liked
+-      FROM topic_users WHERE user_id = :viewer AND topic_id = ANY(:ids)
+-    SQL
++      TopicUsers = many <<~SQL
++        SELECT topic_id, last_read_post_number, last_visited_at, notification_level,
++               cleared_pinned_at, bookmarked, liked
++        FROM topic_users WHERE user_id = :viewer AND topic_id = ANY(:ids)
++      SQL
+ 
+-    Dismissed = column <<~SQL
+-      SELECT topic_id FROM dismissed_topic_users WHERE user_id = :viewer AND topic_id = ANY(:ids)
+-    SQL
++      Dismissed = column <<~SQL
++        SELECT topic_id FROM dismissed_topic_users WHERE user_id = :viewer AND topic_id = ANY(:ids)
++      SQL
+ 
+-    FirstPosts = many <<~SQL
+-      SELECT id, topic_id, user_id, post_number, post_type, hidden, deleted_at, created_at, like_count
+-      FROM posts WHERE topic_id = ANY(:ids) AND post_number = 1 AND deleted_at IS NULL
+-    SQL
++      FirstPosts = many <<~SQL
++        SELECT id, topic_id, user_id, post_number, post_type, hidden, deleted_at, created_at, like_count
++        FROM posts WHERE topic_id = ANY(:ids) AND post_number = 1 AND deleted_at IS NULL
++      SQL
+ 
+-    NestedTopicIds = column <<~SQL
+-      SELECT topic_id FROM nested_topics WHERE topic_id = ANY(:ids)
+-    SQL
++      NestedTopicIds = column <<~SQL
++        SELECT topic_id FROM nested_topics WHERE topic_id = ANY(:ids)
++      SQL
+ 
+-    TagNotifications = many <<~SQL
+-      SELECT tag_id, notification_level FROM tag_users
+-      WHERE user_id = :viewer AND (notification_level = 0 OR notification_level >= 3)
+-    SQL
++      TagNotifications = many <<~SQL
++        SELECT tag_id, notification_level FROM tag_users
++        WHERE user_id = :viewer AND (notification_level = 0 OR notification_level >= 3)
++      SQL
+ 
+-    TopicTags = many <<~SQL
+-      SELECT tt.topic_id, t.id, t.name, t.slug, t.description, t.staff_topic_count, t.public_topic_count
+-      FROM topic_tags tt JOIN tags t ON t.id = tt.tag_id
+-      WHERE tt.topic_id = ANY(:ids)
+-    SQL
++      TopicTags = many <<~SQL
++        SELECT tt.topic_id, t.id, t.name, t.slug, t.description, t.staff_topic_count, t.public_topic_count
++        FROM topic_tags tt JOIN tags t ON t.id = tt.tag_id
++        WHERE tt.topic_id = ANY(:ids)
++      SQL
++    end
+   end
+ end
+diff --git a/lib/topic_list_data/users_queries.rb b/lib/topic_list_data/users_queries.rb
+index 6236f118285..c05b978d8d8 100644
+--- a/lib/topic_list_data/users_queries.rb
++++ b/lib/topic_list_data/users_queries.rb
+@@ -2,17 +2,19 @@
+ 
+ module TopicListData
+   module UsersQueries
+-    extend Qsql::Queries
++    if defined?(Qsql)
++      extend Qsql::Queries
+ 
+-    Posters = many <<~SQL
+-      SELECT id, username, name, uploaded_avatar_id, primary_group_id, flair_group_id,
+-             admin, moderator, trust_level
+-      FROM users WHERE id = ANY(:ids)
+-    SQL
++      Posters = many <<~SQL
++        SELECT id, username, name, uploaded_avatar_id, primary_group_id, flair_group_id,
++               admin, moderator, trust_level
++        FROM users WHERE id = ANY(:ids)
++      SQL
+ 
+-    PosterGroups = many <<~SQL
+-      SELECT id, name, flair_icon, flair_upload_id, flair_bg_color, flair_color
+-      FROM groups WHERE id = ANY(:ids)
+-    SQL
++      PosterGroups = many <<~SQL
++        SELECT id, name, flair_icon, flair_upload_id, flair_bg_color, flair_color
++        FROM groups WHERE id = ANY(:ids)
++      SQL
++    end
+   end
+ end
+diff --git a/plugins/boards/lib/boards/latest_queries.rb b/plugins/boards/lib/boards/latest_queries.rb
+index da269b4f00c..aca1106c3a5 100644
+--- a/plugins/boards/lib/boards/latest_queries.rb
++++ b/plugins/boards/lib/boards/latest_queries.rb
+@@ -1,34 +1,34 @@
+ # frozen_string_literal: true
+ 
+-require "qsql"
+-
+ module Boards
+   module LatestQueries
+-    extend Qsql::Queries
++    if defined?(Qsql)
++      extend Qsql::Queries
+ 
+-    TopicCards = many <<~SQL
+-      SELECT cards.topic_id, cards.id AS card_id, boards.id AS board_id,
+-             boards.name AS board_name, boards.slug AS board_slug,
+-             columns.id AS column_id,
+-             columns.title AS column_title, columns.color AS column_color,
+-             columns.icon AS column_icon
+-      FROM discourse_kanban_cards cards
+-      JOIN discourse_kanban_boards boards ON boards.id = cards.board_id
+-      JOIN discourse_kanban_columns columns ON columns.id = cards.column_id
+-      WHERE cards.card_type = 1 AND cards.topic_id = ANY(:topic_ids)
+-        AND EXISTS (
+-          SELECT 1
+-          FROM access_control_lists acl
+-          WHERE acl.target_id = boards.id AND acl.target_type = 'Boards::Board'
+-            AND (
+-              (acl.permission IN ('view', 'edit', 'manage', 'owner') AND (
+-                acl.allowed_user_ids @> ARRAY[:viewer_id]::bigint[] OR
+-                acl.allowed_group_ids && :viewer_group_ids
+-              )) OR
+-              (acl.permission IN ('view', 'owner') AND acl.allowed_group_ids && :anonymous_group_ids)
+-            )
+-        )
+-      ORDER BY columns.position, columns.id, cards.id
+-    SQL
++      TopicCards = many <<~SQL
++        SELECT cards.topic_id, cards.id AS card_id, boards.id AS board_id,
++               boards.name AS board_name, boards.slug AS board_slug,
++               columns.id AS column_id,
++               columns.title AS column_title, columns.color AS column_color,
++               columns.icon AS column_icon
++        FROM discourse_kanban_cards cards
++        JOIN discourse_kanban_boards boards ON boards.id = cards.board_id
++        JOIN discourse_kanban_columns columns ON columns.id = cards.column_id
++        WHERE cards.card_type = 1 AND cards.topic_id = ANY(:topic_ids)
++          AND EXISTS (
++            SELECT 1
++            FROM access_control_lists acl
++            WHERE acl.target_id = boards.id AND acl.target_type = 'Boards::Board'
++              AND (
++                (acl.permission IN ('view', 'edit', 'manage', 'owner') AND (
++                  acl.allowed_user_ids @> ARRAY[:viewer_id]::bigint[] OR
++                  acl.allowed_group_ids && :viewer_group_ids
++                )) OR
++                (acl.permission IN ('view', 'owner') AND acl.allowed_group_ids && :anonymous_group_ids)
++              )
++          )
++        ORDER BY columns.position, columns.id, cards.id
++      SQL
++    end
+   end
+ end
+diff --git a/plugins/discourse-ai/lib/summarization/latest_queries.rb b/plugins/discourse-ai/lib/summarization/latest_queries.rb
+index 480adb053d7..913a6edee49 100644
+--- a/plugins/discourse-ai/lib/summarization/latest_queries.rb
++++ b/plugins/discourse-ai/lib/summarization/latest_queries.rb
+@@ -1,20 +1,20 @@
+ # frozen_string_literal: true
+ 
+-require "qsql"
+-
+ module DiscourseAi
+   module Summarization
+     module LatestQueries
+-      extend Qsql::Queries
++      if defined?(Qsql)
++        extend Qsql::Queries
+ 
+-      Gists = tuples <<~SQL
+-        SELECT gist.target_id AS topic_id, gist.locale, gist.summarized_text
+-        FROM ai_agents agent
+-        LEFT JOIN ai_summaries gist
+-          ON gist.target_type = 'Topic' AND gist.summary_type = 1
+-            AND gist.target_id = ANY(:topic_ids) AND gist.locale IS NOT NULL
+-        WHERE agent.id = :agent_id AND agent.allowed_group_ids && :group_ids
+-      SQL
++        Gists = tuples <<~SQL
++          SELECT gist.target_id AS topic_id, gist.locale, gist.summarized_text
++          FROM ai_agents agent
++          LEFT JOIN ai_summaries gist
++            ON gist.target_type = 'Topic' AND gist.summary_type = 1
++              AND gist.target_id = ANY(:topic_ids) AND gist.locale IS NOT NULL
++          WHERE agent.id = :agent_id AND agent.allowed_group_ids && :group_ids
++        SQL
++      end
+     end
+   end
+ end
+diff --git a/plugins/discourse-assign/lib/discourse_assign/topic_list_queries.rb b/plugins/discourse-assign/lib/discourse_assign/topic_list_queries.rb
+index 01e25b382c5..9fe36348f27 100644
+--- a/plugins/discourse-assign/lib/discourse_assign/topic_list_queries.rb
++++ b/plugins/discourse-assign/lib/discourse_assign/topic_list_queries.rb
+@@ -1,29 +1,29 @@
+ # frozen_string_literal: true
+ 
+-require "qsql"
+-
+ module DiscourseAssign
+   module TopicListQueries
+-    extend Qsql::Queries
++    if defined?(Qsql)
++      extend Qsql::Queries
+ 
+-    CategoryAssignGroups = tuples <<~SQL
+-      SELECT DISTINCT ON (category_id) category_id, value
+-      FROM category_custom_fields
+-      WHERE name = :name AND category_id = ANY(:category_ids)
+-      ORDER BY category_id, id
+-    SQL
++      CategoryAssignGroups = tuples <<~SQL
++        SELECT DISTINCT ON (category_id) category_id, value
++        FROM category_custom_fields
++        WHERE name = :name AND category_id = ANY(:category_ids)
++        ORDER BY category_id, id
++      SQL
+ 
+-    Assignments = many <<~SQL
+-      SELECT a.topic_id, a.target_id, a.target_type, a.assigned_to_id, a.assigned_to_type,
+-             a.status, p.post_number, (u.id IS NOT NULL OR g.id IS NOT NULL) AS assignee_exists,
+-             COALESCE(u.name, g.name) AS name, u.username, u.uploaded_avatar_id,
+-             g.flair_bg_color, g.flair_color, g.flair_icon, g.flair_upload_id
+-      FROM assignments a
+-      LEFT JOIN posts p ON a.target_type = 'Post' AND p.id = a.target_id AND p.deleted_at IS NULL
+-      LEFT JOIN users u ON a.assigned_to_type = 'User' AND u.id = a.assigned_to_id
+-      LEFT JOIN groups g ON a.assigned_to_type = 'Group' AND g.id = a.assigned_to_id
+-      WHERE a.active AND a.topic_id = ANY(:topic_ids)
+-      ORDER BY a.id
+-    SQL
++      Assignments = many <<~SQL
++        SELECT a.topic_id, a.target_id, a.target_type, a.assigned_to_id, a.assigned_to_type,
++               a.status, p.post_number, (u.id IS NOT NULL OR g.id IS NOT NULL) AS assignee_exists,
++               COALESCE(u.name, g.name) AS name, u.username, u.uploaded_avatar_id,
++               g.flair_bg_color, g.flair_color, g.flair_icon, g.flair_upload_id
++        FROM assignments a
++        LEFT JOIN posts p ON a.target_type = 'Post' AND p.id = a.target_id AND p.deleted_at IS NULL
++        LEFT JOIN users u ON a.assigned_to_type = 'User' AND u.id = a.assigned_to_id
++        LEFT JOIN groups g ON a.assigned_to_type = 'Group' AND g.id = a.assigned_to_id
++        WHERE a.active AND a.topic_id = ANY(:topic_ids)
++        ORDER BY a.id
++      SQL
++    end
+   end
+ end
+diff --git a/plugins/discourse-events/lib/discourse_events/latest_queries.rb b/plugins/discourse-events/lib/discourse_events/latest_queries.rb
+index 64fb8e1a50c..b4b5d388ab4 100644
+--- a/plugins/discourse-events/lib/discourse_events/latest_queries.rb
++++ b/plugins/discourse-events/lib/discourse_events/latest_queries.rb
+@@ -1,16 +1,16 @@
+ # frozen_string_literal: true
+ 
+-require "qsql"
+-
+ module DiscourseEvents
+   module LatestQueries
+-    extend Qsql::Queries
++    if defined?(Qsql)
++      extend Qsql::Queries
+ 
+-    TopicFields = tuples <<~SQL
+-      SELECT topic_id, name, value
+-      FROM topic_custom_fields
+-      WHERE topic_id = ANY(:topic_ids) AND name = ANY(:names)
+-      ORDER BY id
+-    SQL
++      TopicFields = tuples <<~SQL
++        SELECT topic_id, name, value
++        FROM topic_custom_fields
++        WHERE topic_id = ANY(:topic_ids) AND name = ANY(:names)
++        ORDER BY id
++      SQL
++    end
+   end
+ end
+diff --git a/plugins/discourse-reactions/lib/discourse_reactions/topic_list_queries.rb b/plugins/discourse-reactions/lib/discourse_reactions/topic_list_queries.rb
+index eaf18040798..54695348b52 100644
+--- a/plugins/discourse-reactions/lib/discourse_reactions/topic_list_queries.rb
++++ b/plugins/discourse-reactions/lib/discourse_reactions/topic_list_queries.rb
+@@ -1,84 +1,84 @@
+ # frozen_string_literal: true
+ 
+-require "qsql"
+-
+ module DiscourseReactions
+   module TopicListQueries
+-    extend Qsql::Queries
+-
+-    IgnoredUserIds = column <<~SQL
+-      SELECT u.id FROM users u JOIN ignored_users iu ON iu.ignored_user_id = u.id
+-      WHERE iu.user_id = :viewer_id
+-    SQL
++    if defined?(Qsql)
++      extend Qsql::Queries
+ 
+-    PostReactions = many <<~SQL
+-      SELECT r.post_id, r.reaction_value, r.reaction_users_count,
+-             viewer_reaction.created_at AS viewer_reacted_at,
+-             CASE WHEN cardinality(:ignored_user_ids::integer[]) = 0 THEN r.reaction_users_count
+-                  ELSE (SELECT COUNT(*)
+-                        FROM discourse_reactions_reaction_users ru
+-                        WHERE ru.reaction_id = r.id
+-                          AND (ru.user_id IS NULL OR NOT (ru.user_id = ANY(:ignored_user_ids))))
+-             END AS visible_count
+-      FROM discourse_reactions_reactions r
+-      LEFT JOIN discourse_reactions_reaction_users viewer_reaction
+-        ON viewer_reaction.reaction_id = r.id AND viewer_reaction.user_id = :viewer_id
+-      WHERE r.post_id = ANY(:post_ids)
+-      ORDER BY r.id
+-    SQL
++      IgnoredUserIds = column <<~SQL
++        SELECT u.id FROM users u JOIN ignored_users iu ON iu.ignored_user_id = u.id
++        WHERE iu.user_id = :viewer_id
++      SQL
+ 
+-    # An accompanying like counts as a participant but not as a second emoji.
+-    # Include historical reactions even if their emoji is no longer available.
+-    PostReactionSummary = many <<~SQL
+-      WITH post_likes AS (
+-        SELECT post_id, user_id
+-        FROM post_actions
+-        WHERE post_id = ANY(:post_ids) AND post_action_type_id = :like_type AND deleted_at IS NULL
+-          AND NOT (user_id = ANY(:ignored_user_ids))
+-      ), reaction_members AS (
+-        SELECT r.post_id, r.reaction_value, ru.user_id
++      PostReactions = many <<~SQL
++        SELECT r.post_id, r.reaction_value, r.reaction_users_count,
++               viewer_reaction.created_at AS viewer_reacted_at,
++               CASE WHEN cardinality(:ignored_user_ids::integer[]) = 0 THEN r.reaction_users_count
++                    ELSE (SELECT COUNT(*)
++                          FROM discourse_reactions_reaction_users ru
++                          WHERE ru.reaction_id = r.id
++                            AND (ru.user_id IS NULL OR NOT (ru.user_id = ANY(:ignored_user_ids))))
++               END AS visible_count
+         FROM discourse_reactions_reactions r
+-        JOIN discourse_reactions_reaction_users ru ON ru.reaction_id = r.id
+-        WHERE r.post_id = ANY(:post_ids) AND NOT (ru.user_id = ANY(:ignored_user_ids))
+-      ), reactors AS (
+-        SELECT post_id, user_id FROM post_likes
+-        UNION
+-        SELECT post_id, user_id FROM reaction_members
+-      ), user_counts AS (
+-        SELECT post_id, COUNT(user_id) AS reaction_users_count FROM reactors GROUP BY post_id
+-      ), plain_likes AS (
+-        SELECT l.post_id, COUNT(*) AS likes_count
+-        FROM post_likes l
+-        WHERE NOT EXISTS (
+-          SELECT 1 FROM reaction_members rm
+-          WHERE rm.post_id = l.post_id AND rm.user_id = l.user_id
+-            AND (rm.reaction_value = :main_reaction OR (
+-              rm.reaction_value != :main_reaction AND NOT (rm.reaction_value = ANY(:excluded))
+-            ))
++        LEFT JOIN discourse_reactions_reaction_users viewer_reaction
++          ON viewer_reaction.reaction_id = r.id AND viewer_reaction.user_id = :viewer_id
++        WHERE r.post_id = ANY(:post_ids)
++        ORDER BY r.id
++      SQL
++
++      # An accompanying like counts as a participant but not as a second emoji.
++      # Include historical reactions even if their emoji is no longer available.
++      PostReactionSummary = many <<~SQL
++        WITH post_likes AS (
++          SELECT post_id, user_id
++          FROM post_actions
++          WHERE post_id = ANY(:post_ids) AND post_action_type_id = :like_type AND deleted_at IS NULL
++            AND NOT (user_id = ANY(:ignored_user_ids))
++        ), reaction_members AS (
++          SELECT r.post_id, r.reaction_value, ru.user_id
++          FROM discourse_reactions_reactions r
++          JOIN discourse_reactions_reaction_users ru ON ru.reaction_id = r.id
++          WHERE r.post_id = ANY(:post_ids) AND NOT (ru.user_id = ANY(:ignored_user_ids))
++        ), reactors AS (
++          SELECT post_id, user_id FROM post_likes
++          UNION
++          SELECT post_id, user_id FROM reaction_members
++        ), user_counts AS (
++          SELECT post_id, COUNT(user_id) AS reaction_users_count FROM reactors GROUP BY post_id
++        ), plain_likes AS (
++          SELECT l.post_id, COUNT(*) AS likes_count
++          FROM post_likes l
++          WHERE NOT EXISTS (
++            SELECT 1 FROM reaction_members rm
++            WHERE rm.post_id = l.post_id AND rm.user_id = l.user_id
++              AND (rm.reaction_value = :main_reaction OR (
++                rm.reaction_value != :main_reaction AND NOT (rm.reaction_value = ANY(:excluded))
++              ))
++          )
++          GROUP BY l.post_id
++        ), viewer_actions AS (
++          SELECT DISTINCT ON (post_id, post_action_type_id) post_id, post_action_type_id, created_at
++          FROM post_actions
++          WHERE post_id = ANY(:post_ids) AND user_id = :viewer_id AND deleted_at IS NULL
++            AND post_action_type_id IN (:like_type, :toggle_type)
++          ORDER BY post_id, post_action_type_id, id
+         )
+-        GROUP BY l.post_id
+-      ), viewer_actions AS (
+-        SELECT DISTINCT ON (post_id, post_action_type_id) post_id, post_action_type_id, created_at
+-        FROM post_actions
+-        WHERE post_id = ANY(:post_ids) AND user_id = :viewer_id AND deleted_at IS NULL
+-          AND post_action_type_id IN (:like_type, :toggle_type)
+-        ORDER BY post_id, post_action_type_id, id
+-      )
+-      SELECT p.id AS post_id, uc.reaction_users_count, pl.likes_count,
+-             viewer_like.created_at AS "viewer_liked_at?",
+-             viewer_toggle.created_at AS "viewer_toggled_at?"
+-      FROM posts p
+-      LEFT JOIN user_counts uc ON uc.post_id = p.id
+-      LEFT JOIN plain_likes pl ON pl.post_id = p.id
+-      LEFT JOIN viewer_actions viewer_like ON viewer_like.post_id = p.id
+-        AND viewer_like.post_action_type_id = :like_type
+-      LEFT JOIN viewer_actions viewer_toggle ON viewer_toggle.post_id = p.id
+-        AND viewer_toggle.post_action_type_id = :toggle_type
+-      WHERE p.id = ANY(:post_ids)
+-    SQL
++        SELECT p.id AS post_id, uc.reaction_users_count, pl.likes_count,
++               viewer_like.created_at AS "viewer_liked_at?",
++               viewer_toggle.created_at AS "viewer_toggled_at?"
++        FROM posts p
++        LEFT JOIN user_counts uc ON uc.post_id = p.id
++        LEFT JOIN plain_likes pl ON pl.post_id = p.id
++        LEFT JOIN viewer_actions viewer_like ON viewer_like.post_id = p.id
++          AND viewer_like.post_action_type_id = :like_type
++        LEFT JOIN viewer_actions viewer_toggle ON viewer_toggle.post_id = p.id
++          AND viewer_toggle.post_action_type_id = :toggle_type
++        WHERE p.id = ANY(:post_ids)
++      SQL
+ 
+-    CustomEmojiNames = column <<~SQL
+-      SELECT name FROM custom_emojis WHERE name = ANY(:names)
+-    SQL
++      CustomEmojiNames = column <<~SQL
++        SELECT name FROM custom_emojis WHERE name = ANY(:names)
++      SQL
++    end
+   end
+ end
+diff --git a/plugins/discourse-solved/lib/discourse_solved/latest_queries.rb b/plugins/discourse-solved/lib/discourse_solved/latest_queries.rb
+index dc65e453b5f..ae5424ff027 100644
+--- a/plugins/discourse-solved/lib/discourse_solved/latest_queries.rb
++++ b/plugins/discourse-solved/lib/discourse_solved/latest_queries.rb
+@@ -1,34 +1,34 @@
+ # frozen_string_literal: true
+ 
+-require "qsql"
+-
+ module DiscourseSolved
+   module LatestQueries
+-    extend Qsql::Queries
++    if defined?(Qsql)
++      extend Qsql::Queries
+ 
+-    AnswerAuthors = tuples <<~SQL
+-      SELECT DISTINCT solved.topic_id, posts.user_id
+-      FROM discourse_solved_solved_topics solved
+-      JOIN discourse_solved_topic_answers answers ON answers.solved_topic_id = solved.id
+-      LEFT JOIN posts ON posts.id = answers.answer_post_id
+-      WHERE solved.topic_id = ANY(:topic_ids)
+-    SQL
++      AnswerAuthors = tuples <<~SQL
++        SELECT DISTINCT solved.topic_id, posts.user_id
++        FROM discourse_solved_solved_topics solved
++        JOIN discourse_solved_topic_answers answers ON answers.solved_topic_id = solved.id
++        LEFT JOIN posts ON posts.id = answers.answer_post_id
++        WHERE solved.topic_id = ANY(:topic_ids)
++      SQL
+ 
+-    CategoryFields = tuples <<~SQL
+-      SELECT category_id,
+-             COUNT(*) FILTER (WHERE name = :empty_box) = 1
+-               AND BOOL_OR(name = :empty_box AND value = 'true') AS show_empty_box,
+-             BOOL_OR(name = :enable_answers AND value = 'true') AS enable_answers
+-      FROM category_custom_fields
+-      WHERE category_id = ANY(:category_ids) AND name IN (:empty_box, :enable_answers)
+-      GROUP BY category_id
+-    SQL
++      CategoryFields = tuples <<~SQL
++        SELECT category_id,
++               COUNT(*) FILTER (WHERE name = :empty_box) = 1
++                 AND BOOL_OR(name = :empty_box AND value = 'true') AS show_empty_box,
++               BOOL_OR(name = :enable_answers AND value = 'true') AS enable_answers
++        FROM category_custom_fields
++        WHERE category_id = ANY(:category_ids) AND name IN (:empty_box, :enable_answers)
++        GROUP BY category_id
++      SQL
+ 
+-    TopicsWithSolvedTags = column <<~SQL
+-      SELECT DISTINCT topic_tags.topic_id
+-      FROM topic_tags
+-      JOIN tags ON tags.id = topic_tags.tag_id
+-      WHERE topic_tags.topic_id = ANY(:topic_ids) AND tags.name = ANY(:names)
+-    SQL
++      TopicsWithSolvedTags = column <<~SQL
++        SELECT DISTINCT topic_tags.topic_id
++        FROM topic_tags
++        JOIN tags ON tags.id = topic_tags.tag_id
++        WHERE topic_tags.topic_id = ANY(:topic_ids) AND tags.name = ANY(:names)
++      SQL
++    end
+   end
+ end
+diff --git a/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest_queries.rb b/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest_queries.rb
+index 9d8d3e0b07b..336c853ddf3 100644
+--- a/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest_queries.rb
++++ b/plugins/discourse-topic-voting/lib/discourse_topic_voting/latest_queries.rb
+@@ -1,24 +1,24 @@
+ # frozen_string_literal: true
+ 
+-require "qsql"
+-
+ module DiscourseTopicVoting
+   module LatestQueries
+-    extend Qsql::Queries
++    if defined?(Qsql)
++      extend Qsql::Queries
+ 
+-    VotableTopics = many <<~SQL
+-      SELECT topics.id AS topic_id, COALESCE(counts.votes_count, 0) AS vote_count,
+-             EXISTS (
+-               SELECT 1
+-               FROM topic_voting_votes votes
+-               WHERE votes.topic_id = topics.id AND votes.user_id = :viewer_id
+-             ) AS user_voted
+-      FROM topics
+-      JOIN categories ON categories.id = topics.category_id
+-      JOIN topic_voting_category_settings settings ON settings.category_id = categories.id
+-      LEFT JOIN topic_voting_topic_vote_count counts ON counts.topic_id = topics.id
+-      WHERE topics.id = ANY(:topic_ids) AND topics.archetype = :regular_archetype
+-        AND categories.topic_id IS DISTINCT FROM topics.id
+-    SQL
++      VotableTopics = many <<~SQL
++        SELECT topics.id AS topic_id, COALESCE(counts.votes_count, 0) AS vote_count,
++               EXISTS (
++                 SELECT 1
++                 FROM topic_voting_votes votes
++                 WHERE votes.topic_id = topics.id AND votes.user_id = :viewer_id
++               ) AS user_voted
++        FROM topics
++        JOIN categories ON categories.id = topics.category_id
++        JOIN topic_voting_category_settings settings ON settings.category_id = categories.id
++        LEFT JOIN topic_voting_topic_vote_count counts ON counts.topic_id = topics.id
++        WHERE topics.id = ANY(:topic_ids) AND topics.archetype = :regular_archetype
++          AND categories.topic_id IS DISTINCT FROM topics.id
++      SQL
++    end
+   end
+ end
+-- 
+2.56.1
+

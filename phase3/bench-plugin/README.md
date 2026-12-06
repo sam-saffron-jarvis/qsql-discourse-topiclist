@@ -14,7 +14,7 @@ bash phase3/run.sh explain    # actual Latest variant/binds, generic/custom/auto
 bash phase3/run.sh experiments # actual response encoding alternatives and selector cost
 ```
 
-The wrappers use `phase1-exec.sh` for every container call. The original `bench.rb`, benchmark `plugin.rb`, `production.env`, `phase2/` and pinned Phase 2 qsql must already be installed. `stage` adds only the Phase 3 overlay. For install without the original local Discourse worktree, apply `phase3/patches/*.patch` to `ba3bd0d0d4`, then supply that worktree. Reconstruct the local qsql `topiclist` branch from `f1175a7` and `phase3/qsql-topiclist.patch` if needed; the install requires the recorded SHA.
+The wrappers use `phase1-exec.sh` for every container call. The original shared `bench.rb`, `production.env`, `phase2/`, and pinned Phase 2 qsql must already be installed. `plugin.rb` here mirrors the fixture plugin initializer; the fixture’s existing copy stays in place. `stage` adds only the Phase 3 overlay. For install without the original local Discourse worktree, apply `phase3/patches/*.patch` to `ba3bd0d0d4`, then supply that worktree. Reconstruct the qsql `topiclist` branch at `f1175a7` if needed and apply `phase3/qsql-topiclist.patch` using `git -c user.name=Jarvis -c user.email=sam+jarvis@samsaffron.com am --committer-date-is-author-date`. Use the file from this workspace and verify the resulting SHA against `phase3/QSQL_REV`; install refuses a different qsql commit.
 
 ```bash
 bash phase3/collect.sh all-YYYYMMDD-PID-SUFFIX
@@ -24,5 +24,7 @@ python3 -B phase3/summarize.py artifacts/phase3/all-YYYYMMDD-PID-SUFFIX \
 ```
 
 The launcher loads the pinned Phase 3 qsql through Bundler before Rails starts. The frozen Phase 2 application adapter code is unchanged and its qsql execution code is unchanged by the library patch. Only the native arms borrow the Rails PG lease. Modes use no header, `prepared`, `native-prepared`, and `native-unprepared`. Timed requests consume the full Rack response; status/user validation is outside latency but inside process-wide allocations/GC accounting. `smoke`, `timed`, and `split` can be run individually. Full SQL origin and split observation are outside timed rounds. The only excluded physical calls are exact off-thread `;` probes with both Rails driver `active?` and `Scheduler::Deferrable` stack evidence; probes remain in raw output. Native model-instantiation notifications are checked separately.
+
+Rapid separate runs can hit the fixture’s normal one-minute/hourly login limits (HTTP 429). Allow the login window to reset; do not flush Redis or change the limiter. `all` performs both gates after one login per role.
 
 Do not stage `sql-requests.jsonl`, `redis-requests.jsonl` or archives containing either. The trace omits PG bind arguments, but AR SQL literals can contain authentication-derived values. `collect` extracts private captures directly so Git's ignore rules apply. The summary program independently verifies the raw evidence locally.

@@ -1,0 +1,122 @@
+{
+  "parity": {
+    "multi_json": [
+      {
+        "equal": true,
+        "expected_bytes": 63567,
+        "actual_bytes": 63567
+      },
+      {
+        "equal": true,
+        "expected_bytes": 64113,
+        "actual_bytes": 64113
+      }
+    ],
+    "oj_compat": [
+      {
+        "equal": true,
+        "expected_bytes": 63567,
+        "actual_bytes": 63567
+      },
+      {
+        "equal": true,
+        "expected_bytes": 64113,
+        "actual_bytes": 64113
+      }
+    ],
+    "string_writer": [
+      {
+        "equal": false,
+        "expected_bytes": 63567,
+        "actual_bytes": 63568
+      },
+      {
+        "equal": false,
+        "expected_bytes": 64113,
+        "actual_bytes": 64114
+      }
+    ],
+    "rails_json": [
+      {
+        "equal": false,
+        "expected_bytes": 63567,
+        "actual_bytes": 63722
+      },
+      {
+        "equal": false,
+        "expected_bytes": 64113,
+        "actual_bytes": 64268
+      }
+    ],
+    "ruby_json": [
+      {
+        "equal": false,
+        "expected_bytes": 63567,
+        "actual_bytes": 63477
+      },
+      {
+        "equal": false,
+        "expected_bytes": 64113,
+        "actual_bytes": 64023
+      }
+    ]
+  },
+  "seconds_for_300_pairs": {
+    "multi_json": [
+      0.106274292,
+      0.073534384,
+      0.072386105,
+      0.069846691,
+      0.071298599,
+      0.069127624,
+      0.076578345,
+      0.192215426,
+      0.070051094
+    ],
+    "oj_compat": [
+      0.269506112,
+      0.070162772,
+      0.072509917,
+      0.069952429,
+      0.070231551,
+      0.06830844,
+      0.07101595,
+      0.068014781,
+      0.070192859
+    ],
+    "string_writer": [
+      0.081018587,
+      0.071476963,
+      0.070877791,
+      0.071693709,
+      0.07136839,
+      0.077643689,
+      0.072624141,
+      0.076254779,
+      0.072211529
+    ],
+    "rails_json": [
+      0.058193592,
+      0.059041941,
+      0.058281918,
+      0.060014522,
+      0.058874057,
+      0.056387371,
+      0.058613609,
+      0.058970608,
+      0.058671708
+    ],
+    "ruby_json": [
+      0.084251579,
+      0.27729745,
+      0.27481373,
+      0.080431949,
+      0.084293929,
+      0.083678277,
+      0.085165111,
+      0.153784434,
+      0.083732479
+    ]
+  },
+  "note": "Same native ordered field hashes captured from both real Rack responses; two pages per encode block iteration. Only encoding is timed here."
+}

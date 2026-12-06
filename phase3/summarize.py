@@ -167,16 +167,22 @@ def plans(path):
     samples = lines(path, "explain.jsonl")
     require(read(path, "success.json")["passed"] and len(samples) == len(USERS) * len(PAGES), "incomplete plan samples")
     print(f"\nLatest: {len(variants['hit_variants'])} exercised / {variants['declared_variant_count']} compiled variant(s).")
-    print("| User | Page | Variant | Generic top node / cost / execution ms | Custom top node / cost / execution ms |")
-    print("| --- | --- | --- | --- | --- |")
+    print("| User | Page | Variant | Generic planning / execution ms | Custom planning / execution ms | Buffers G/C | Auto generic/custom |")
+    print("| --- | --- | --- | ---: | ---: | ---: | ---: |")
     for row in samples:
         cells = []
+        buffers = []
         for mode in ("force_generic_plan", "force_custom_plan"):
-            info = row["plans"][mode]
-            plan = info["Plan"]
-            cells.append(f"{plan['Node Type']} / {plan['Total Cost']:.2f} / {info['Execution Time']:.2f}")
-        print(f"| {row['username']} | {row['page']} | `{row['label']}` | {' | '.join(cells)} |")
-    print("These are paired fixture plans, not a statistical comparison of execution times. Inspect the full plan trees.")
+            repeats = row["repeated"][mode]
+            require(len(repeats) == 15 and all(x["Actual Rows"] == 30 for x in repeats), "incomplete EXPLAIN samples")
+            planning = statistics.median(x["Planning Time"] for x in repeats)
+            execution = statistics.median(x["Execution Time"] for x in repeats)
+            cells.append(f"{planning:.3f} / {execution:.3f}")
+            buffers.append(str(int(statistics.median(x["Shared Hit Blocks"] for x in repeats))))
+        auto = row["automatic"]
+        print(f"| {row['username']} | {row['page']} | `{row['label']}` | {' | '.join(cells)} | "
+              f"{' / '.join(buffers)} | {auto['generic_plans']} / {auto['custom_plans']} |")
+    print("EXPLAIN ANALYZE: three discarded pairs, 15 alternating warmed samples per plan mode; auto is a fresh statement on the same lease.")
 
 
 def main():

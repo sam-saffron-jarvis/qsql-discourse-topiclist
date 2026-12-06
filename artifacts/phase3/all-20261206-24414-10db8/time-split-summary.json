@@ -1,0 +1,713 @@
+{
+  "accounting": "Separate instrumented requests. PG is Rack-thread driver wall time (span union), not PostgreSQL server time. Application data and serialization are nested-exclusive. If exclusive intervals were supplied, data/serialization excluding PG plus rest plus PG equals request_ns. Otherwise the application counters can overlap PG and are only reported including PG, with outside-PG/residual views kept separate.",
+  "by_page": {
+    "P1": {
+      "ar": {
+        "request_started_ns": {
+          "min": 2169630858497623,
+          "max": 2169633685637445,
+          "median": 2169632313023404.5,
+          "p90": 2169633430962484
+        },
+        "request_ns": {
+          "min": 32400075,
+          "max": 45807000,
+          "median": 37564864.5,
+          "p90": 44129307
+        },
+        "pg_wall_ns": {
+          "min": 8722742,
+          "max": 11859633,
+          "median": 10824722.5,
+          "p90": 11380169
+        },
+        "outside_pg_ns": {
+          "min": 23378711,
+          "max": 35321449,
+          "median": 26658911.5,
+          "p90": 32749138
+        },
+        "pg_executions": {
+          "min": 61,
+          "max": 61,
+          "median": 61.0,
+          "p90": 61
+        },
+        "off_thread_pg_wall_ns": {
+          "min": 0,
+          "max": 199995,
+          "median": 38357.0,
+          "p90": 188834
+        },
+        "data_including_pg_ns": {
+          "min": 19976698,
+          "max": 29227333,
+          "median": 23896690.5,
+          "p90": 28066780
+        },
+        "serialization_including_pg_ns": {
+          "min": 11352141,
+          "max": 15399366,
+          "median": 12299160.5,
+          "p90": 14832494
+        },
+        "outside_data_and_serialization_ns": {
+          "min": 1031732,
+          "max": 2001239,
+          "median": 1186791.5,
+          "p90": 1798640
+        },
+        "hook_request_ns": {
+          "min": 32399213,
+          "max": 45803073,
+          "median": 37562676.0,
+          "p90": 44128345
+        },
+        "hook_rest_ns": {
+          "min": 1030890,
+          "max": 1999004,
+          "median": 1185444.0,
+          "p90": 1786668
+        },
+        "data_excluding_pg_ns": {
+          "min": 10955334,
+          "max": 18123443,
+          "median": 12930630.0,
+          "p90": 16686611
+        },
+        "serialization_excluding_pg_ns": {
+          "min": 11352141,
+          "max": 15399366,
+          "median": 12299160.5,
+          "p90": 14832494
+        },
+        "rest_excluding_pg_ns": {
+          "min": 1031732,
+          "max": 2001239,
+          "median": 1186791.5,
+          "p90": 1798640
+        },
+        "requests": 20,
+        "phase_hooks_observed": true
+      },
+      "phase2-prepared": {
+        "request_started_ns": {
+          "min": 2169630904492574,
+          "max": 2169633739112369,
+          "median": 2169632284444933.5,
+          "p90": 2169633410043758
+        },
+        "request_ns": {
+          "min": 16678785,
+          "max": 24453048,
+          "median": 18374295.0,
+          "p90": 21544830
+        },
+        "pg_wall_ns": {
+          "min": 2031439,
+          "max": 4080943,
+          "median": 2356509.0,
+          "p90": 3205727
+        },
+        "outside_pg_ns": {
+          "min": 14631860,
+          "max": 21247321,
+          "median": 15973273.0,
+          "p90": 17463887
+        },
+        "pg_executions": {
+          "min": 46,
+          "max": 46,
+          "median": 46.0,
+          "p90": 46
+        },
+        "off_thread_pg_wall_ns": {
+          "min": 0,
+          "max": 487333,
+          "median": 31413.5,
+          "p90": 233838
+        },
+        "data_including_pg_ns": {
+          "min": 5837657,
+          "max": 11100404,
+          "median": 6955548.5,
+          "p90": 8893369
+        },
+        "serialization_including_pg_ns": {
+          "min": 9509243,
+          "max": 12398688,
+          "median": 10232214.0,
+          "p90": 11526773
+        },
+        "outside_data_and_serialization_ns": {
+          "min": 996637,
+          "max": 1826490,
+          "median": 1266553.0,
+          "p90": 1717526
+        },
+        "hook_request_ns": {
+          "min": 16677191,
+          "max": 24450132,
+          "median": 18372512.0,
+          "p90": 21544058
+        },
+        "hook_rest_ns": {
+          "min": 995043,
+          "max": 1823705,
+          "median": 1264869.5,
+          "p90": 1715573
+        },
+        "data_excluding_pg_ns": {
+          "min": 3790732,
+          "max": 7894677,
+          "median": 4348400.0,
+          "p90": 5140579
+        },
+        "serialization_excluding_pg_ns": {
+          "min": 9509243,
+          "max": 12398688,
+          "median": 10232214.0,
+          "p90": 11526773
+        },
+        "rest_excluding_pg_ns": {
+          "min": 996637,
+          "max": 1826490,
+          "median": 1266553.0,
+          "p90": 1717526
+        },
+        "requests": 20,
+        "phase_hooks_observed": true
+      },
+      "native-prepared": {
+        "request_started_ns": {
+          "min": 2169630929448544,
+          "max": 2169633733932666,
+          "median": 2169632290630205.5,
+          "p90": 2169633405373679
+        },
+        "request_ns": {
+          "min": 4173949,
+          "max": 10790133,
+          "median": 4784858.5,
+          "p90": 7564330
+        },
+        "pg_wall_ns": {
+          "min": 1315905,
+          "max": 2193330,
+          "median": 1773473.5,
+          "p90": 1952386
+        },
+        "outside_pg_ns": {
+          "min": 2554064,
+          "max": 8596803,
+          "median": 3020032.0,
+          "p90": 5506758
+        },
+        "pg_executions": {
+          "min": 32,
+          "max": 32,
+          "median": 32.0,
+          "p90": 32
+        },
+        "off_thread_pg_wall_ns": {
+          "min": 0,
+          "max": 209573,
+          "median": 55234.0,
+          "p90": 75852
+        },
+        "data_including_pg_ns": {
+          "min": 1688273,
+          "max": 7759306,
+          "median": 2304277.5,
+          "p90": 2711830
+        },
+        "serialization_including_pg_ns": {
+          "min": 1170452,
+          "max": 2029022,
+          "median": 1358089.0,
+          "p90": 1678265
+        },
+        "outside_data_and_serialization_ns": {
+          "min": 954227,
+          "max": 4062098,
+          "median": 1140561.5,
+          "p90": 1460115
+        },
+        "hook_request_ns": {
+          "min": 4172677,
+          "max": 10787228,
+          "median": 4783285.5,
+          "p90": 7562557
+        },
+        "hook_rest_ns": {
+          "min": 952644,
+          "max": 3428341,
+          "median": 1139274.0,
+          "p90": 1458933
+        },
+        "data_excluding_pg_ns": {
+          "min": 366396,
+          "max": 5565976,
+          "median": 513528.5,
+          "p90": 860211
+        },
+        "serialization_excluding_pg_ns": {
+          "min": 1170452,
+          "max": 2029022,
+          "median": 1358089.0,
+          "p90": 1678265
+        },
+        "rest_excluding_pg_ns": {
+          "min": 954227,
+          "max": 4062098,
+          "median": 1140561.5,
+          "p90": 1460115
+        },
+        "requests": 20,
+        "phase_hooks_observed": true
+      },
+      "native-unprepared": {
+        "request_started_ns": {
+          "min": 2169630937993411,
+          "max": 2169633722733006,
+          "median": 2.169632291661287e+15,
+          "p90": 2169633395777252
+        },
+        "request_ns": {
+          "min": 7927180,
+          "max": 11139618,
+          "median": 9395731.0,
+          "p90": 10113296
+        },
+        "pg_wall_ns": {
+          "min": 5297291,
+          "max": 6951750,
+          "median": 6162755.0,
+          "p90": 6397427
+        },
+        "outside_pg_ns": {
+          "min": 2629889,
+          "max": 4187868,
+          "median": 3266957.5,
+          "p90": 3796129
+        },
+        "pg_executions": {
+          "min": 32,
+          "max": 32,
+          "median": 32.0,
+          "p90": 32
+        },
+        "off_thread_pg_wall_ns": {
+          "min": 0,
+          "max": 745106,
+          "median": 29049.5,
+          "p90": 58139
+        },
+        "data_including_pg_ns": {
+          "min": 5713533,
+          "max": 7677842,
+          "median": 6854797.0,
+          "p90": 7100683
+        },
+        "serialization_including_pg_ns": {
+          "min": 1207984,
+          "max": 2242902,
+          "median": 1405688.0,
+          "p90": 1785284
+        },
+        "outside_data_and_serialization_ns": {
+          "min": 930303,
+          "max": 1907875,
+          "median": 1139148.5,
+          "p90": 1557919
+        },
+        "hook_request_ns": {
+          "min": 7925677,
+          "max": 11138195,
+          "median": 9393983.0,
+          "p90": 10111331
+        },
+        "hook_rest_ns": {
+          "min": 928990,
+          "max": 1906452,
+          "median": 1137700.5,
+          "p90": 1555954
+        },
+        "data_excluding_pg_ns": {
+          "min": 389150,
+          "max": 848878,
+          "median": 647817.0,
+          "p90": 727419
+        },
+        "serialization_excluding_pg_ns": {
+          "min": 1207984,
+          "max": 2242902,
+          "median": 1405688.0,
+          "p90": 1785284
+        },
+        "rest_excluding_pg_ns": {
+          "min": 930303,
+          "max": 1907875,
+          "median": 1139148.5,
+          "p90": 1557919
+        },
+        "requests": 20,
+        "phase_hooks_observed": true
+      }
+    },
+    "P2": {
+      "native-unprepared": {
+        "request_started_ns": {
+          "min": 2169630948170115,
+          "max": 2169633637806323,
+          "median": 2.169632328148573e+15,
+          "p90": 2169633386237050
+        },
+        "request_ns": {
+          "min": 8273579,
+          "max": 14426916,
+          "median": 9188367.5,
+          "p90": 10116371
+        },
+        "pg_wall_ns": {
+          "min": 5273907,
+          "max": 6583760,
+          "median": 6121699.0,
+          "p90": 6349284
+        },
+        "outside_pg_ns": {
+          "min": 2706513,
+          "max": 8389474,
+          "median": 3123998.5,
+          "p90": 3577971
+        },
+        "pg_executions": {
+          "min": 32,
+          "max": 32,
+          "median": 32.0,
+          "p90": 32
+        },
+        "off_thread_pg_wall_ns": {
+          "min": 0,
+          "max": 276238,
+          "median": 38282.0,
+          "p90": 47409
+        },
+        "data_including_pg_ns": {
+          "min": 5752637,
+          "max": 7449645,
+          "median": 6707735.0,
+          "p90": 7134526
+        },
+        "serialization_including_pg_ns": {
+          "min": 1151017,
+          "max": 6550961,
+          "median": 1345180.5,
+          "p90": 1503747
+        },
+        "outside_data_and_serialization_ns": {
+          "min": 1107103,
+          "max": 1568838,
+          "median": 1190075.5,
+          "p90": 1440279
+        },
+        "hook_request_ns": {
+          "min": 8272026,
+          "max": 14424151,
+          "median": 9186824.0,
+          "p90": 10114898
+        },
+        "hook_rest_ns": {
+          "min": 1105480,
+          "max": 1568047,
+          "median": 1188898.0,
+          "p90": 1438075
+        },
+        "data_excluding_pg_ns": {
+          "min": 419090,
+          "max": 976881,
+          "median": 580628.0,
+          "p90": 865885
+        },
+        "serialization_excluding_pg_ns": {
+          "min": 1151017,
+          "max": 6550961,
+          "median": 1345180.5,
+          "p90": 1503747
+        },
+        "rest_excluding_pg_ns": {
+          "min": 1107103,
+          "max": 1568838,
+          "median": 1190075.5,
+          "p90": 1440279
+        },
+        "requests": 20,
+        "phase_hooks_observed": true
+      },
+      "native-prepared": {
+        "request_started_ns": {
+          "min": 2169630956553690,
+          "max": 2169633632743770,
+          "median": 2.169632330274185e+15,
+          "p90": 2169633381121928
+        },
+        "request_ns": {
+          "min": 4364105,
+          "max": 9455072,
+          "median": 4925597.0,
+          "p90": 5803962
+        },
+        "pg_wall_ns": {
+          "min": 1572413,
+          "max": 1975702,
+          "median": 1766139.0,
+          "p90": 1927529
+        },
+        "outside_pg_ns": {
+          "min": 2769727,
+          "max": 7723336,
+          "median": 3113342.5,
+          "p90": 3828260
+        },
+        "pg_executions": {
+          "min": 32,
+          "max": 32,
+          "median": 32.0,
+          "p90": 32
+        },
+        "off_thread_pg_wall_ns": {
+          "min": 0,
+          "max": 194544,
+          "median": 45916.0,
+          "p90": 121528
+        },
+        "data_including_pg_ns": {
+          "min": 2000118,
+          "max": 2532626,
+          "median": 2337679.5,
+          "p90": 2511985
+        },
+        "serialization_including_pg_ns": {
+          "min": 1173118,
+          "max": 6045194,
+          "median": 1257625.5,
+          "p90": 1996178
+        },
+        "outside_data_and_serialization_ns": {
+          "min": 1087087,
+          "max": 2337279,
+          "median": 1227734.0,
+          "p90": 1635082
+        },
+        "hook_request_ns": {
+          "min": 4362722,
+          "max": 9454331,
+          "median": 4924394.5,
+          "p90": 5802570
+        },
+        "hook_rest_ns": {
+          "min": 1085614,
+          "max": 2335576,
+          "median": 1226526.5,
+          "p90": 1633439
+        },
+        "data_excluding_pg_ns": {
+          "min": 382777,
+          "max": 747428,
+          "median": 547367.0,
+          "p90": 648297
+        },
+        "serialization_excluding_pg_ns": {
+          "min": 1173118,
+          "max": 6045194,
+          "median": 1257625.5,
+          "p90": 1996178
+        },
+        "rest_excluding_pg_ns": {
+          "min": 1087087,
+          "max": 2337279,
+          "median": 1227734.0,
+          "p90": 1635082
+        },
+        "requests": 20,
+        "phase_hooks_observed": true
+      },
+      "phase2-prepared": {
+        "request_started_ns": {
+          "min": 2169630961257832,
+          "max": 2169633614242922,
+          "median": 2.169632323009446e+15,
+          "p90": 2169633361948110
+        },
+        "request_ns": {
+          "min": 16939733,
+          "max": 28615014,
+          "median": 18713546.0,
+          "p90": 23615308
+        },
+        "pg_wall_ns": {
+          "min": 2117275,
+          "max": 3347132,
+          "median": 2655368.0,
+          "p90": 3180168
+        },
+        "outside_pg_ns": {
+          "min": 14822458,
+          "max": 26033380,
+          "median": 16118396.0,
+          "p90": 20268176
+        },
+        "pg_executions": {
+          "min": 46,
+          "max": 46,
+          "median": 46.0,
+          "p90": 46
+        },
+        "off_thread_pg_wall_ns": {
+          "min": 0,
+          "max": 181711,
+          "median": 49542.5,
+          "p90": 104736
+        },
+        "data_including_pg_ns": {
+          "min": 6161963,
+          "max": 13067187,
+          "median": 6961391.0,
+          "p90": 8969550
+        },
+        "serialization_including_pg_ns": {
+          "min": 9585126,
+          "max": 20432515,
+          "median": 10344508.5,
+          "p90": 12660758
+        },
+        "outside_data_and_serialization_ns": {
+          "min": 1120188,
+          "max": 1616429,
+          "median": 1329449.5,
+          "p90": 1543433
+        },
+        "hook_request_ns": {
+          "min": 16938261,
+          "max": 28610556,
+          "median": 18711823.0,
+          "p90": 23613605
+        },
+        "hook_rest_ns": {
+          "min": 1118716,
+          "max": 1614726,
+          "median": 1328106.5,
+          "p90": 1541399
+        },
+        "data_excluding_pg_ns": {
+          "min": 4022045,
+          "max": 9887019,
+          "median": 4436919.5,
+          "p90": 5963647
+        },
+        "serialization_excluding_pg_ns": {
+          "min": 9585126,
+          "max": 20432515,
+          "median": 10344508.5,
+          "p90": 12660758
+        },
+        "rest_excluding_pg_ns": {
+          "min": 1120188,
+          "max": 1616429,
+          "median": 1329449.5,
+          "p90": 1543433
+        },
+        "requests": 20,
+        "phase_hooks_observed": true
+      },
+      "ar": {
+        "request_started_ns": {
+          "min": 2169630981189700,
+          "max": 2169633647419812,
+          "median": 2169632279724490.5,
+          "p90": 2169633324884569
+        },
+        "request_ns": {
+          "min": 33069058,
+          "max": 46189185,
+          "median": 36488949.5,
+          "p90": 40178617
+        },
+        "pg_wall_ns": {
+          "min": 8168942,
+          "max": 11633263,
+          "median": 10758473.0,
+          "p90": 11349604
+        },
+        "outside_pg_ns": {
+          "min": 23031189,
+          "max": 35174167,
+          "median": 26142418.5,
+          "p90": 29132647
+        },
+        "pg_executions": {
+          "min": 60,
+          "max": 60,
+          "median": 60.0,
+          "p90": 60
+        },
+        "off_thread_pg_wall_ns": {
+          "min": 0,
+          "max": 322845,
+          "median": 38487.5,
+          "p90": 204934
+        },
+        "data_including_pg_ns": {
+          "min": 19786427,
+          "max": 29836524,
+          "median": 23205766.0,
+          "p90": 26274670
+        },
+        "serialization_including_pg_ns": {
+          "min": 11268039,
+          "max": 14604275,
+          "median": 12085060.0,
+          "p90": 12871730
+        },
+        "outside_data_and_serialization_ns": {
+          "min": 1163230,
+          "max": 1749436,
+          "median": 1297149.5,
+          "p90": 1400855
+        },
+        "hook_request_ns": {
+          "min": 33066974,
+          "max": 46188244,
+          "median": 36486956.0,
+          "p90": 40176513
+        },
+        "hook_rest_ns": {
+          "min": 1162338,
+          "max": 1747573,
+          "median": 1295531.0,
+          "p90": 1399031
+        },
+        "data_excluding_pg_ns": {
+          "min": 10370510,
+          "max": 18821506,
+          "median": 12570476.0,
+          "p90": 15228700
+        },
+        "serialization_excluding_pg_ns": {
+          "min": 11268039,
+          "max": 14604275,
+          "median": 12085060.0,
+          "p90": 12871730
+        },
+        "rest_excluding_pg_ns": {
+          "min": 1163230,
+          "max": 1749436,
+          "median": 1297149.5,
+          "p90": 1400855
+        },
+        "requests": 20,
+        "phase_hooks_observed": true
+      }
+    }
+  }
+}
